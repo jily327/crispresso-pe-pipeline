@@ -8,6 +8,7 @@ from peanalyzer.backend.native_artifacts import extract_native
 from peanalyzer.backend.pooled import utc_now
 from peanalyzer.demux_verify import sha256_file
 from peanalyzer.nuclease.qualification import scientific_arguments, validate_arguments
+from peanalyzer.workflow_storage import atomic_json
 
 
 def run_native_panel(stage, verified, sample_id, targets, core, runtime_digest):
@@ -26,22 +27,20 @@ def run_native_panel(stage, verified, sample_id, targets, core, runtime_digest):
         if sha256_file(dest) != entry['sha256']:
             raise ValueError('NATIVE_NUCLEASE_PREPARED_INPUT_CHANGED')
 
-    def save():
-        (stage/'execution.json').write_text(json.dumps(execution,indent=2,sort_keys=True)+'\n')
-
     seq_arg, name_arg, win_arg = ','.join(sequences), ','.join(names), ','.join(windows)
     argv = [core.path,'-r1','input_R1.fastq.gz','-r2','input_R2.fastq.gz','--amplicon_seq',seq_arg,
             '--amplicon_name',name_arg,'--quantification_window_coordinates',win_arg,
             '--exclude_bp_from_left','0','--exclude_bp_from_right','0','--name','multi_wt','--output_folder','output',
             '--write_detailed_allele_table','--keep_intermediate']
     execution.update(argv=argv,cwd=str(stage),status='running')
-    save()
+    atomic_json(stage/'execution.json', execution)
     with (stage/'stdout.txt').open('w') as out, (stage/'stderr.txt').open('w') as err:
         code = subprocess.run(argv,cwd=stage,stdout=out,stderr=err,check=False).returncode
     execution.update(return_code=code,ended_at=utc_now(),status='failed' if code else 'completed')
     if code:
         execution['reason_code'] = 'NATIVE_MULTI_WT_COMMAND_FAILED'
-        save()
+    atomic_json(stage/'execution.json', execution)
+    if code:
         return
     child = stage/'output/CRISPResso_on_multi_wt'
     info = json.loads((child/'CRISPResso2_info.json').read_text())
@@ -61,4 +60,4 @@ def run_native_panel(stage, verified, sample_id, targets, core, runtime_digest):
     if observed['counts']['backend_input_reads'] != sample['pairs']:
         raise ValueError('NATIVE_NUCLEASE_INPUT_COUNT_MISMATCH')
     execution['resolved_backend_arguments'] = args
-    save()
+    atomic_json(stage/'execution.json', execution)
