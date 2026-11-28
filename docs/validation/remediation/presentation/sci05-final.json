@@ -1,0 +1,201 @@
+{
+  "selection": {
+    "tested_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+    "wheel": {
+      "file": "crispresso_pe_pipeline-1.1.0-py3-none-any.whl",
+      "bytes": 421074,
+      "sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74"
+    },
+    "sdist": {
+      "file": "crispresso_pe_pipeline-1.1.0.tar.gz",
+      "bytes": 3492869,
+      "sha256": "48258df0ff64db603e958320df35849e356c07d8b33888999ff7ad365a80ceb1"
+    },
+    "wheel_entries_compared_to_source_and_install": 122,
+    "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+    "viewer_build_manifest": {
+      "file": "build-identity.json",
+      "bytes": 2995,
+      "sha256": "d37a848c6c617b5121806e757bb309e1f4ce6289e1a98a7e4f02ecf22ce3ce45"
+    },
+    "installed_module": "/workspace/scratch/audit-remediation/package/integrated-2/env/lib/python3.12/site-packages/peanalyzer/__init__.py",
+    "selection": "gate",
+    "python": "Python 3.12.14",
+    "node": "v24.22.1",
+    "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "backend_image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+    "backend_local_image_identity": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+    "commands": [
+      [
+        "/workspace/scratch/audit-remediation/package/integrated-2/env/bin/python",
+        "/workspace/scratch/audit-remediation/gpt/gate.py"
+      ]
+    ],
+    "status": "PASS",
+    "auditor_script_sha256": "d06a2742c7bac8364daa68d361439ab8d284a28f3a784cfadfefcf8c6ffe944f",
+    "fixture_sha256": {
+      "gate/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+      "gate/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+      "gate/inputs/raw_R1.fastq.gz": "5601844e90e476f4ff3950d87244aa30c4cdd1d7f7c911eb7c330944183fd1fc",
+      "gate/inputs/raw_R2.fastq.gz": "bae391f49f709104d0b810311d9a27c1283d1ebe93b581b778da3a221931c430",
+      "gate/inputs/samples.csv": "5d683693b4ea4a99f25725c08db1beb061054a7e95f003ebfd82708d3facc8ac",
+      "gate/inputs/targets.csv": "e09c6c0777bf058dde8ed18942c0e431f8fb02518d325eebb89b086fa84ef3f4",
+      "gate/workflow/inputs/5d683693b4ea4a99f25725c08db1beb061054a7e95f003ebfd82708d3facc8ac/samples.csv": "5d683693b4ea4a99f25725c08db1beb061054a7e95f003ebfd82708d3facc8ac",
+      "gate/workflow/inputs/8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+      "gate/workflow/inputs/e09c6c0777bf058dde8ed18942c0e431f8fb02518d325eebb89b086fa84ef3f4/targets.csv": "e09c6c0777bf058dde8ed18942c0e431f8fb02518d325eebb89b086fa84ef3f4"
+    }
+  },
+  "canonical": {
+    "status": "NOT_ASSESSABLE",
+    "numerator": null,
+    "denominator": null,
+    "reason_codes": [
+      "STATE_DEPENDENT_PRODUCT_OBSERVABILITY"
+    ],
+    "population_id": "ac78f7dc61b42dc975446abcbf94803d43acacb0b7a3f925cbf530930c14b717"
+  },
+  "products": {
+    "exact_wt": 10,
+    "exact_pe": 5,
+    "pe_plus_extra_change": 0,
+    "other_nonexact_assessable": 0,
+    "unresolved_unassessable": 1,
+    "contradictory_state": 0,
+    "denominator_exclusions": 1,
+    "classification_input_reads": 16,
+    "exclusion_reason_counts": {
+      "STATE_DEPENDENT_PRODUCT_OBSERVABILITY": 1
+    }
+  },
+  "independent_counts": {
+    "two_site_q30": {
+      "WT": 10,
+      "A_only": 0,
+      "B_only": 0,
+      "AB": 5
+    },
+    "full_templates": {
+      "WT": 10,
+      "A_only": 0,
+      "B_only": 0,
+      "AB": 5
+    }
+  },
+  "surface_checks": [
+    "M4 JSON",
+    "companion JSON",
+    "M5 observation and biological summary",
+    "GUI canonical observation, catalog and paired-site panels",
+    "catalog JSON",
+    "companion TSV and HTML",
+    "catalog TSV and HTML",
+    "XLSX biological summary, companion metrics and independent metrics"
+  ],
+  "reportable_biological_samples": 0,
+  "source_sha256": {
+    "statistics/result.json": "beb1884010e860f2d4b0df4261d58a2a96fa9a5300416eb90c44f1672175b5c7",
+    "statistics/observations.tsv": "5cd3235967f2daa619f74fe454bb08f8f87e6580fef5d10b18d355f2307898c9",
+    "report/report_manifest.json": "bbf248427026c0e888e4eedba10bfe1e8ca128886ba760686e9738d9b353772e",
+    "metrics/bc001/T1/result.json": "2ea4f7f79722ff1844b254323ba2e7a4d4be88d7bdf8f173473589fb0f1fd69f",
+    "metrics/bc001/T1/intended_sites.json": "255d033e99c0ae5ac3d1f12df5b8e008911b7001b88672629d7a198c197184bd",
+    "metrics/bc001/T1/measurements.json": "70b7bac58588bb12e1294785b71070f9f6001b2b260b275212fc789af27ec250",
+    "metrics/bc001/T1/intended_sites.tsv": "c1bd7304e695df37d525c248de2920a68c02ba16b18fed6002162e71b268e64a",
+    "metrics/bc001/T1/intended_sites.html": "597e6bfa0f00b96b4a8ec31f99ba6a6df378224ee15a2733d145cbd73a9ba5ab",
+    "metrics/bc001/T1/measurements.tsv": "d7bcfad8be055eb31faa118aae86a4e0218d679fee08850eb154abec73779603",
+    "metrics/bc001/T1/measurements.html": "ded402de0540cd7314672b1518758578cbe1cafbde5bf3f5c0c41f0e888d7cac"
+  },
+  "workbook_sha256": "c9f4d597c6c75b8ed83e2b7157356b588be28d31718c3fc06a3e5404c0bd987c",
+  "status": "PASS",
+  "native_runs": [
+    {
+      "id": "comparator/copy1",
+      "mode": "native_prime_editing",
+      "population": "all_prepared_pairs",
+      "counts": {
+        "backend_input_reads": 16,
+        "reads_after_preprocessing": 16,
+        "aligned_reads": 16,
+        "unaligned_reads": 0,
+        "preprocessing_count_delta": 0,
+        "ambiguous_aligned_reads": 0,
+        "discarded_aligned_reads": 0,
+        "numerator": 5,
+        "denominator": 16
+      },
+      "execution_status": "COMPLETED",
+      "extraction_status": "PASS",
+      "recount_status": "PASS",
+      "runtime_identity_status": "VERIFIED",
+      "direct_parity_status": "NOT_RUN"
+    },
+    {
+      "id": "comparator/copy2",
+      "mode": "native_prime_editing",
+      "population": "all_prepared_pairs",
+      "counts": {
+        "backend_input_reads": 16,
+        "reads_after_preprocessing": 16,
+        "aligned_reads": 16,
+        "unaligned_reads": 0,
+        "preprocessing_count_delta": 0,
+        "ambiguous_aligned_reads": 0,
+        "discarded_aligned_reads": 0,
+        "numerator": 5,
+        "denominator": 16
+      },
+      "execution_status": "COMPLETED",
+      "extraction_status": "PASS",
+      "recount_status": "PASS",
+      "runtime_identity_status": "VERIFIED",
+      "direct_parity_status": "NOT_RUN"
+    },
+    {
+      "id": "copies/copy1",
+      "mode": "native_prime_editing",
+      "population": "confident_copy_cohort",
+      "counts": {
+        "backend_input_reads": 16,
+        "reads_after_preprocessing": 16,
+        "aligned_reads": 16,
+        "unaligned_reads": 0,
+        "preprocessing_count_delta": 0,
+        "ambiguous_aligned_reads": 0,
+        "discarded_aligned_reads": 0,
+        "numerator": 5,
+        "denominator": 16
+      },
+      "execution_status": "COMPLETED",
+      "extraction_status": "PASS",
+      "recount_status": "PASS",
+      "runtime_identity_status": "VERIFIED",
+      "direct_parity_status": "NOT_RUN"
+    },
+    {
+      "id": "core_sites",
+      "mode": "conventional_multi_wt_sites",
+      "population": "all_prepared_pairs",
+      "counts": {
+        "backend_input_reads": 16,
+        "reads_after_preprocessing": 16,
+        "aligned_reads": 16,
+        "unaligned_reads": 0,
+        "preprocessing_count_delta": 0,
+        "ambiguous_aligned_reads": 0,
+        "discarded_aligned_reads": 0
+      },
+      "execution_status": "COMPLETED",
+      "extraction_status": "PASS",
+      "recount_status": "PASS",
+      "runtime_identity_status": "VERIFIED",
+      "direct_parity_status": "NOT_RUN"
+    }
+  ],
+  "check_command": [
+    "/workspace/scratch/audit-remediation/package/integrated-2/env/bin/python",
+    "/workspace/scratch/audit-remediation/package/integrated-2/source/docs/validation/remediation/presentation/check_scientific_surfaces.py",
+    "/workspace/scratch/audit-remediation/package/integrated-2/browsers/gate",
+    "/workspace/scratch/audit-remediation/package/integrated-2/b6-surfaces"
+  ],
+  "check_script_sha256": "655a0e9d35afff665a5dc85e7cc1a25be866870554af5087071cf0d526cf3e8f"
+}
