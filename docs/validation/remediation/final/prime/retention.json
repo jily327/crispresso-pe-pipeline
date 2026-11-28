@@ -1,0 +1,29 @@
+{
+  "case": "F01",
+  "native_pairs": 100,
+  "native": [
+    50,
+    100
+  ],
+  "stage_exception": "INJECTED_AFTER_GENUINE_PE_SUCCESS",
+  "final_cell_published": false,
+  "native_status": "COMPLETED",
+  "recount": "PASS",
+  "runtime": "VERIFIED",
+  "digest": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+  "original_files_sha256": {
+    "r1": "ad6d3e69a4b01de30d14cb112e52e734fad7eaae24a610be57782527971f44cf",
+    "r2": "c2afe38d5b261b897a0ce0642e2c4b88cd6d170473a45000ed56f9c32ded0bca",
+    "script": "9dbd3fd70be4c9f72cf67fbdba9a662f82da59d13de26736051c0533be052ce9",
+    "info": "dbeecbd83aa00aeac186f4bdd2172b6f276ec589e4578f9cc0c6b5fce15d1dab",
+    "report": "81237853ff845fbb0dce592251a3c3cd58d985712ef1ae8773f0921c96e0ccce",
+    "alleles": "0dacd495a1f7c00940e5350bd40f525cf76526de1bb52b147a1e727efbdc77fe",
+    "mapping": "12a403a7999aee980c53957b862d1942935ad1a5b420789a694210a2683176ef",
+    "quantification": "4ad4a4e4fec069494fad01be78d12dd6c6074ab11f94cfa8d89d0ef1621ee3e9"
+  },
+  "retained_manifest_sha256": "2345149b38f0e7b92e7f2f7dc7952d8db7690e8440bc7fa4248a7b7064114cb3",
+  "standalone_info_sha256": "476878d8ca8e6b70304d106bee332cda88cc19cb3d32d2223ea4f747133afee6",
+  "same_integer_fields": 77,
+  "same_allele_identities": 2,
+  "same_effective_args_and_refs": true
+}
