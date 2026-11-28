@@ -1,0 +1,181 @@
+{
+  "injected_cases": {
+    "multi-W2-calculate": {
+      "injected_after": "calculate",
+      "manifest_sha256": "7930e038595713ca2c503c21a530a8c8ef68e5e6f8bdcb691aee15d90d359829",
+      "published": false,
+      "runs": {
+        "native_panel": {
+          "allele_abundances_equal": true,
+          "effective_parameters_equal": true,
+          "external_comparison": "PASS",
+          "external_info_sha256": "c983551add02dbbc588a6574f304e14983dd3c8aa17b3744465377609c9ee59f",
+          "external_run": "native_panel",
+          "externally_replayed_case": "multi-W2",
+          "matching_allele_identities": 10,
+          "matching_integer_fields": 79,
+          "ordered_references_and_windows_equal": true,
+          "original_info_sha256": "7ebcd0f9410331856b345c4c6a2f1f19327e01fd0a83399aef774596f6c7ae09",
+          "script_sha256": "bbbc0bd8313008b52ba249fd3ed7396646c80ef2e42a34e9c563e8359fed0df9"
+        },
+        "references/chr03g": {
+          "allele_abundances_equal": true,
+          "effective_parameters_equal": true,
+          "external_comparison": "PASS",
+          "external_info_sha256": "6586d7cd58902a06117206f6adf3ccbb7bf878389c9ce821751210c9ee35f65c",
+          "external_run": "references/chr03g",
+          "externally_replayed_case": "multi-W2",
+          "matching_allele_identities": 10,
+          "matching_integer_fields": 43,
+          "ordered_references_and_windows_equal": true,
+          "original_info_sha256": "82359f43c283be0c0782edf5d11fd68d8341c2e69b7873e5d95c9a484853d75b",
+          "script_sha256": "a97ab7ee4af70f5bbf087a82760c4b1acb29481f15f696ee43cc3089dac11a74"
+        },
+        "references/chr13g": {
+          "allele_abundances_equal": true,
+          "effective_parameters_equal": true,
+          "external_comparison": "PASS",
+          "external_info_sha256": "2cd255510f0522992b5807097131963112bd1429d21cbb3d529eb148b91e3c2d",
+          "external_run": "references/chr13g",
+          "externally_replayed_case": "multi-W2",
+          "matching_allele_identities": 10,
+          "matching_integer_fields": 43,
+          "ordered_references_and_windows_equal": true,
+          "original_info_sha256": "70d22efcaf65d3717276fd0b943b31c748adfc3f20c78d834222e79edefcdbd6",
+          "script_sha256": "f569f4fbfbd85346d658399e92bb90b57f1a2380bc33e5260617b71791226c2d"
+        }
+      }
+    },
+    "multi-W2-extract_native": {
+      "injected_after": "extract_native",
+      "manifest_sha256": "4e812aeae9fa5d885ad98d86211d19f51a0f65a8502d6c729a45b655ee0c0724",
+      "published": false,
+      "runs": {
+        "native_panel": {
+          "allele_abundances_equal": true,
+          "effective_parameters_equal": true,
+          "external_comparison": "PASS",
+          "external_info_sha256": "c983551add02dbbc588a6574f304e14983dd3c8aa17b3744465377609c9ee59f",
+          "external_run": "native_panel",
+          "externally_replayed_case": "multi-W2",
+          "matching_allele_identities": 10,
+          "matching_integer_fields": 79,
+          "ordered_references_and_windows_equal": true,
+          "original_info_sha256": "1b9a92497457453f8e5608612ed8eb675942929bee9d04443b709c73991c1093",
+          "script_sha256": "bbbc0bd8313008b52ba249fd3ed7396646c80ef2e42a34e9c563e8359fed0df9"
+        }
+      }
+    },
+    "multi-W2-parse_nuclease_child": {
+      "injected_after": "parse_nuclease_child",
+      "manifest_sha256": "0adf49bcfa6d37815b4a7c13c2e6a144f7406ec002d5be56840e6684a5cebd72",
+      "published": false,
+      "runs": {
+        "native_panel": {
+          "allele_abundances_equal": true,
+          "effective_parameters_equal": true,
+          "external_comparison": "PASS",
+          "external_info_sha256": "c983551add02dbbc588a6574f304e14983dd3c8aa17b3744465377609c9ee59f",
+          "external_run": "native_panel",
+          "externally_replayed_case": "multi-W2",
+          "matching_allele_identities": 10,
+          "matching_integer_fields": 79,
+          "ordered_references_and_windows_equal": true,
+          "original_info_sha256": "26b7f4991ebf25e743de621b112be97eea00efd9ae82709a413fef08637e6ef4",
+          "script_sha256": "bbbc0bd8313008b52ba249fd3ed7396646c80ef2e42a34e9c563e8359fed0df9"
+        },
+        "references/chr03g": {
+          "allele_abundances_equal": true,
+          "effective_parameters_equal": true,
+          "external_comparison": "PASS",
+          "external_info_sha256": "6586d7cd58902a06117206f6adf3ccbb7bf878389c9ce821751210c9ee35f65c",
+          "external_run": "references/chr03g",
+          "externally_replayed_case": "multi-W2",
+          "matching_allele_identities": 10,
+          "matching_integer_fields": 43,
+          "ordered_references_and_windows_equal": true,
+          "original_info_sha256": "636931110fb6791a810592e8e720aa51e7717c70e77dd5e5be9538d21439ab8b",
+          "script_sha256": "a97ab7ee4af70f5bbf087a82760c4b1acb29481f15f696ee43cc3089dac11a74"
+        }
+      }
+    },
+    "single-W2-parse_nuclease_child": {
+      "injected_after": "parse_nuclease_child",
+      "manifest_sha256": "34087a6f00ea922642401d034682e0f8798bd216dba8819955994a6b39f0e2ea",
+      "published": false,
+      "runs": {
+        "single_reference": {
+          "allele_abundances_equal": true,
+          "effective_parameters_equal": true,
+          "external_comparison": "PASS",
+          "external_info_sha256": "bdd60efaae166b670d7e059876f195632e324d13b6b561805edaf256ef21352f",
+          "external_run": "single_reference",
+          "externally_replayed_case": "single-W2",
+          "matching_allele_identities": 2,
+          "matching_integer_fields": 43,
+          "ordered_references_and_windows_equal": true,
+          "original_info_sha256": "566043db8f12ca83bcc4f9ed6def83b4f02e609edf901ea05f0cdefcc5f4ece7",
+          "script_sha256": "bad23d71d706c6c1777c8085ebcba160b2c2f83eb1d77230734d3f34df596098"
+        }
+      }
+    }
+  },
+  "parameter_guards": {
+    "discard_indel_reads": {
+      "expected_rejection": true,
+      "native_exit": 0,
+      "published": false,
+      "qualified_baseline": {
+        "denominator": 12,
+        "fraction": 1.0,
+        "numerator": 12
+      },
+      "resolved_parameter": true,
+      "retained_artifacts": {
+        "execution.json": "c315867fa3c082e811bead326067b9ce7a302be5ac944b065131f43d3bac2116",
+        "input_R1.fastq.gz": "33a46fb8ec39ec9ff5307907c8d5ef86c1bc4659d9073f235879eef63a5a9549",
+        "input_R2.fastq.gz": "a0e6e310ff84bfd354fc620a0573b7198f5903dfe1227ff957de7122a384106d",
+        "output/CRISPResso_on_nuclease/Alleles_frequency_table.zip": "6057ba53b7270bab18cc0a38b3b87c16e672ad3b42844b854fff6bd4b96f2508",
+        "output/CRISPResso_on_nuclease/CRISPResso2_info.json": "f4b4d6102a123ecab9c40d78899c21cb3978927a0648eb715e581c0cf13da84e"
+      }
+    },
+    "min_bp_quality_or_N": {
+      "expected_rejection": true,
+      "native_exit": 0,
+      "published": false,
+      "qualified_baseline": {
+        "denominator": 12,
+        "fraction": 1.0,
+        "numerator": 12
+      },
+      "resolved_parameter": 30,
+      "retained_artifacts": {
+        "execution.json": "f48347e46f33df718940e02f68ac47a7abc7516df9d835a47b3762172bb06e2a",
+        "input_R1.fastq.gz": "c5295051afd51f26aeb78a68df93450fa6c2678fb57eacec76d59b97b585da1a",
+        "input_R2.fastq.gz": "6243f2fd8ff6d215eeef8bb637d457429c6942d05995592a023cc32475c2faaa",
+        "output/CRISPResso_on_nuclease/Alleles_frequency_table.zip": "f6a92062522f23c817ef314644b55680f816cdd1e6645cf48fa900b7754e4f21",
+        "output/CRISPResso_on_nuclease/CRISPResso2_info.json": "859e783b46f76e9f099fb925f4a7f2d2ccbf13e048f9ae305383ea15f65703d0"
+      }
+    }
+  },
+  "tested_package": {
+    "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+    "sdist": {
+      "bytes": 3492869,
+      "file": "crispresso_pe_pipeline-1.1.0.tar.gz",
+      "sha256": "48258df0ff64db603e958320df35849e356c07d8b33888999ff7ad365a80ceb1"
+    },
+    "tested_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+    "viewer_build_manifest": {
+      "bytes": 2995,
+      "file": "build-identity.json",
+      "sha256": "d37a848c6c617b5121806e757bb309e1f4ce6289e1a98a7e4f02ecf22ce3ce45"
+    },
+    "wheel": {
+      "bytes": 421074,
+      "file": "crispresso_pe_pipeline-1.1.0-py3-none-any.whl",
+      "sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74"
+    },
+    "wheel_entries_compared_to_source_and_install": 122
+  }
+}
