@@ -160,5 +160,6 @@ def verify_native_runs(cell, sample_id, target_name, targets, sample):
 def write_native_runs(cell, sample_id, target_name, targets, sample):
     cell = Path(cell)
     document = _inventory(cell, sample_id, target_name, targets, sample, write_scripts=True)
-    (cell/'native_runs.json').write_text(json.dumps(document, indent=2, allow_nan=False)+'\n')
+    with (cell/'native_runs.json').open('x') as handle:
+        handle.write(json.dumps(document, indent=2, allow_nan=False)+'\n')
     return document

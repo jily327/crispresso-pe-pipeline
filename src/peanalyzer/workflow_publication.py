@@ -50,14 +50,28 @@ def publish_metrics(plan,node,runner,**kwargs):
     # Deliberately no recursive failure cleanup: an external program can create
     # arbitrary content, and an interrupted attempt has no authenticated inventory.
     count=prepared[node.sample_id]['pairs']
+    native_contract = plan.normalized_options.get('native_runs_contract') == 'native-runs-v1'
+    if native_contract:
+        from peanalyzer.backend.native_runs import write_native_runs
     if count==0:
         write_empty_control(verified, output, sample_role=roles[node.sample_id], **kwargs)
     else:
         core = resolve_executable(plan.backend_identity.executable)
-        runner(output=output,core=core,**kwargs)
-    native_contract = plan.normalized_options.get('native_runs_contract') == 'native-runs-v1'
+        try:
+            runner(output=output,core=core,**kwargs)
+        except Exception as error:
+            # Private attempts remain outside the signed workspace. Index any
+            # completed Core children even if subsequent interpretation failed.
+            retained = getattr(error, 'native_attempt_path', output)
+            if (native_contract and isinstance(retained, Path) and retained.parent == attempt
+                    and (retained == output or retained.name.startswith('.output.incomplete-'))
+                    and not retained.is_symlink() and retained.is_dir()):
+                try:
+                    write_native_runs(retained, node.sample_id, node.target_name, kwargs['targets'], prepared[node.sample_id])
+                except Exception as inventory_error:
+                    error.add_note(f'Incomplete native inventory in {attempt}: {inventory_error}')
+            raise
     if native_contract:
-        from peanalyzer.backend.native_runs import write_native_runs
         write_native_runs(output, node.sample_id, node.target_name, kwargs['targets'], prepared[node.sample_id])
     if native_contract or 'min_prepared_pairs_qc' in plan.normalized_options:
         from peanalyzer.result_dispatch import metric_model
