@@ -1,0 +1,189 @@
+{
+  "frozen_source": "2630ec0344580dd02dedcba903bd9a58176804d5",
+  "wheel_sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74",
+  "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+  "fresh_managed": 10,
+  "fresh_standalone": 10,
+  "results": [
+    {
+      "case": "f01",
+      "id": "comparator/A",
+      "population": "all_prepared_pairs",
+      "input_pairs": 100,
+      "input_sha256": [
+        "ad6d3e69a4b01de30d14cb112e52e734fad7eaae24a610be57782527971f44cf",
+        "c2afe38d5b261b897a0ce0642e2c4b88cd6d170473a45000ed56f9c32ded0bca"
+      ],
+      "managed_info_sha256": "c664eb489d553a0e5765f544192146b9712db92440c1d9d32cfcae00446db80d",
+      "direct_info_sha256": "f8c5ab168b75e202d0782fcf58732177ba871f702603ba02411156421c989b64",
+      "parity_sha256": "ad5d6a42a26b10a7756b10ac19f548f1dbcf41340ebada9b2f1b39492f33b552",
+      "prior_managed_info_sha256": "257546547274b66b12267c65f75303a864420c3244eb36c1529ea79d02a985a8",
+      "integer_fields": 77,
+      "allele_identities": 2,
+      "allele_identity_sha256": "9fac62a27853adc9d87d2a6c8d625fa24396f1bbbc786c95cc26c7ee6c9d8e08",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "hibit",
+      "id": "comparator/A",
+      "population": "all_prepared_pairs",
+      "input_pairs": 37,
+      "input_sha256": [
+        "f39c6c68b97e3c691fac4266c877de23a292caa683755587a68c9fa8baec3e64",
+        "e2ec0ccb83c1e275ca0c5395493377ff134aefa9aea5ab34122111753d5343b7"
+      ],
+      "managed_info_sha256": "01b1efd36f9b12c4d3ea3a70fcf7d78dfc034ba8ea06878073d656b553aaa4a2",
+      "direct_info_sha256": "e410d38508cedbc8add071921edefee6698df20a5096184a7c20463219a9ff03",
+      "parity_sha256": "5d66e6701aa8280baec7d48f68b5bf325350b37145eca45b40952a804a91a3f6",
+      "prior_managed_info_sha256": "07608a8029b90a6c5fc717ace98da790dc7aacdeca46725d3e31525ae4d3fbc4",
+      "integer_fields": 78,
+      "allele_identities": 7,
+      "allele_identity_sha256": "ec33428e6b8bb20629b84f889ba651b5b71f34134d8dc9a86645138fb8ffcc9c",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "alsp-forward",
+      "id": "comparator/copy1",
+      "population": "all_prepared_pairs",
+      "input_pairs": 35,
+      "input_sha256": [
+        "e1095539506ad261f19fc7e51be8731366cd8d991f188745a81a6c1da0ab27ba",
+        "6b7ca322912ab982fdd38acdde1b2fcec44924f74f0cd680bdf6578887a2d261"
+      ],
+      "managed_info_sha256": "1ee3074376c3e9d9e0013eb78b06fff6aa6ddae775b84cbdd9475de82cf99645",
+      "direct_info_sha256": "cafa7baabac8de14483b06d6d460c0cca9aa43629cd1e14e44e0bbd852e051a5",
+      "parity_sha256": "4f2a8b1e547d8562d0950b150d8dd9f8b1ae5d026b47a880fdd1fe9454750912",
+      "prior_managed_info_sha256": "9d4ef41d721020564abe600b0378d4e91333e70d361f825d26322fdd5e960029",
+      "integer_fields": 79,
+      "allele_identities": 7,
+      "allele_identity_sha256": "6763f271b016d20365948f56bdedc80c757f80791a5cbfc609a4e9789ab09dba",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "alsp-forward",
+      "id": "copies/copy1",
+      "population": "confident_copy_cohort",
+      "input_pairs": 7,
+      "input_sha256": [
+        "b5ebeca0b0005abb085d12bd3a7a8bdd94be4396508d69d68a2fdfe6edca4357",
+        "61f026902ecc12f6ca6a39298eb7704f63aaa074c49367b1a9ccc5a1bf706362"
+      ],
+      "managed_info_sha256": "44d9962c72372d7aca25474d1a057d88158f41ad39475d24e8335f3d11d1e80f",
+      "direct_info_sha256": "33dcaad7428904dc301e9612de156890b82f85efea754f63f61bd77174b3a814",
+      "parity_sha256": "f93961c574dc8efa8dac25394154d47e4ef2a23bf21268aa69eb5c93452b007d",
+      "prior_managed_info_sha256": "b26a14ff1186b0247e0621058767defe85db66fc550b4c2ff66d5b638f6290b1",
+      "integer_fields": 77,
+      "allele_identities": 2,
+      "allele_identity_sha256": "60e8b812eebe8c5e3a9222deed20c11179ab65a9b1ee77df83c23e9329bb1292",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "alsp-forward",
+      "id": "extension_alleles/copy2",
+      "population": "confident_copy_cohort",
+      "input_pairs": 26,
+      "input_sha256": [
+        "3100acebce4fb8a6a4015856d831b7b1d0ceb5e3a546bafc39097560045846b9",
+        "ac81a6fe8c4f61e1f3a1e5abd359150b29995d953d38842e10fe233bf2c2db67"
+      ],
+      "managed_info_sha256": "51eb9b09a9344c47b4be00bf2442fe48fe967b07fdb65b1c0509605fb773b686",
+      "direct_info_sha256": "a1d3ea403f4de4b233cef2996fb58d1d3683dd08009803383edce1711c41d474",
+      "parity_sha256": "aa9ff6edfdb59ccc8d200f6d7783a6b2b3e261e99f0fa18c8fc08e2519616840",
+      "prior_managed_info_sha256": "14e5ea5bdddd5124a42c2ca03027f70889799c57d2ef087f8e771a2770be038f",
+      "integer_fields": 43,
+      "allele_identities": 4,
+      "allele_identity_sha256": "40371a7548ed81bb0ac73e924323a1f6f3fdd6f17848931205f455bc3ed5fdcb",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "alsp-forward",
+      "id": "multi_wt",
+      "population": "all_prepared_pairs",
+      "input_pairs": 35,
+      "input_sha256": [
+        "e1095539506ad261f19fc7e51be8731366cd8d991f188745a81a6c1da0ab27ba",
+        "6b7ca322912ab982fdd38acdde1b2fcec44924f74f0cd680bdf6578887a2d261"
+      ],
+      "managed_info_sha256": "fb690e8237727cb8394592bbfbfd01191441b03a526673bc17583f3c9a50b604",
+      "direct_info_sha256": "591433459623aa26be5b61b1428720e7da46aaf0a6d51d3b5e91212cf2a392b1",
+      "parity_sha256": "730a30da0538b9bca4e0b33197adc6a4e1beb543fc502b3f3315a5616981d9fb",
+      "prior_managed_info_sha256": "fb4767ce0a5161c3490703c72862b4125335b65b030722719ae5c56a10fa730f",
+      "integer_fields": 79,
+      "allele_identities": 7,
+      "allele_identity_sha256": "c4fcf75ddd394e3f82f5983e3c4554f5301388fd88fcbb6b13edcf83f1fa0ea3",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "alsp-reverse",
+      "id": "comparator/copy1",
+      "population": "all_prepared_pairs",
+      "input_pairs": 35,
+      "input_sha256": [
+        "e1095539506ad261f19fc7e51be8731366cd8d991f188745a81a6c1da0ab27ba",
+        "6b7ca322912ab982fdd38acdde1b2fcec44924f74f0cd680bdf6578887a2d261"
+      ],
+      "managed_info_sha256": "8cba280e5e38caf8e2795a7a80b2965589a302ceaf133cea8fad8afa67a50dc1",
+      "direct_info_sha256": "4445ac0c3212496863eedcd935458b92d1ef1321b462a23864da2a2c9ba21929",
+      "parity_sha256": "f80f42712b6f3a02cfeb494011a09707986c063833ee47ec1138bc156102c5af",
+      "prior_managed_info_sha256": "279d01078df886970ac89d7180c19187687fe49ce2fc7f4fdc70c1daae92d71e",
+      "integer_fields": 79,
+      "allele_identities": 7,
+      "allele_identity_sha256": "6763f271b016d20365948f56bdedc80c757f80791a5cbfc609a4e9789ab09dba",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "alsp-reverse",
+      "id": "copies/copy1",
+      "population": "confident_copy_cohort",
+      "input_pairs": 7,
+      "input_sha256": [
+        "a3e4a9bb669814d010a3a8c4a201541b3178b0c23e912b33032a69c68a25d061",
+        "e70269e832cff4932cc13abb303638a29c0c999add9f0edfe948c0aa4c21db1b"
+      ],
+      "managed_info_sha256": "b941f4808e0ffabe638cb7e2e82096a8a9a6e1cadfaca1299c4705622c0ee156",
+      "direct_info_sha256": "92e64e87af26dc9b6233a3dc4cff54c61d41655dc0f7cac0cf07635836c2c7cc",
+      "parity_sha256": "754ee36becc4d9d89c6f4b1b9867f273c7ac642c5f332f0bc317f01088edc253",
+      "prior_managed_info_sha256": "57c02de6eda9c035f8be2b1a74642e17e0d53cd16e0314f0b93e1d79724b11ff",
+      "integer_fields": 77,
+      "allele_identities": 2,
+      "allele_identity_sha256": "60e8b812eebe8c5e3a9222deed20c11179ab65a9b1ee77df83c23e9329bb1292",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "alsp-reverse",
+      "id": "extension_alleles/copy2",
+      "population": "confident_copy_cohort",
+      "input_pairs": 26,
+      "input_sha256": [
+        "df0812c98314232f6bcda088239b432e6f951bbff3bfe4f24685d8774b5cdadb",
+        "d3f7efa2b31c8a957974fea24b7d3c22dc9a71a6c4cebf07b43127295baff464"
+      ],
+      "managed_info_sha256": "95b114eab667d42aea70cb6133cc6717bcdc0ae92ad834b1009492ec7ca0424e",
+      "direct_info_sha256": "8b3f3213cc08c018afa37b06190db7dc8c00645ab3ffbf566862e689c3221298",
+      "parity_sha256": "376fe0f37fd3367f9719f222b71a6ab8efb6756f18e34b06372038f3123ef8a0",
+      "prior_managed_info_sha256": "cbb5b4aeb91e8c859aefb8b10d29d25c01968076c57923d8023f839cdde8a687",
+      "integer_fields": 43,
+      "allele_identities": 4,
+      "allele_identity_sha256": "3dec15671efc5c8f14730178c5b31a504879d2202303d78bb39b009333c13666",
+      "prior_parameters_references_windows_and_counts_match": true
+    },
+    {
+      "case": "alsp-reverse",
+      "id": "multi_wt",
+      "population": "all_prepared_pairs",
+      "input_pairs": 35,
+      "input_sha256": [
+        "e1095539506ad261f19fc7e51be8731366cd8d991f188745a81a6c1da0ab27ba",
+        "6b7ca322912ab982fdd38acdde1b2fcec44924f74f0cd680bdf6578887a2d261"
+      ],
+      "managed_info_sha256": "dedc85e0d9fde0e5f93520d3aa12b2188ab3cd6bc3ef2bfdc2c7d2541efa4ba8",
+      "direct_info_sha256": "2d0fb386b87fec35a00823cae26981ee32b884fc3ece0bb5977c11a2870239ec",
+      "parity_sha256": "3ebe9abc2925cac8f0ccc60497228c6ae529c03549f47796cb1c183477f460ac",
+      "prior_managed_info_sha256": "1935f2adafe5d124b125122e702ce3012275e95ed38515fab578b34c982d8268",
+      "integer_fields": 79,
+      "allele_identities": 7,
+      "allele_identity_sha256": "847a34c3e2199437f093e8f9d1e8b5c08346f162c34535f47a208bc52552f2d8",
+      "prior_parameters_references_windows_and_counts_match": true
+    }
+  ]
+}

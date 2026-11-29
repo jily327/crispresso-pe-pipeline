@@ -1,0 +1,107 @@
+{
+  "package": {
+    "tested_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+    "wheel": {
+      "file": "crispresso_pe_pipeline-1.1.0-py3-none-any.whl",
+      "bytes": 421074,
+      "sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74"
+    },
+    "sdist": {
+      "file": "crispresso_pe_pipeline-1.1.0.tar.gz",
+      "bytes": 3492869,
+      "sha256": "48258df0ff64db603e958320df35849e356c07d8b33888999ff7ad365a80ceb1"
+    },
+    "wheel_entries_compared_to_source_and_install": 122,
+    "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+    "viewer_build_manifest": {
+      "file": "build-identity.json",
+      "bytes": 2995,
+      "sha256": "d37a848c6c617b5121806e757bb309e1f4ce6289e1a98a7e4f02ecf22ce3ce45"
+    }
+  },
+  "python_default": {
+    "tests": 2244,
+    "skipped": 123,
+    "errors": 0,
+    "failures": 0,
+    "passed": 2121
+  },
+  "installed_cancellation_and_recovery": {
+    "tests": 1,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0,
+    "passed": 1
+  },
+  "baseline_m7_run_resume_analyze": {
+    "tests": 1,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0,
+    "passed": 1
+  },
+  "two_site_m7_run_resume_analyze": {
+    "tests": 1,
+    "skipped": 0,
+    "errors": 0,
+    "failures": 0,
+    "passed": 1
+  },
+  "native_backend": "CRISPResso2 2.3.4",
+  "image_digest": "sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+  "standalone_replays": 53,
+  "matched_integer_fields": 3231,
+  "matched_allele_identities": 21525,
+  "fresh_managed": true,
+  "fresh_standalone": true,
+  "parity_within_fresh_pairs": "PASS",
+  "prior_run_scientific_fingerprints_equal": true,
+  "backend_integer_differences": 0,
+  "command_logs_and_test_selection": {
+    "pytest": "python -m pytest -q --tb=short --junitxml=full.xml",
+    "opt_in": [
+      "tests/test_installed_desktop_recovery.py",
+      "tests/test_m7_integration.py",
+      "tests/test_intended_sites_workflow.py"
+    ],
+    "full_suite_xml_sha256": "b05b371a0a2c354955d5169ffbb881e559c8bbd2f4b74ce757798b2436c98a38",
+    "default_skips": "skipped-tests.json"
+  },
+  "frontend": {
+    "commands": [
+      "npm ci --offline",
+      "npm test",
+      "npx --no-install tsc --noEmit",
+      "python viewer_build.py",
+      "npm run build"
+    ],
+    "node": "v24.22.1",
+    "npm": "11.9.0",
+    "type_script_exit": 0,
+    "unit_test_files_passed": 10,
+    "unit_tests_passed": 64
+  },
+  "viewer_build": {
+    "asset_files": 3,
+    "bound_source_files": 25,
+    "build_manifest_sha256": "d37a848c6c617b5121806e757bb309e1f4ce6289e1a98a7e4f02ecf22ce3ce45",
+    "independent_rebuild_byte_identical": true,
+    "verified_prebuilt": true
+  },
+  "browser": {
+    "setup_viewer": 20,
+    "run_lifecycle": 6,
+    "recovery": 8,
+    "practical": 3,
+    "flaky": 0,
+    "skipped": 0,
+    "source": "../presentation/installed-browser-final.json"
+  },
+  "runtime": "Linux Docker",
+  "six_counterexample_families": "PASS",
+  "retained_nuclease_children": 7,
+  "forced_nuclease_downstream_failures": 4,
+  "real_data_evidence": "../products/release-2630ec0.json",
+  "experimental_lab_confirmation": "PENDING",
+  "windows_wsl_deployment": "PENDING"
+}

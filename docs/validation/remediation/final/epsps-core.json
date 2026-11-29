@@ -1,0 +1,617 @@
+{
+  "SCI02": {
+    "input_pairs": 15,
+    "source": {
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.67.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pydantic": "2.14.1",
+        "pydantic_core": "2.50.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0"
+      },
+      "git_commit": null,
+      "git_dirty": null,
+      "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+      "pipeline_version": "1.1.0",
+      "python_version": "3.12.14"
+    },
+    "native": {
+      "chr01g": {
+        "Deletions": 5,
+        "Deletions and Substitutions": 5,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 5,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 0,
+        "Reads_aligned": 15,
+        "Substitutions": 5,
+        "Unmodified": 10
+      },
+      "chr17g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 0,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 0,
+        "Reads_aligned": 0,
+        "Substitutions": 0,
+        "Unmodified": 0
+      }
+    },
+    "derived": {
+      "A_only": {
+        "denominator": 10,
+        "exact_fraction": "0",
+        "fraction": 0.0,
+        "numerator": 0
+      },
+      "B_only": {
+        "denominator": 10,
+        "exact_fraction": "0",
+        "fraction": 0.0,
+        "numerator": 0
+      },
+      "any_edit": {
+        "denominator": 10,
+        "exact_fraction": "0",
+        "fraction": 0.0,
+        "numerator": 0
+      },
+      "counts": {
+        "AB": 0,
+        "A_only": 0,
+        "B_only": 0,
+        "WT": 10,
+        "other_mixed": 0,
+        "unassessable": 5
+      },
+      "double_edit": {
+        "denominator": 10,
+        "exact_fraction": "0",
+        "fraction": 0.0,
+        "numerator": 0
+      },
+      "joint_assessable": 10,
+      "qc": {
+        "AB_full_length_exact": 0,
+        "AB_with_additional_change": 0,
+        "additional_indel": 0,
+        "additional_substitution": 5,
+        "alternative_alignment_site_A": 5,
+        "alternative_alignment_site_B": 0,
+        "incomplete_or_unknown": 0,
+        "nonunique_site_deletion": 5,
+        "unqualified_alignment_scoring": 0
+      },
+      "site_A": {
+        "denominator": 10,
+        "exact_fraction": "0",
+        "fraction": 0.0,
+        "numerator": 0
+      },
+      "site_B": {
+        "denominator": 15,
+        "exact_fraction": "1/3",
+        "fraction": 0.3333333333333333,
+        "numerator": 5
+      }
+    },
+    "mate_order": [
+      "synthetic_forward",
+      "synthetic_reverse"
+    ],
+    "managed_info_sha256": "cd520c37180fbd688d7660abad31b356f93e50eb2d7f07b8e3b527c52bdce0d4",
+    "direct_info_sha256": "4ebfd88e5e5aacdb0e7320b98f84ef153caac27c6fe0635213f6e99c21f8436a"
+  },
+  "1A_acquired": {
+    "input_pairs": 5564,
+    "source": {
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.67.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pydantic": "2.14.1",
+        "pydantic_core": "2.50.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0"
+      },
+      "git_commit": null,
+      "git_dirty": null,
+      "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+      "pipeline_version": "1.1.0",
+      "python_version": "3.12.14"
+    },
+    "native": {
+      "chr01g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 19,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 19,
+        "Reads_aligned": 2653,
+        "Substitutions": 19,
+        "Unmodified": 2634
+      },
+      "chr17g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 41,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 41,
+        "Reads_aligned": 2386,
+        "Substitutions": 41,
+        "Unmodified": 2345
+      }
+    },
+    "derived": {
+      "A_only": {
+        "denominator": 5039,
+        "exact_fraction": "31/5039",
+        "fraction": 0.0061520142885493154,
+        "numerator": 31
+      },
+      "B_only": {
+        "denominator": 5039,
+        "exact_fraction": "8/5039",
+        "fraction": 0.0015876165905933718,
+        "numerator": 8
+      },
+      "any_edit": {
+        "denominator": 5039,
+        "exact_fraction": "60/5039",
+        "fraction": 0.011907124429450288,
+        "numerator": 60
+      },
+      "counts": {
+        "AB": 21,
+        "A_only": 31,
+        "B_only": 8,
+        "WT": 4979,
+        "other_mixed": 0,
+        "unassessable": 0
+      },
+      "double_edit": {
+        "denominator": 5039,
+        "exact_fraction": "21/5039",
+        "fraction": 0.004167493550307601,
+        "numerator": 21
+      },
+      "joint_assessable": 5039,
+      "qc": {
+        "AB_full_length_exact": 17,
+        "AB_with_additional_change": 4,
+        "additional_indel": 705,
+        "additional_substitution": 1072,
+        "alternative_alignment_site_A": 0,
+        "alternative_alignment_site_B": 0,
+        "incomplete_or_unknown": 75,
+        "nonunique_site_deletion": 0,
+        "unqualified_alignment_scoring": 0
+      },
+      "site_A": {
+        "denominator": 5039,
+        "exact_fraction": "52/5039",
+        "fraction": 0.010319507838856917,
+        "numerator": 52
+      },
+      "site_B": {
+        "denominator": 5039,
+        "exact_fraction": "29/5039",
+        "fraction": 0.005755110140900972,
+        "numerator": 29
+      }
+    },
+    "mate_order": [
+      "acquired_R1",
+      "acquired_R2"
+    ],
+    "managed_info_sha256": "28b020a8d21d290c4a323f86f116dc7e4b1cfbd6551300257467f8446744a5f8",
+    "direct_info_sha256": "99eaa3ad1d5c736a844c91df392127a389116f5f700923a1df149c654706adb8"
+  },
+  "1A_forward": {
+    "input_pairs": 5564,
+    "source": {
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.67.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pydantic": "2.14.1",
+        "pydantic_core": "2.50.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0"
+      },
+      "git_commit": null,
+      "git_dirty": null,
+      "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+      "pipeline_version": "1.1.0",
+      "python_version": "3.12.14"
+    },
+    "native": {
+      "chr01g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 32,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 32,
+        "Reads_aligned": 2691,
+        "Substitutions": 32,
+        "Unmodified": 2659
+      },
+      "chr17g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 55,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 55,
+        "Reads_aligned": 2423,
+        "Substitutions": 55,
+        "Unmodified": 2368
+      }
+    },
+    "derived": {
+      "A_only": {
+        "denominator": 5114,
+        "exact_fraction": "31/5114",
+        "fraction": 0.006061791161517403,
+        "numerator": 31
+      },
+      "B_only": {
+        "denominator": 5114,
+        "exact_fraction": "15/5114",
+        "fraction": 0.002933124755572937,
+        "numerator": 15
+      },
+      "any_edit": {
+        "denominator": 5114,
+        "exact_fraction": "67/5114",
+        "fraction": 0.013101290574892453,
+        "numerator": 67
+      },
+      "counts": {
+        "AB": 21,
+        "A_only": 31,
+        "B_only": 15,
+        "WT": 5027,
+        "other_mixed": 20,
+        "unassessable": 0
+      },
+      "double_edit": {
+        "denominator": 5114,
+        "exact_fraction": "21/5114",
+        "fraction": 0.004106374657802112,
+        "numerator": 21
+      },
+      "joint_assessable": 5114,
+      "qc": {
+        "AB_full_length_exact": 11,
+        "AB_with_additional_change": 10,
+        "additional_indel": 715,
+        "additional_substitution": 1496,
+        "alternative_alignment_site_A": 0,
+        "alternative_alignment_site_B": 0,
+        "incomplete_or_unknown": 68,
+        "nonunique_site_deletion": 0,
+        "unqualified_alignment_scoring": 0
+      },
+      "site_A": {
+        "denominator": 5114,
+        "exact_fraction": "26/2557",
+        "fraction": 0.010168165819319515,
+        "numerator": 52
+      },
+      "site_B": {
+        "denominator": 5114,
+        "exact_fraction": "18/2557",
+        "fraction": 0.007039499413375049,
+        "numerator": 36
+      }
+    },
+    "mate_order": [
+      "acquired_R2",
+      "acquired_R1"
+    ],
+    "managed_info_sha256": "97236beb529017638b3091d75f7e821cfcd28a55a95897632142f25ccc5d752e",
+    "direct_info_sha256": "4febb95a716c754fce5697e93109cec4a2e4b0be201b425c24542dea3ec9a1e8"
+  },
+  "all_acquired": {
+    "input_pairs": 114761,
+    "source": {
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.67.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pydantic": "2.14.1",
+        "pydantic_core": "2.50.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0"
+      },
+      "git_commit": null,
+      "git_dirty": null,
+      "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+      "pipeline_version": "1.1.0",
+      "python_version": "3.12.14"
+    },
+    "native": {
+      "chr01g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 68,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 68,
+        "Reads_aligned": 55468,
+        "Substitutions": 68,
+        "Unmodified": 55400
+      },
+      "chr17g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 63,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 63,
+        "Reads_aligned": 48453,
+        "Substitutions": 63,
+        "Unmodified": 48390
+      }
+    },
+    "derived": {
+      "A_only": {
+        "denominator": 103921,
+        "exact_fraction": "60/103921",
+        "fraction": 0.0005773616497146871,
+        "numerator": 60
+      },
+      "B_only": {
+        "denominator": 103921,
+        "exact_fraction": "25/103921",
+        "fraction": 0.0002405673540477863,
+        "numerator": 25
+      },
+      "any_edit": {
+        "denominator": 103921,
+        "exact_fraction": "109/103921",
+        "fraction": 0.0010488736636483482,
+        "numerator": 109
+      },
+      "counts": {
+        "AB": 24,
+        "A_only": 60,
+        "B_only": 25,
+        "WT": 103790,
+        "other_mixed": 22,
+        "unassessable": 0
+      },
+      "double_edit": {
+        "denominator": 103921,
+        "exact_fraction": "24/103921",
+        "fraction": 0.00023094465988587486,
+        "numerator": 24
+      },
+      "joint_assessable": 103921,
+      "qc": {
+        "AB_full_length_exact": 18,
+        "AB_with_additional_change": 6,
+        "additional_indel": 14321,
+        "additional_substitution": 28416,
+        "alternative_alignment_site_A": 0,
+        "alternative_alignment_site_B": 0,
+        "incomplete_or_unknown": 1480,
+        "nonunique_site_deletion": 0,
+        "unqualified_alignment_scoring": 0
+      },
+      "site_A": {
+        "denominator": 103921,
+        "exact_fraction": "84/103921",
+        "fraction": 0.0008083063096005619,
+        "numerator": 84
+      },
+      "site_B": {
+        "denominator": 103921,
+        "exact_fraction": "49/103921",
+        "fraction": 0.00047151201393366113,
+        "numerator": 49
+      }
+    },
+    "mate_order": [
+      "acquired_R1",
+      "acquired_R2"
+    ],
+    "managed_info_sha256": "d784b974aa57e2102f1fe425c30f02bed0f6b0a1eaf8d9e9eb03cfb2013d57dd",
+    "direct_info_sha256": "e2c4af051cb3cbf351a5df62ae200ac28f56df15dd2ee7fa222a2e90a725802f"
+  },
+  "all_forward": {
+    "input_pairs": 114761,
+    "source": {
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.67.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pydantic": "2.14.1",
+        "pydantic_core": "2.50.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0"
+      },
+      "git_commit": null,
+      "git_dirty": null,
+      "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+      "pipeline_version": "1.1.0",
+      "python_version": "3.12.14"
+    },
+    "native": {
+      "chr01g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 352,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 352,
+        "Reads_aligned": 56350,
+        "Substitutions": 352,
+        "Unmodified": 55998
+      },
+      "chr17g": {
+        "Deletions": 0,
+        "Deletions and Substitutions": 0,
+        "Discarded": 0,
+        "Insertions": 0,
+        "Insertions Deletions and Substitutions": 0,
+        "Insertions and Deletions": 0,
+        "Insertions and Substitutions": 0,
+        "Modified": 333,
+        "Only Deletions": 0,
+        "Only Insertions": 0,
+        "Only Substitutions": 333,
+        "Reads_aligned": 49370,
+        "Substitutions": 333,
+        "Unmodified": 49037
+      }
+    },
+    "derived": {
+      "A_only": {
+        "denominator": 105718,
+        "exact_fraction": "44/52859",
+        "fraction": 0.0008324031858340113,
+        "numerator": 88
+      },
+      "B_only": {
+        "denominator": 105718,
+        "exact_fraction": "161/105718",
+        "fraction": 0.0015229194649917705,
+        "numerator": 161
+      },
+      "any_edit": {
+        "denominator": 105718,
+        "exact_fraction": "138/52859",
+        "fraction": 0.0026107190828430354,
+        "numerator": 276
+      },
+      "counts": {
+        "AB": 25,
+        "A_only": 88,
+        "B_only": 161,
+        "WT": 105033,
+        "other_mixed": 411,
+        "unassessable": 2
+      },
+      "double_edit": {
+        "denominator": 105718,
+        "exact_fraction": "25/105718",
+        "fraction": 0.0002364781777937532,
+        "numerator": 25
+      },
+      "joint_assessable": 105718,
+      "qc": {
+        "AB_full_length_exact": 12,
+        "AB_with_additional_change": 13,
+        "additional_indel": 14552,
+        "additional_substitution": 36694,
+        "alternative_alignment_site_A": 0,
+        "alternative_alignment_site_B": 0,
+        "incomplete_or_unknown": 1254,
+        "nonunique_site_deletion": 0,
+        "unqualified_alignment_scoring": 0
+      },
+      "site_A": {
+        "denominator": 105720,
+        "exact_fraction": "23/21144",
+        "fraction": 0.0010877790389708663,
+        "numerator": 115
+      },
+      "site_B": {
+        "denominator": 105718,
+        "exact_fraction": "93/52859",
+        "fraction": 0.0017593976427855238,
+        "numerator": 186
+      }
+    },
+    "mate_order": [
+      "acquired_R2",
+      "acquired_R1"
+    ],
+    "managed_info_sha256": "4c549a8cb9607c9b01a11f803b89d2f98f9228bfc3554c62e70a2aea8f5b3fdc",
+    "direct_info_sha256": "b0714008ddae9e12cb0d67a5e236c7ee1082d36a3d14acc4cc170691f988ad98"
+  }
+}

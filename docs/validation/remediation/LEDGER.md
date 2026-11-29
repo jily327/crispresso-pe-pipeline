@@ -1,6 +1,6 @@
 # Audit remediation record
 
-The baseline is 25ce3a990ccef9e2daa8937f0c09023498ef4cb5. The independent audits refer to 2f567b88628eeb287bacc9febf3b65b3a00bfc7a. PR 17 was OPEN at that SHA on the existing feature branch at intake. The baseline and both supplied audit archives remain unchanged. The release decision is **not qualified** pending integrated validation.
+The baseline is 25ce3a990ccef9e2daa8937f0c09023498ef4cb5. The independent audits refer to 2f567b88628eeb287bacc9febf3b65b3a00bfc7a. PR 17 was OPEN at that SHA on the existing feature branch at intake. The baseline and both supplied audit archives remain unchanged. At intake the release decision was **not qualified** pending integrated validation. The final package decision is recorded in the [remediation report](README.md).
 
 | Audit finding | Independently specified result | Audited observation | Evidence to retain |
 |---|---|---|---|
@@ -43,3 +43,15 @@ Earlier genuine version probes timed out under simultaneous Docker load in sever
 The direct dimer comparison harness initially embedded a slash-containing run ID in a new directory name whose parent did not exist. The fixed invocation used distinct existing parent directories. Both replays then agreed on every scientific integer. No managed artifact was rewritten.
 
 On the user-facing frozen package, all 37 final browser cases passed with zero skips/flakies. The read-only viewer initially rejected an internal verification replay of existing routing evidence; a test-harness change kept every backend and workflow launch forbidden, permitted the verification replay and checked file bytes and mtimes. The final viewer re-ran all 20 cases successfully. The 64 frontend unit tests and TypeScript check passed. Independent installation of the source distribution in a second fresh environment produced the expected CLI version and satisfied pip check.
+
+
+## Final package after the native retention correction
+
+A post-qualification inspection of the 81c21c8 single- and multi-copy nuclease runners identified unconditional staging cleanup on downstream exceptions. Commit d14a73d added exclusive manifest creation and indexing of retained private native evidence. Commit 2630ec0 preserved native staging outputs and the command and exit status across downstream exceptions. The failure injection tests were added in edf4811. Four concrete post-success failure cases on the corrected wheel retained seven native children. Separate PE and effective-argument rejection tests checked the corresponding evidence boundary. [Nuclease acceptance](nuclease/final-package/README.md) · [PE acceptance](final/prime/README.md)
+
+The full installed-wheel suite returned 2,121 passed and 123 skipped. The initial PR CI run on 771e858 also passed. SCI-04's first focused test invocation used a read-only account home and six recovery-key setup checks failed. A rerun with the writable test account home passed all 19 checks. Parallel agent credit interruptions required collecting completed worker logs after the environment resumed. Headline scientific counts and the original archives were preserved throughout. [Final package results](final/qualification.json) · [Final SCI-04 evidence](roles/2630ec0/README.md)
+
+
+During cross-build comparison, the compressed file digests initially differed for both mates in two synthetic routed-copy runs (SCI-01 tandem and SCI-05 eligibility). A byte-level comparison established that only the four-byte gzip creation timestamp changed. All FASTQ records, headers, sequences and quality strings were identical after decompression. Each final managed/direct pair used identical compressed bytes. The previous and final digests, timestamps and expanded FASTQ hashes are retained in the [cross-build check](final/cross-build-gzip.json).
+
+The final source completed both real M7 run/resume/analyze regressions and 53 fresh managed and standalone scientific comparisons. The original first-stage direct evidence remains in `integrated/`. Final executed results and their own managed and direct output identities are in `final/`.

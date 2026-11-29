@@ -1,0 +1,588 @@
+{
+  "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+  "rows": [
+    {
+      "analysis": "site/1A_acquired-manual",
+      "info_sha256": [
+        "28b020a8d21d290c4a323f86f116dc7e4b1cfbd6551300257467f8446744a5f8",
+        "99eaa3ad1d5c736a844c91df392127a389116f5f700923a1df149c654706adb8"
+      ],
+      "allele_identity_sha256": "3286b7ccc91cde4037b7f6ffc41ff2a21117f19f80665006b48015508454d1d1",
+      "allele_identities": 727,
+      "integer_fields": 80,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "site/1A_forward-manual",
+      "info_sha256": [
+        "97236beb529017638b3091d75f7e821cfcd28a55a95897632142f25ccc5d752e",
+        "4febb95a716c754fce5697e93109cec4a2e4b0be201b425c24542dea3ec9a1e8"
+      ],
+      "allele_identity_sha256": "a5f78e99290698dc0fd1769a856c11c86a8e6b835674df46afa7abab0a6dc5ed",
+      "allele_identities": 1088,
+      "integer_fields": 80,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "site/SCI02-manual",
+      "info_sha256": [
+        "cd520c37180fbd688d7660abad31b356f93e50eb2d7f07b8e3b527c52bdce0d4",
+        "4ebfd88e5e5aacdb0e7320b98f84ef153caac27c6fe0635213f6e99c21f8436a"
+      ],
+      "allele_identity_sha256": "488728923cf4e4110e892112e746fd0d144ba6e3fa594363357af46b702bebd9",
+      "allele_identities": 2,
+      "integer_fields": 77,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "site/all_acquired-manual",
+      "info_sha256": [
+        "d784b974aa57e2102f1fe425c30f02bed0f6b0a1eaf8d9e9eb03cfb2013d57dd",
+        "e2c4af051cb3cbf351a5df62ae200ac28f56df15dd2ee7fa222a2e90a725802f"
+      ],
+      "allele_identity_sha256": "5ec0ebd319d9757b32417c425355b87755df6b2ba9e4aa07016af84f19810916",
+      "allele_identities": 6879,
+      "integer_fields": 80,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "site/all_forward-manual",
+      "info_sha256": [
+        "4c549a8cb9607c9b01a11f803b89d2f98f9228bfc3554c62e70a2aea8f5b3fdc",
+        "b0714008ddae9e12cb0d67a5e236c7ee1082d36a3d14acc4cc170691f988ad98"
+      ],
+      "allele_identity_sha256": "b90a657e9c173dcf8cf0de715a38c165c04881da3c56936bc1400c0448b79c0a",
+      "allele_identities": 12553,
+      "integer_fields": 80,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/SCI03-native_panel",
+      "info_sha256": [
+        "76b800a2b12b1bba2ed3a2bded2fb722208efe1c5c0abad1ebd63feb816441bf",
+        "bde941a9a02f3be484efd2a68aa94ad7587d1764520f99f98b0c307660dc8581"
+      ],
+      "allele_identity_sha256": "3548a67b2e3ed6c31ce9ec05a160b14d35ad7a39c8da420d507cdcaa5e2df22c",
+      "allele_identities": 3,
+      "integer_fields": 78,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/SCI03-references-a",
+      "info_sha256": [
+        "7144889abb65a7778087e3fca1cce7885d593c8011dc5a12e9388f4717fa675f",
+        "c27013937e664b19feb41f0fcac0116f418946a23347704f80b455f4f4845430"
+      ],
+      "allele_identity_sha256": "ef9604b43ba9166072c8752cf2e40fa5ad32e187b0a6b5cde26dfdc98e83e771",
+      "allele_identities": 3,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/SCI03-references-b",
+      "info_sha256": [
+        "d5c9cc1facbbea769528cec81538df281c84ce6600a501eb994cbd9292e2bd6f",
+        "60d94bcd9ddfbf10125e96d5f1a0d0b7c6d28254ace88fe80ef603ede60f4a0a"
+      ],
+      "allele_identity_sha256": "3efaa98f55fe80917c73c95b65456f8bcafc522185bf06d8c7d489aac729d0c3",
+      "allele_identities": 3,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/W2-native_panel",
+      "info_sha256": [
+        "0a0f85db71e6f8eba5f822949bfd57778412d338bcee8ba15d5154d53884ed96",
+        "0359d3ea9e1f432844a92d20c1f73aa38b390e793d9bb8a6b3feca746fa9999d"
+      ],
+      "allele_identity_sha256": "0e25f4a37c4824b39d4f6b2d6977b58c2d2656db107f4c7ce223fc9b4b4c7b41",
+      "allele_identities": 8,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/W2-references-chr03g",
+      "info_sha256": [
+        "54a8efd32e54c96ceb7e660f5e2b44a2f2599a4c1296fc93bc96e4ebdd396b5c",
+        "bf0e579a8522ec7e0d128ecb88f065ce3df1acb01b995c786cdec3a4d46ba934"
+      ],
+      "allele_identity_sha256": "2902364e6553809f7b166f5ff6610602bad9d6745ceeb9e76d60e3911e3ac1af",
+      "allele_identities": 8,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/W2-references-chr13g",
+      "info_sha256": [
+        "a1c9352a307f7dab4339665caf60da10c309fa0d42ae85d996a5420f706de498",
+        "601ee64ab32aa0531e9afec5836b1cb797aa63c348c499d9f53ebc875b28309b"
+      ],
+      "allele_identity_sha256": "6b1d5b5a0cf231975fdc8a363cb87d054cb61d99f298b38ead5582fac4085ad2",
+      "allele_identities": 8,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/W3-native_panel",
+      "info_sha256": [
+        "3d76aab76add5f45b2e90b8a69ff124e74738fea0fd9a6ac08a1c5cee634f221",
+        "4af75eb01be6688d71c2624186b39fcd0eb8eddfb6f8745044e611f292453366"
+      ],
+      "allele_identity_sha256": "b38d11243a643015722c4e05f0b96de202c7a6a73695e7cb2fd1ee4861a611cf",
+      "allele_identities": 8,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/W3-references-chr03g",
+      "info_sha256": [
+        "666d9619912e188f5cb77467b8a32f9e6b891c534b87539e094ed1be4d63f0d6",
+        "6577d8dfd50ba8827a06b972980f84813cc4e4eb5c44321644f85ccf1d688769"
+      ],
+      "allele_identity_sha256": "9f879c962f8b3db199c286ae6fc263cb7007285487a586ed8bef22c0c2812e28",
+      "allele_identities": 8,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/W3-references-chr13g",
+      "info_sha256": [
+        "8be4dc2819e876a94721ddd655dc7c429ea77a466a10f02b3143f1bd870a6e97",
+        "0c3edf7163cefd294df474185ec32d2b75a2864f1d69d26f60ca5c6f6f2adbef"
+      ],
+      "allele_identity_sha256": "c468850d830c77a2b548b88f41501b9ff7d1e0648f9b0f712465f861703d60a4",
+      "allele_identities": 8,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/explicit_distinct-native_panel",
+      "info_sha256": [
+        "58566601156ec68caba5692c194f70d8a524ad4ce25913be049796be9357a4aa",
+        "b02fe399874c47099f8f72bdafbbfc3dd78240035588d98a28598021a70d80c7"
+      ],
+      "allele_identity_sha256": "b38d11243a643015722c4e05f0b96de202c7a6a73695e7cb2fd1ee4861a611cf",
+      "allele_identities": 8,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/explicit_distinct-references-chr03g",
+      "info_sha256": [
+        "cb8ef6a513e1d47434bab2cdaba964c70592749a6d77d1aeab510757c273d73b",
+        "9f4463c0bff1aaf41d92e92d8444d440003c7437134919348dd33ed45374bb25"
+      ],
+      "allele_identity_sha256": "2902364e6553809f7b166f5ff6610602bad9d6745ceeb9e76d60e3911e3ac1af",
+      "allele_identities": 8,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/explicit_distinct-references-chr13g",
+      "info_sha256": [
+        "b15a66a45084cd656eee38c2905d169f53bd6ac3af2342463d2a3d17d3a978d1",
+        "2641c9e286171e545a8065aeb48e345bde17692f222046fb1795da1da2f570b8"
+      ],
+      "allele_identity_sha256": "c468850d830c77a2b548b88f41501b9ff7d1e0648f9b0f712465f861703d60a4",
+      "allele_identities": 8,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W1-native_panel",
+      "info_sha256": [
+        "0341a130191b8d721912eb2a0e40d0e607ae3e945e86a1173ada11f57d3642bd",
+        "c2b2f164403993b72d3a0b37fadf5cddbceb8a786cb50b829a38b74ef316a948"
+      ],
+      "allele_identity_sha256": "9584efb158c85847cb76f6222b31aa379d12767b0f8340904fed73edeb03b065",
+      "allele_identities": 10,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W1-references-chr03g",
+      "info_sha256": [
+        "8533217231edbe39f0f2b1ea15d43231c81a9e5ada8287308828fb2ae11bd8ef",
+        "9a61ae24f97c2c4ebed0fd18055527edf8d5255cdfa0d7d05b0a2c30bbd6cd9b"
+      ],
+      "allele_identity_sha256": "bf36d3c097c09adce6b4aa7d4927eecf3896fc7c491f6cc34e66cc8bdcefbd17",
+      "allele_identities": 10,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W1-references-chr13g",
+      "info_sha256": [
+        "4ecae9608ee10b558705e3251a913d55f9d4b35990f8fdd98033beb19d617714",
+        "187c7eda32b78c95a5a71e2bacaa037de5b5e6d0c3cb32feaa5bcd8477b6038c"
+      ],
+      "allele_identity_sha256": "5b33919693fae2c69a7774be4d11af2801348721048d3661a86be71aa2d2bc02",
+      "allele_identities": 10,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W2-native_panel",
+      "info_sha256": [
+        "0003d087b9a1a309229b873984c91de8f43e4f08c16f82690c1a7a5b27579c6d",
+        "c983551add02dbbc588a6574f304e14983dd3c8aa17b3744465377609c9ee59f"
+      ],
+      "allele_identity_sha256": "6586e1a31179d9b8cff66c103245a17f8990bbbae3493e26b4492043cc0d20ce",
+      "allele_identities": 10,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W2-references-chr03g",
+      "info_sha256": [
+        "a88361bc7dc5baaf5a0f579d92dc5d6f745eb561af963da62b545d885c02820e",
+        "6586d7cd58902a06117206f6adf3ccbb7bf878389c9ce821751210c9ee35f65c"
+      ],
+      "allele_identity_sha256": "08c7d64ac40ab36db4b5600301e88a430027868bc1d093db93d03b69f06f98d4",
+      "allele_identities": 10,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W2-references-chr13g",
+      "info_sha256": [
+        "3c3d6224356d3fb8dca58a1526f776a2d771f8856f3525cd420e249ef12f250d",
+        "2cd255510f0522992b5807097131963112bd1429d21cbb3d529eb148b91e3c2d"
+      ],
+      "allele_identity_sha256": "91c4b94dc2df04a66fcde45730d200af3484bfaff726e22844bf9fdf0f7f0f4a",
+      "allele_identities": 10,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W3-native_panel",
+      "info_sha256": [
+        "8a9ad641e9cc4d1fa284002047797da172fb02d592990e3c2767c6371200e23e",
+        "5aebd445318ef1c0b16ae8878500c5f646a0c3de00bf57dc10d965198a356b7a"
+      ],
+      "allele_identity_sha256": "6586e1a31179d9b8cff66c103245a17f8990bbbae3493e26b4492043cc0d20ce",
+      "allele_identities": 10,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W3-references-chr03g",
+      "info_sha256": [
+        "b3efb83b109204571e0ca9f9ead5615ee6e821aae9f1aaa75aa4b7405e5ffd71",
+        "048065ff9e35ef2134ac098c7db1f9607995a44a4ccce0f187e5d8371cf89c5b"
+      ],
+      "allele_identity_sha256": "08c7d64ac40ab36db4b5600301e88a430027868bc1d093db93d03b69f06f98d4",
+      "allele_identities": 10,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W3-references-chr13g",
+      "info_sha256": [
+        "8fac04643960cab7706ebee1cba9bc0068d41ee268aaddf20b4df4c7713858e3",
+        "a0e75ef66e70060804330456e71dbe9eeb3c141702595540f4f3a86ee1e844ec"
+      ],
+      "allele_identity_sha256": "91c4b94dc2df04a66fcde45730d200af3484bfaff726e22844bf9fdf0f7f0f4a",
+      "allele_identities": 10,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W4-native_panel",
+      "info_sha256": [
+        "f7e2955b56a0bd8ba538eded09e30b0a8e1e8641516bb2fabde5cd85bdf52edd",
+        "ad9ca2130c2c3701592a3c63a96c39a65e65cea3c057fe9502a0f95f14243efe"
+      ],
+      "allele_identity_sha256": "5e3c2c9c34e4b099503db55faad4064d1ff078cb427323aa5a5dbae64732200c",
+      "allele_identities": 10,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W4-references-chr03g",
+      "info_sha256": [
+        "4cb08d953128677d286bb6001ba9fe18c7dca4df43ece402a72ec9cf94fed35c",
+        "b32876ea41618d7cabade54f22684cd110b7a9a67e080361237e9dfda50f92c3"
+      ],
+      "allele_identity_sha256": "eda366e39cfe36ebc4cbc46aedc0329e9314fd6058d54c617a1dcde4fdbc67ee",
+      "allele_identities": 10,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/multi-W4-references-chr13g",
+      "info_sha256": [
+        "c29eee35f2d60dc31ddf65ccdd0183dfcc67234e1249cb005b0c6c6485d4760e",
+        "4b9bced3edf499d09c0f6dc235e9ae6ec3610ae9c6ae8306a6859a39e580a7e4"
+      ],
+      "allele_identity_sha256": "73750d8341c835c3c71ee2ba92a90129c3e2e83ddd880c3d902df19b3ca65990",
+      "allele_identities": 10,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/single-W1-single_reference",
+      "info_sha256": [
+        "6b73ea34b7b450030e7d60f2c6012ba0df388e7c834cbfe7866fcb146aa0def6",
+        "1087789ccb7baa93c652ac7e0174e10e1bfc43b8d0c73e60c8b0474ae6510876"
+      ],
+      "allele_identity_sha256": "5f1ea45683b7a12cd0ce9f69de9a3745fb3e9e2cbf33604bb37eed5e68f06456",
+      "allele_identities": 2,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/single-W2-single_reference",
+      "info_sha256": [
+        "67ca2846039484fc867683b35fe28272ab8fbc30ad995a65865974809ee58815",
+        "bdd60efaae166b670d7e059876f195632e324d13b6b561805edaf256ef21352f"
+      ],
+      "allele_identity_sha256": "5f1ea45683b7a12cd0ce9f69de9a3745fb3e9e2cbf33604bb37eed5e68f06456",
+      "allele_identities": 2,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/single-W3-single_reference",
+      "info_sha256": [
+        "390bb4de28cb2cde8770fcfa90430f2d4c6323b6f947122abe6cb0157f213721",
+        "8e38fe9470b1069d649fff6eaf254e975e8633313e907da9417c2a208111b4b3"
+      ],
+      "allele_identity_sha256": "5f1ea45683b7a12cd0ce9f69de9a3745fb3e9e2cbf33604bb37eed5e68f06456",
+      "allele_identities": 2,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "nuclease/single-W4-single_reference",
+      "info_sha256": [
+        "69b86561a9846a37c42ee70d335ed9e4d00d0a58760e32cd6109f7c1a52c3e29",
+        "191cb0fed1b674b2139871f7ed0c28f36a99cb086bcac372389deb6d36aa6a0b"
+      ],
+      "allele_identity_sha256": "5f1ea45683b7a12cd0ce9f69de9a3745fb3e9e2cbf33604bb37eed5e68f06456",
+      "allele_identities": 2,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/alsp-forward/comparator-copy1",
+      "info_sha256": [
+        "1ee3074376c3e9d9e0013eb78b06fff6aa6ddae775b84cbdd9475de82cf99645",
+        "cafa7baabac8de14483b06d6d460c0cca9aa43629cd1e14e44e0bbd852e051a5"
+      ],
+      "allele_identity_sha256": "6763f271b016d20365948f56bdedc80c757f80791a5cbfc609a4e9789ab09dba",
+      "allele_identities": 7,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/alsp-forward/copies-copy1",
+      "info_sha256": [
+        "44d9962c72372d7aca25474d1a057d88158f41ad39475d24e8335f3d11d1e80f",
+        "33dcaad7428904dc301e9612de156890b82f85efea754f63f61bd77174b3a814"
+      ],
+      "allele_identity_sha256": "60e8b812eebe8c5e3a9222deed20c11179ab65a9b1ee77df83c23e9329bb1292",
+      "allele_identities": 2,
+      "integer_fields": 77,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/alsp-forward/extension_alleles-copy2",
+      "info_sha256": [
+        "51eb9b09a9344c47b4be00bf2442fe48fe967b07fdb65b1c0509605fb773b686",
+        "a1d3ea403f4de4b233cef2996fb58d1d3683dd08009803383edce1711c41d474"
+      ],
+      "allele_identity_sha256": "40371a7548ed81bb0ac73e924323a1f6f3fdd6f17848931205f455bc3ed5fdcb",
+      "allele_identities": 4,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/alsp-forward/multi_wt",
+      "info_sha256": [
+        "fb690e8237727cb8394592bbfbfd01191441b03a526673bc17583f3c9a50b604",
+        "591433459623aa26be5b61b1428720e7da46aaf0a6d51d3b5e91212cf2a392b1"
+      ],
+      "allele_identity_sha256": "c4fcf75ddd394e3f82f5983e3c4554f5301388fd88fcbb6b13edcf83f1fa0ea3",
+      "allele_identities": 7,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/alsp-reverse/comparator-copy1",
+      "info_sha256": [
+        "8cba280e5e38caf8e2795a7a80b2965589a302ceaf133cea8fad8afa67a50dc1",
+        "4445ac0c3212496863eedcd935458b92d1ef1321b462a23864da2a2c9ba21929"
+      ],
+      "allele_identity_sha256": "6763f271b016d20365948f56bdedc80c757f80791a5cbfc609a4e9789ab09dba",
+      "allele_identities": 7,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/alsp-reverse/copies-copy1",
+      "info_sha256": [
+        "b941f4808e0ffabe638cb7e2e82096a8a9a6e1cadfaca1299c4705622c0ee156",
+        "92e64e87af26dc9b6233a3dc4cff54c61d41655dc0f7cac0cf07635836c2c7cc"
+      ],
+      "allele_identity_sha256": "60e8b812eebe8c5e3a9222deed20c11179ab65a9b1ee77df83c23e9329bb1292",
+      "allele_identities": 2,
+      "integer_fields": 77,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/alsp-reverse/extension_alleles-copy2",
+      "info_sha256": [
+        "95b114eab667d42aea70cb6133cc6717bcdc0ae92ad834b1009492ec7ca0424e",
+        "8b3f3213cc08c018afa37b06190db7dc8c00645ab3ffbf566862e689c3221298"
+      ],
+      "allele_identity_sha256": "3dec15671efc5c8f14730178c5b31a504879d2202303d78bb39b009333c13666",
+      "allele_identities": 4,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/alsp-reverse/multi_wt",
+      "info_sha256": [
+        "dedc85e0d9fde0e5f93520d3aa12b2188ab3cd6bc3ef2bfdc2c7d2541efa4ba8",
+        "2d0fb386b87fec35a00823cae26981ee32b884fc3ece0bb5977c11a2870239ec"
+      ],
+      "allele_identity_sha256": "847a34c3e2199437f093e8f9d1e8b5c08346f162c34535f47a208bc52552f2d8",
+      "allele_identities": 7,
+      "integer_fields": 79,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/f01/comparator-A",
+      "info_sha256": [
+        "c664eb489d553a0e5765f544192146b9712db92440c1d9d32cfcae00446db80d",
+        "f8c5ab168b75e202d0782fcf58732177ba871f702603ba02411156421c989b64"
+      ],
+      "allele_identity_sha256": "9fac62a27853adc9d87d2a6c8d625fa24396f1bbbc786c95cc26c7ee6c9d8e08",
+      "allele_identities": 2,
+      "integer_fields": 77,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "insertion-and-ALSP/hibit/comparator-A",
+      "info_sha256": [
+        "01b1efd36f9b12c4d3ea3a70fcf7d78dfc034ba8ea06878073d656b553aaa4a2",
+        "e410d38508cedbc8add071921edefee6698df20a5096184a7c20463219a9ff03"
+      ],
+      "allele_identity_sha256": "ec33428e6b8bb20629b84f889ba651b5b71f34134d8dc9a86645138fb8ffcc9c",
+      "allele_identities": 7,
+      "integer_fields": 78,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "tandem/direct-comparator/copy1",
+      "info_sha256": [
+        "f7ab81b136502bf06a4f21f370b8620e2a4ba855d1541c5cb43586a34497342b",
+        "4ca386eb3ca44c089752f05bba955d7dc14196acc345976388149061e0636879"
+      ],
+      "allele_identity_sha256": "1de6a4d89238eaffc40fa397c859f82ac8b69ca9a3f332589988676aee6a16ef",
+      "allele_identities": 1,
+      "integer_fields": 76,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "tandem/direct-copies/copy1",
+      "info_sha256": [
+        "5873a861263989d4e2a7967731a725eaa7401fe35e36a5d9a4d1c62f7ea39092",
+        "72f5500e7f859e234f477a6267ae3d0dc24e50e57922df757cf63c28b0269ade"
+      ],
+      "allele_identity_sha256": "1de6a4d89238eaffc40fa397c859f82ac8b69ca9a3f332589988676aee6a16ef",
+      "allele_identities": 1,
+      "integer_fields": 76,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "eligibility/bc001-comparator-copy1",
+      "info_sha256": [
+        "b5a51f2abd38f5e26d02799ce253838d9797ea4461211c8794953b54d6bd5232",
+        "26b9058943cc571dab46427f97b36284c712f374e99c29b8441c50bffa56a50f"
+      ],
+      "allele_identity_sha256": "30e06b2e3c7bfa0eebdc88e335fce8514e4bc009d9e41d0c55a48265c9e2c136",
+      "allele_identities": 2,
+      "integer_fields": 77,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "eligibility/bc001-comparator-copy2",
+      "info_sha256": [
+        "5d6c0decf4e8ee81af0a93802106b72873b8d76738de2a6e81b33fd7f2f89be3",
+        "91738d10f95b810a452391d85ecbeb50f4f5bafa4f85eaff4c707d2a16685e19"
+      ],
+      "allele_identity_sha256": "9b66d26293d599c5566ccb4e5b9f39028a557a465cde4ca76aa5795843d8aa62",
+      "allele_identities": 2,
+      "integer_fields": 77,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "eligibility/bc001-copies-copy1",
+      "info_sha256": [
+        "0ea177daed036de7d7576c23a6fffc57e4aeb0894dfad4b88563a84fd68c4dd3",
+        "4591b90739d873f05c50a2298d899e275e869c67c123818c8c3857f94fc2abab"
+      ],
+      "allele_identity_sha256": "30e06b2e3c7bfa0eebdc88e335fce8514e4bc009d9e41d0c55a48265c9e2c136",
+      "allele_identities": 2,
+      "integer_fields": 77,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "eligibility/bc001-core_sites",
+      "info_sha256": [
+        "69b89d4002e912863d17ffe790cc3657844d87b42b398dd6e401ad93cd010fe3",
+        "0c75400870b397c8b65bf1702a52c8b4928d97309776dadd9ec2ba4a3170e854"
+      ],
+      "allele_identity_sha256": "b4bf34ac2b8e4fc9f09b5ed42920e2864bccf59f77847804cc888caa8d0872f0",
+      "allele_identities": 2,
+      "integer_fields": 77,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "controls/bc001",
+      "info_sha256": [
+        "0dd08e7b203773665fbe23e181d863724a2d23e4dcf092e1adc849f21640e797",
+        "e71331d35a16fc2cb085a632c876537858c4c4ac6f9bd8091e7716d1020340a9"
+      ],
+      "allele_identity_sha256": "b21e7756ac49ddd1a57d4ec6ed5e94bbb114ec655198ee75f9a7bc2d17f51e03",
+      "allele_identities": 2,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "controls/bc002",
+      "info_sha256": [
+        "cce11c1d49a1efa32c6743f27ed0e66553f9216e3b56efc6ff30379b48c1788d",
+        "c898613b8a6371336e75db8b6c57e9c00840f5730da4f1782d53ac95ae30cbb6"
+      ],
+      "allele_identity_sha256": "40557dee31a7a30c3653a7f6f6a31ff0349bc54d76bf00cef3f29400c48430ab",
+      "allele_identities": 2,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "controls/bc003",
+      "info_sha256": [
+        "db561e347071c62e64b3212a2599de1c16d3c438b3fe3bc1b5e668e009eef14b",
+        "a07a85088b9a53f91dd884b5ad734e5076ae13627430e378f5aeb9b19a3fed0f"
+      ],
+      "allele_identity_sha256": "644d3a12018f52607f2ee26c9f32fbca56465748c6bd61c852395c251f74fc9c",
+      "allele_identities": 2,
+      "integer_fields": 43,
+      "status": "MATCH"
+    },
+    {
+      "analysis": "controls/bc004",
+      "info_sha256": [
+        "13446c898201dd86909d497f80dbae63817a41e52a8eb0a38c0a13448ad15063",
+        "1b2ef62170aa53b58eaa3fcccf023679811fe5b4f61101e2951d3fc2c225ef66"
+      ],
+      "allele_identity_sha256": "2ea1e92153ffaaec4889fdf5427f63bec5321e8e65dfedb8b5b4988cfc9203e2",
+      "allele_identities": 2,
+      "integer_fields": 43,
+      "status": "MATCH"
+    }
+  ]
+}
