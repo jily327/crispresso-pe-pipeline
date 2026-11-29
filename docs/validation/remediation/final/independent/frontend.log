@@ -1,0 +1,22 @@
+
+> peanalyzer-verified-viewer@1.1.0 test
+> vitest run
+
+
+ RUN  v5.0.5 /workspace/scratch/audit-remediation/package/integrated-2/independent/frontend
+
+
+ Test Files  10 passed (10)
+      Tests  64 passed (64)
+   Start at  03:50:27
+   Duration  12.84s (environment 44%, tests 39%, setup 7%, transform 6%, import 4%)
+
+Environment  jsdom was created 10 times · 15.00s total, 44% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

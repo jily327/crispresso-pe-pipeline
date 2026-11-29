@@ -1,0 +1,58 @@
+{
+  "frozen_source": "2630ec0344580dd02dedcba903bd9a58176804d5",
+  "wheel": "crispresso_pe_pipeline-1.1.0-py3-none-any.whl",
+  "wheel_sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74",
+  "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+  "prior_frozen_source": "81c21c8b7dc536a6e2d1a22d446008407f625415",
+  "input": "Original physical FASTQs, routed cohorts, native output directories and matched standalone Docker replay directories",
+  "inspected_managed": 10,
+  "inspected_standalone": 10,
+  "actual_installed_modules_equal_to_prior_qualification": {
+    "backend/core": "dee0b4525982fd4cac9363cfdbeb80f8a69602f31e223d1078e4a8309dfc129c",
+    "backend/metrics": "03bfe73fba1688c8c7727d7926035d1280027bc4d1acac7a4dacf39a27f9f5d6",
+    "backend/insertion_products": "746a5e4b18dc5d145f093dc69df1e48c89ab25bdf5974bb48f5d6c008a61a7fc",
+    "backend/extension_alleles": "849ea19ba2c83c6d77515f54c13710291ea2bd281ae2ae8f5bdf91b74565503f",
+    "backend/comparator": "825ddcb5f68c538638df0b47334cf3dc2171fb1b39744825820c572ba74f2a73",
+    "backend/native_artifacts": "6f10e42cceeb3fb91f0cba2b6e114878b3dd5d853bfb132439a5d8d089613645",
+    "routing": "3ee6a8a0be5184276137c1d9c2f2b7a8b2394f7813372b97b7640460bcd71698",
+    "routing_eligibility": "85eb65fa023c79e8bb75009106fba8d1e525d505f51ecfa3a633e802425a9e9b",
+    "geometry": "0e499df47dd3835d5ac9694da4d4ffed06dd794f94c37d03b26ea059ddfe1d73",
+    "observability": "afb608a6522fa8782efe6d8a105d7155363e532d5318428460b00bb1e5b95eb9",
+    "metrics/production": "f2ac0c50177953811b3b62b1f70026bc9e88745c39aec363da14d9063a9e9a87"
+  },
+  "prior_and_final_scientific_receipt_sha256": "5f299d0cdeac6ae70477746e97242c765bf85939d47c03190de658043107000a",
+  "prior_and_final_scientific_receipts_byte_identical": true,
+  "cases": {
+    "f01": {
+      "native_runs": 1,
+      "integer_fields": 77,
+      "allele_identities": 2
+    },
+    "alsp-forward": {
+      "native_runs": 4,
+      "integer_fields": 278,
+      "allele_identities": 20
+    },
+    "alsp-reverse": {
+      "native_runs": 4,
+      "integer_fields": 278,
+      "allele_identities": 20
+    },
+    "hibit": {
+      "native_runs": 1,
+      "integer_fields": 78,
+      "allele_identities": 7
+    }
+  },
+  "targeted_tests": {
+    "passed": 8,
+    "failed": 0,
+    "errors": 0,
+    "junit_sha256": "e207ada556b133bc97377ceecd6fff335dfae71b46f58b1c2d37e70573d83ba1"
+  },
+  "genuine_post_core_failure": {
+    "status": "PASS",
+    "file": "retention.json",
+    "sha256": "b288576bec592a438be5c95a0773cf3aee434749244267c13e002a656385173b"
+  }
+}

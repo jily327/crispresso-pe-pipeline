@@ -1,0 +1,1380 @@
+[
+  {
+    "analysis": "site/1A_acquired-manual",
+    "sample": "1A_acquired",
+    "target": "EPSPS",
+    "native_run": "core_sites",
+    "mode": "conventional_multi_wt_sites",
+    "population": "all_prepared_pairs",
+    "pairs": 5564,
+    "status": "PASS",
+    "integer_fields": 80,
+    "allele_identities": 727,
+    "aligned_abundance": 5040,
+    "input_sha256": [
+      "4a795f5cec8992afb4be60e827d8e5c48cd10226fda7bcc891a73e80c71564bc",
+      "05443afd79c102d51116aa14d615d1df0640798d0bc2c21a3d33cd0be3c1d247"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "08585d22c46849695280fab12aeaac1c54380b6e578c3197307f0b2afb2fadd6",
+    "managed_info_sha256": "28b020a8d21d290c4a323f86f116dc7e4b1cfbd6551300257467f8446744a5f8",
+    "direct_info_sha256": "99eaa3ad1d5c736a844c91df392127a389116f5f700923a1df149c654706adb8",
+    "script_sha256": "42d6efabda1fcc07aefca4c2252fb12d7d328c77aff6442d3d517bf83edebf3a",
+    "parity_receipt_sha256": "098fd67e1b7c87782ab02e73730253276f431f1b1d162e3f560be43526308cdc"
+  },
+  {
+    "analysis": "site/1A_forward-manual",
+    "sample": "1A_forward",
+    "target": "EPSPS",
+    "native_run": "core_sites",
+    "mode": "conventional_multi_wt_sites",
+    "population": "all_prepared_pairs",
+    "pairs": 5564,
+    "status": "PASS",
+    "integer_fields": 80,
+    "allele_identities": 1088,
+    "aligned_abundance": 5115,
+    "input_sha256": [
+      "234ea489c4e0495bfb394111d591908de3a9e1708895cb8af222e9a6b08e09a4",
+      "7c54fcd54dd73ea961f90edad7c4eebd7283dee8118af71df0717029abf4b7ca"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "c3dd0b99c927734a238c36bc27988173eb76d677c6ae95661897c5414ad2648c",
+    "managed_info_sha256": "97236beb529017638b3091d75f7e821cfcd28a55a95897632142f25ccc5d752e",
+    "direct_info_sha256": "4febb95a716c754fce5697e93109cec4a2e4b0be201b425c24542dea3ec9a1e8",
+    "script_sha256": "12924f2415e12e24b4e2134a0882881a1f2b6ca66e48cd88d5821c9b960d5934",
+    "parity_receipt_sha256": "2a320bb0141709d8578f97aad1d8dff50be3e53f030c42548fc6be5567400eb6"
+  },
+  {
+    "analysis": "site/SCI02-manual",
+    "sample": "SCI02",
+    "target": "EPSPS",
+    "native_run": "core_sites",
+    "mode": "conventional_multi_wt_sites",
+    "population": "all_prepared_pairs",
+    "pairs": 15,
+    "status": "PASS",
+    "integer_fields": 77,
+    "allele_identities": 2,
+    "aligned_abundance": 15,
+    "input_sha256": [
+      "85e076c8f3281ad0a2825c162f6a92d67ab6bce36e80a13ace11ab66befa5038",
+      "658a09f2fee9e2a25e6701062dc164032d80c0419d25daa9b57def80b57459ac"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "96ac420dab425dd0814052b8782c2aaf73bb771584597e40f117d4f532d0fbe6",
+    "managed_info_sha256": "cd520c37180fbd688d7660abad31b356f93e50eb2d7f07b8e3b527c52bdce0d4",
+    "direct_info_sha256": "4ebfd88e5e5aacdb0e7320b98f84ef153caac27c6fe0635213f6e99c21f8436a",
+    "script_sha256": "46374b448b7893c881f3841b397701369798d2fd7eab7c4892d294d31eced4de",
+    "parity_receipt_sha256": "76c67f2f3dbf8616bcfec9b5320109fa1c44da1d30e76a3437ce7671bcbdb682"
+  },
+  {
+    "analysis": "site/all_acquired-manual",
+    "sample": "all_acquired",
+    "target": "EPSPS",
+    "native_run": "core_sites",
+    "mode": "conventional_multi_wt_sites",
+    "population": "all_prepared_pairs",
+    "pairs": 114761,
+    "status": "PASS",
+    "integer_fields": 80,
+    "allele_identities": 6879,
+    "aligned_abundance": 103967,
+    "input_sha256": [
+      "f68c5fb8612ba56e4d3dba97f34a2aa384e85ca18f55e0ca582cd5d4d9940da9",
+      "4d99ff41dc6a5a183dcc743aeeee82a3d180a050152f6400da89361b2f201e5d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "e28683f053601b0224162f412959d1e3184e9e9868a3684315cf59e711aa0970",
+    "managed_info_sha256": "d784b974aa57e2102f1fe425c30f02bed0f6b0a1eaf8d9e9eb03cfb2013d57dd",
+    "direct_info_sha256": "e2c4af051cb3cbf351a5df62ae200ac28f56df15dd2ee7fa222a2e90a725802f",
+    "script_sha256": "35b220999f4cd999f137680dcf25c5340bdee11c44815b89c9062895a04fffc8",
+    "parity_receipt_sha256": "f91944e47bdc43e5e16a860a9b6dc1f4e7395785e1da6c5c2f668a4121a45075"
+  },
+  {
+    "analysis": "site/all_forward-manual",
+    "sample": "all_forward",
+    "target": "EPSPS",
+    "native_run": "core_sites",
+    "mode": "conventional_multi_wt_sites",
+    "population": "all_prepared_pairs",
+    "pairs": 114761,
+    "status": "PASS",
+    "integer_fields": 80,
+    "allele_identities": 12553,
+    "aligned_abundance": 105769,
+    "input_sha256": [
+      "2237227017fd66c28a5b67a77650df9192cf211fe3163f4878bf1564ddc81803",
+      "4654978f5d94f87a843f50109cbf54316e724e63a44cfcef7f678be10ac7c2c3"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "6ba4c94a9041096c505c0e31f94832475347e5830a3473a30a65f2d6e7339350",
+    "managed_info_sha256": "4c549a8cb9607c9b01a11f803b89d2f98f9228bfc3554c62e70a2aea8f5b3fdc",
+    "direct_info_sha256": "b0714008ddae9e12cb0d67a5e236c7ee1082d36a3d14acc4cc170691f988ad98",
+    "script_sha256": "999d4f6d3e0fe68601350c14f6a8ad33bbf6414226844bdc3155d142e22e39e6",
+    "parity_receipt_sha256": "5f738e69dbf0b8b4139ae9f7a394203501d0fe974e60813f3f6511e13b1e17aa"
+  },
+  {
+    "analysis": "nuclease/SCI03-native_panel",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "native_panel",
+    "mode": "native_multi_wt_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 9,
+    "status": "PASS",
+    "integer_fields": 78,
+    "allele_identities": 3,
+    "aligned_abundance": 9,
+    "input_sha256": [
+      "7789a9a89e6c85083254bc3c835cd8732e89a966147b78f731bfe746aa90fa57",
+      "8e5f0638a19f7e2492408e2d7fbdf07abb600756904368a0d44ece1fb01c7766"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "660fe71550f7f88f89e5ce85a79faa2cde3e5a48147e2965f922405b6a39cf44",
+    "managed_info_sha256": "76b800a2b12b1bba2ed3a2bded2fb722208efe1c5c0abad1ebd63feb816441bf",
+    "direct_info_sha256": "bde941a9a02f3be484efd2a68aa94ad7587d1764520f99f98b0c307660dc8581",
+    "script_sha256": "6db5433d2e42f792ffb0d4b8750d288bcc6494798a0b96ad4c4dee96fd79c3d1",
+    "parity_receipt_sha256": "03a0aa6707c01df89648af4331e541c1799dc1e4efbeb79d3912b35fb20957a9"
+  },
+  {
+    "analysis": "nuclease/SCI03-references-a",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/a",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 9,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 3,
+    "aligned_abundance": 9,
+    "input_sha256": [
+      "7789a9a89e6c85083254bc3c835cd8732e89a966147b78f731bfe746aa90fa57",
+      "8e5f0638a19f7e2492408e2d7fbdf07abb600756904368a0d44ece1fb01c7766"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "660fe71550f7f88f89e5ce85a79faa2cde3e5a48147e2965f922405b6a39cf44",
+    "managed_info_sha256": "7144889abb65a7778087e3fca1cce7885d593c8011dc5a12e9388f4717fa675f",
+    "direct_info_sha256": "c27013937e664b19feb41f0fcac0116f418946a23347704f80b455f4f4845430",
+    "script_sha256": "63d34e651a26e0f9d51e00f88f94f5f0d787d034dee20b8e06b16243454855a6",
+    "parity_receipt_sha256": "64aa97f8aefec9859164e062609e25dca27237298a33f99599b7e99455050827"
+  },
+  {
+    "analysis": "nuclease/SCI03-references-b",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/b",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 9,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 3,
+    "aligned_abundance": 9,
+    "input_sha256": [
+      "7789a9a89e6c85083254bc3c835cd8732e89a966147b78f731bfe746aa90fa57",
+      "8e5f0638a19f7e2492408e2d7fbdf07abb600756904368a0d44ece1fb01c7766"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "660fe71550f7f88f89e5ce85a79faa2cde3e5a48147e2965f922405b6a39cf44",
+    "managed_info_sha256": "d5c9cc1facbbea769528cec81538df281c84ce6600a501eb994cbd9292e2bd6f",
+    "direct_info_sha256": "60d94bcd9ddfbf10125e96d5f1a0d0b7c6d28254ace88fe80ef603ede60f4a0a",
+    "script_sha256": "33413c2594a4f7a7151c37e9a93f91252bb8296fe05ad6683ce42200c0c0cdf6",
+    "parity_receipt_sha256": "522b2d864f1c522b4ae029fb141820d124d7fc703a3b39b7674402a37e2740f5"
+  },
+  {
+    "analysis": "nuclease/W2-native_panel",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "native_panel",
+    "mode": "native_multi_wt_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "3cea886de3baba92d20402e79f125c342a897b09573fffbde3122d363c52a7c4",
+    "managed_info_sha256": "0a0f85db71e6f8eba5f822949bfd57778412d338bcee8ba15d5154d53884ed96",
+    "direct_info_sha256": "0359d3ea9e1f432844a92d20c1f73aa38b390e793d9bb8a6b3feca746fa9999d",
+    "script_sha256": "c2a1bc0a90aa35bf241af0019364a5353dfb60b0c9265ee4027d020931577c73",
+    "parity_receipt_sha256": "6512baff9911417b1aac8407de9a123dba09cda168f9ba4fc903e2d032b20a46"
+  },
+  {
+    "analysis": "nuclease/W2-references-chr03g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr03g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "3cea886de3baba92d20402e79f125c342a897b09573fffbde3122d363c52a7c4",
+    "managed_info_sha256": "54a8efd32e54c96ceb7e660f5e2b44a2f2599a4c1296fc93bc96e4ebdd396b5c",
+    "direct_info_sha256": "bf0e579a8522ec7e0d128ecb88f065ce3df1acb01b995c786cdec3a4d46ba934",
+    "script_sha256": "eb2711642550114b9670d074a4b20439b8585b9b344f6bd29ab01053cf9dc59d",
+    "parity_receipt_sha256": "73c9f1d840fce5650badb9490d22655fb39912f3191786cdee8eb758886a0af5"
+  },
+  {
+    "analysis": "nuclease/W2-references-chr13g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr13g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "3cea886de3baba92d20402e79f125c342a897b09573fffbde3122d363c52a7c4",
+    "managed_info_sha256": "a1c9352a307f7dab4339665caf60da10c309fa0d42ae85d996a5420f706de498",
+    "direct_info_sha256": "601ee64ab32aa0531e9afec5836b1cb797aa63c348c499d9f53ebc875b28309b",
+    "script_sha256": "84555b895af022de9f8f1a298faa841d45a09f85913b1ac88ade1b35744d5fcc",
+    "parity_receipt_sha256": "50b7cf0f3ba2138ffee7a78ba5a470bfaa398c0c4bd2dba75aa6ab0244a7c120"
+  },
+  {
+    "analysis": "nuclease/W3-native_panel",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "native_panel",
+    "mode": "native_multi_wt_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "7d81cbdaca8fe3c476f52cc53b09dbaa363cffdbcab0c30b80b975a5dd801409",
+    "managed_info_sha256": "3d76aab76add5f45b2e90b8a69ff124e74738fea0fd9a6ac08a1c5cee634f221",
+    "direct_info_sha256": "4af75eb01be6688d71c2624186b39fcd0eb8eddfb6f8745044e611f292453366",
+    "script_sha256": "e9c1c122c17c3fdf45c675c14463b68e8410e01f951be65e452f1162f9e9f1b4",
+    "parity_receipt_sha256": "03a38038e4330670d61f21b4717c8ba84b303126f4f6b8413573dcef27534801"
+  },
+  {
+    "analysis": "nuclease/W3-references-chr03g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr03g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "7d81cbdaca8fe3c476f52cc53b09dbaa363cffdbcab0c30b80b975a5dd801409",
+    "managed_info_sha256": "666d9619912e188f5cb77467b8a32f9e6b891c534b87539e094ed1be4d63f0d6",
+    "direct_info_sha256": "6577d8dfd50ba8827a06b972980f84813cc4e4eb5c44321644f85ccf1d688769",
+    "script_sha256": "e124600b781eeb6f361614936beab84089cbabe1997db277de167547e5b09ab0",
+    "parity_receipt_sha256": "5c6d423710554e4c875e111d3477c51ed3e5db9b3656cdea42baeb6021840cc4"
+  },
+  {
+    "analysis": "nuclease/W3-references-chr13g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr13g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "7d81cbdaca8fe3c476f52cc53b09dbaa363cffdbcab0c30b80b975a5dd801409",
+    "managed_info_sha256": "8be4dc2819e876a94721ddd655dc7c429ea77a466a10f02b3143f1bd870a6e97",
+    "direct_info_sha256": "0c3edf7163cefd294df474185ec32d2b75a2864f1d69d26f60ca5c6f6f2adbef",
+    "script_sha256": "2c975e65d45fada7866376fffc07cd8545894635aedaa21204570d269adde5b3",
+    "parity_receipt_sha256": "f531cfb70ec53e37c481d4a67172924340fc7cc04d637646d9d691a72dbadf2b"
+  },
+  {
+    "analysis": "nuclease/explicit_distinct-native_panel",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "native_panel",
+    "mode": "native_multi_wt_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "9b2d60d41535117b34a988bce3d8af3c3141986c71dcbe0797745e80fb86d17b",
+    "managed_info_sha256": "58566601156ec68caba5692c194f70d8a524ad4ce25913be049796be9357a4aa",
+    "direct_info_sha256": "b02fe399874c47099f8f72bdafbbfc3dd78240035588d98a28598021a70d80c7",
+    "script_sha256": "80c4fce494fd62c3b0a5ced9f2b1bfd29a518716147dea71d642a33055093439",
+    "parity_receipt_sha256": "14177c415c424b77e48d1843b4da0bf299529cd69a470a068c8f23a3ea9a7e0d"
+  },
+  {
+    "analysis": "nuclease/explicit_distinct-references-chr03g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr03g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "9b2d60d41535117b34a988bce3d8af3c3141986c71dcbe0797745e80fb86d17b",
+    "managed_info_sha256": "cb8ef6a513e1d47434bab2cdaba964c70592749a6d77d1aeab510757c273d73b",
+    "direct_info_sha256": "9f4463c0bff1aaf41d92e92d8444d440003c7437134919348dd33ed45374bb25",
+    "script_sha256": "eb2711642550114b9670d074a4b20439b8585b9b344f6bd29ab01053cf9dc59d",
+    "parity_receipt_sha256": "7022eec1b723f1274c0daf220d003f6fedd985870551cb3cbba1f9f58e327318"
+  },
+  {
+    "analysis": "nuclease/explicit_distinct-references-chr13g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr13g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 17,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 8,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+      "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "9b2d60d41535117b34a988bce3d8af3c3141986c71dcbe0797745e80fb86d17b",
+    "managed_info_sha256": "b15a66a45084cd656eee38c2905d169f53bd6ac3af2342463d2a3d17d3a978d1",
+    "direct_info_sha256": "2641c9e286171e545a8065aeb48e345bde17692f222046fb1795da1da2f570b8",
+    "script_sha256": "2c975e65d45fada7866376fffc07cd8545894635aedaa21204570d269adde5b3",
+    "parity_receipt_sha256": "197274693fdb55f2a6fe60ed1760a021611a2a68488d3d1f12b1981f6fb9ca48"
+  },
+  {
+    "analysis": "nuclease/multi-W1-native_panel",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "native_panel",
+    "mode": "native_multi_wt_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1010bea58ca712f4b05de4276afea18b20ca3266ae5ff3d097d91edbf50f6ca9",
+    "managed_info_sha256": "0341a130191b8d721912eb2a0e40d0e607ae3e945e86a1173ada11f57d3642bd",
+    "direct_info_sha256": "c2b2f164403993b72d3a0b37fadf5cddbceb8a786cb50b829a38b74ef316a948",
+    "script_sha256": "d55ca827974145bd6cc54f35699208f3040d7dca813ec8754531b5a3e97bdbe7",
+    "parity_receipt_sha256": "6b84b52534a9708ab2ac839e715de8ded17b1589444b81f802f56ecaa1703774"
+  },
+  {
+    "analysis": "nuclease/multi-W1-references-chr03g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr03g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1010bea58ca712f4b05de4276afea18b20ca3266ae5ff3d097d91edbf50f6ca9",
+    "managed_info_sha256": "8533217231edbe39f0f2b1ea15d43231c81a9e5ada8287308828fb2ae11bd8ef",
+    "direct_info_sha256": "9a61ae24f97c2c4ebed0fd18055527edf8d5255cdfa0d7d05b0a2c30bbd6cd9b",
+    "script_sha256": "1e167c108612ba6b12b9ffecbacf8b185760f17e4c1ae4dcfd2f98ca7b3cdf4b",
+    "parity_receipt_sha256": "5a0d011161d37401577457f6ca8494be10ac00a3ed1d89ab25c48e71263d3072"
+  },
+  {
+    "analysis": "nuclease/multi-W1-references-chr13g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr13g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1010bea58ca712f4b05de4276afea18b20ca3266ae5ff3d097d91edbf50f6ca9",
+    "managed_info_sha256": "4ecae9608ee10b558705e3251a913d55f9d4b35990f8fdd98033beb19d617714",
+    "direct_info_sha256": "187c7eda32b78c95a5a71e2bacaa037de5b5e6d0c3cb32feaa5bcd8477b6038c",
+    "script_sha256": "ef316ebab24f53dc57f692cfd42f5264d509126deac013920a4ed3c948886378",
+    "parity_receipt_sha256": "5295d15c2c227ccad08e4d6ce8c0735736ee63e5a27e1c29dbc2d4860a95ee60"
+  },
+  {
+    "analysis": "nuclease/multi-W2-native_panel",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "native_panel",
+    "mode": "native_multi_wt_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "712197985ca4ea87c641e90711cb08d44c2c00a9e7f4281f44ab08a84c8e872b",
+    "managed_info_sha256": "0003d087b9a1a309229b873984c91de8f43e4f08c16f82690c1a7a5b27579c6d",
+    "direct_info_sha256": "c983551add02dbbc588a6574f304e14983dd3c8aa17b3744465377609c9ee59f",
+    "script_sha256": "bbbc0bd8313008b52ba249fd3ed7396646c80ef2e42a34e9c563e8359fed0df9",
+    "parity_receipt_sha256": "9fcb85981aedc011ed25445a78daa3ec422914339bec13e69226dbe1a6931b6e"
+  },
+  {
+    "analysis": "nuclease/multi-W2-references-chr03g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr03g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "712197985ca4ea87c641e90711cb08d44c2c00a9e7f4281f44ab08a84c8e872b",
+    "managed_info_sha256": "a88361bc7dc5baaf5a0f579d92dc5d6f745eb561af963da62b545d885c02820e",
+    "direct_info_sha256": "6586d7cd58902a06117206f6adf3ccbb7bf878389c9ce821751210c9ee35f65c",
+    "script_sha256": "a97ab7ee4af70f5bbf087a82760c4b1acb29481f15f696ee43cc3089dac11a74",
+    "parity_receipt_sha256": "e84910272a85219d87a3ebe50d166d012ad93b44105a1bd8e88040db8903e5af"
+  },
+  {
+    "analysis": "nuclease/multi-W2-references-chr13g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr13g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "712197985ca4ea87c641e90711cb08d44c2c00a9e7f4281f44ab08a84c8e872b",
+    "managed_info_sha256": "3c3d6224356d3fb8dca58a1526f776a2d771f8856f3525cd420e249ef12f250d",
+    "direct_info_sha256": "2cd255510f0522992b5807097131963112bd1429d21cbb3d529eb148b91e3c2d",
+    "script_sha256": "f569f4fbfbd85346d658399e92bb90b57f1a2380bc33e5260617b71791226c2d",
+    "parity_receipt_sha256": "95a15d50861ea023815bafb46e4d17d1e5f36b1bfa99f66147fa11ed23c843bf"
+  },
+  {
+    "analysis": "nuclease/multi-W3-native_panel",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "native_panel",
+    "mode": "native_multi_wt_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1043d5f68d85c065c64020179ad2059a8a25a6d76f9910e6bcb7083d6a938c54",
+    "managed_info_sha256": "8a9ad641e9cc4d1fa284002047797da172fb02d592990e3c2767c6371200e23e",
+    "direct_info_sha256": "5aebd445318ef1c0b16ae8878500c5f646a0c3de00bf57dc10d965198a356b7a",
+    "script_sha256": "73ce4546d314183935b0ec3a83f7ce473b9506d7bc0013d00667f4907bdc79da",
+    "parity_receipt_sha256": "1eb29b865e2e623f4529753ce9e0c0ca86bc45c838952ca371468ed215279614"
+  },
+  {
+    "analysis": "nuclease/multi-W3-references-chr03g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr03g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1043d5f68d85c065c64020179ad2059a8a25a6d76f9910e6bcb7083d6a938c54",
+    "managed_info_sha256": "b3efb83b109204571e0ca9f9ead5615ee6e821aae9f1aaa75aa4b7405e5ffd71",
+    "direct_info_sha256": "048065ff9e35ef2134ac098c7db1f9607995a44a4ccce0f187e5d8371cf89c5b",
+    "script_sha256": "43e08e0654f245b094e7bc7c6aadb831f29bd925d2f02daf691c999eb6a3cb8a",
+    "parity_receipt_sha256": "3d2375e289cb7466038aeb95e815d23511e1130bdb3894c9e4b2e565cdbcb093"
+  },
+  {
+    "analysis": "nuclease/multi-W3-references-chr13g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr13g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1043d5f68d85c065c64020179ad2059a8a25a6d76f9910e6bcb7083d6a938c54",
+    "managed_info_sha256": "8fac04643960cab7706ebee1cba9bc0068d41ee268aaddf20b4df4c7713858e3",
+    "direct_info_sha256": "a0e75ef66e70060804330456e71dbe9eeb3c141702595540f4f3a86ee1e844ec",
+    "script_sha256": "f0a7bb57addc7eaecfed057840f443bb380311a936eeb687d2929c60cc42a420",
+    "parity_receipt_sha256": "2f5a2ddca455e945f1a26d1cd71e5f4b314aaac635902fd5943d01cb8fc31428"
+  },
+  {
+    "analysis": "nuclease/multi-W4-native_panel",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "native_panel",
+    "mode": "native_multi_wt_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "4cd712db7718ab4a872d3fcdeeb14dc49f4639816a7a751b902dcb961470d5ad",
+    "managed_info_sha256": "f7e2955b56a0bd8ba538eded09e30b0a8e1e8641516bb2fabde5cd85bdf52edd",
+    "direct_info_sha256": "ad9ca2130c2c3701592a3c63a96c39a65e65cea3c057fe9502a0f95f14243efe",
+    "script_sha256": "c2afc9b2fa5cc990662e6625803b1220db09ff7d23a3db07b879cada04f88bd2",
+    "parity_receipt_sha256": "bb5c035bfa25efdefa7a31146a2d93eaf3207f1ba00355a270137f0824840333"
+  },
+  {
+    "analysis": "nuclease/multi-W4-references-chr03g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr03g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "4cd712db7718ab4a872d3fcdeeb14dc49f4639816a7a751b902dcb961470d5ad",
+    "managed_info_sha256": "4cb08d953128677d286bb6001ba9fe18c7dca4df43ece402a72ec9cf94fed35c",
+    "direct_info_sha256": "b32876ea41618d7cabade54f22684cd110b7a9a67e080361237e9dfda50f92c3",
+    "script_sha256": "acbbac35dd0211f8e759184c356d192d552a95cc8a87ced2f928ef2c09bc2dc8",
+    "parity_receipt_sha256": "f33ad5700eb00ec67411b08124067cb228fb536bdaa06248ca988470b7706cb1"
+  },
+  {
+    "analysis": "nuclease/multi-W4-references-chr13g",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "references/chr13g",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 10,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+      "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "4cd712db7718ab4a872d3fcdeeb14dc49f4639816a7a751b902dcb961470d5ad",
+    "managed_info_sha256": "c29eee35f2d60dc31ddf65ccdd0183dfcc67234e1249cb005b0c6c6485d4760e",
+    "direct_info_sha256": "4b9bced3edf499d09c0f6dc235e9ae6ec3610ae9c6ae8306a6859a39e580a7e4",
+    "script_sha256": "2ccac664986b677551a586c55759430e46149cf65482e0551454c42df958e080",
+    "parity_receipt_sha256": "67c8bfbe27649a8d38cb5b318dc0b08e5aa7a0ca5c71556d155b93a1323c2975"
+  },
+  {
+    "analysis": "nuclease/single-W1-single_reference",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "single_reference",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 9,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 2,
+    "aligned_abundance": 9,
+    "input_sha256": [
+      "c18c7c48de93735e438601035e449fa204623027ad33a8154c53f7cb9a8ba1e7",
+      "9da67233a16dd1c636f9248aa81c9f0a9d4a632e5af50fac1ab99c987be9c613"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "0f4bc0c3e18adfbef3589fb5b5cabb5a29e478b810aa11bf690255c0e8a74556",
+    "managed_info_sha256": "6b73ea34b7b450030e7d60f2c6012ba0df388e7c834cbfe7866fcb146aa0def6",
+    "direct_info_sha256": "1087789ccb7baa93c652ac7e0174e10e1bfc43b8d0c73e60c8b0474ae6510876",
+    "script_sha256": "9cfa6df7f17b5e0e85b014987c8182461fab0a4a1a0229314e1cf68f6dbd8ddd",
+    "parity_receipt_sha256": "05eb9b0f7350eaa03ee9eca2b83068bd7314f6fb02a7a7b3f67c00d41e5f1417"
+  },
+  {
+    "analysis": "nuclease/single-W2-single_reference",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "single_reference",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 9,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 2,
+    "aligned_abundance": 9,
+    "input_sha256": [
+      "c18c7c48de93735e438601035e449fa204623027ad33a8154c53f7cb9a8ba1e7",
+      "9da67233a16dd1c636f9248aa81c9f0a9d4a632e5af50fac1ab99c987be9c613"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "6d39594928d913fa1eca1c3675832bb2f24b5b5b34b9b981797f8ce54a7b61b0",
+    "managed_info_sha256": "67ca2846039484fc867683b35fe28272ab8fbc30ad995a65865974809ee58815",
+    "direct_info_sha256": "bdd60efaae166b670d7e059876f195632e324d13b6b561805edaf256ef21352f",
+    "script_sha256": "bad23d71d706c6c1777c8085ebcba160b2c2f83eb1d77230734d3f34df596098",
+    "parity_receipt_sha256": "9d731c889c100721be2c47cd677b0997defd4361bcb95ca969282f32d523a779"
+  },
+  {
+    "analysis": "nuclease/single-W3-single_reference",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "single_reference",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 9,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 2,
+    "aligned_abundance": 9,
+    "input_sha256": [
+      "c18c7c48de93735e438601035e449fa204623027ad33a8154c53f7cb9a8ba1e7",
+      "9da67233a16dd1c636f9248aa81c9f0a9d4a632e5af50fac1ab99c987be9c613"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "cda6d8cdf920592f7d07d76ab16e7a935f5dcc849137b09dbc03e1ecddc993c2",
+    "managed_info_sha256": "390bb4de28cb2cde8770fcfa90430f2d4c6323b6f947122abe6cb0157f213721",
+    "direct_info_sha256": "8e38fe9470b1069d649fff6eaf254e975e8633313e907da9417c2a208111b4b3",
+    "script_sha256": "fda3b0308d54c9f4991ecd8c2edab754c8b822916abb44e960f69d3cc21b8dc5",
+    "parity_receipt_sha256": "37278a8ab5db01aa55ab7eb29e103b2e3411b956437ddc688f0b3ef9961ba23d"
+  },
+  {
+    "analysis": "nuclease/single-W4-single_reference",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "single_reference",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 9,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 2,
+    "aligned_abundance": 9,
+    "input_sha256": [
+      "c18c7c48de93735e438601035e449fa204623027ad33a8154c53f7cb9a8ba1e7",
+      "9da67233a16dd1c636f9248aa81c9f0a9d4a632e5af50fac1ab99c987be9c613"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "991f56ab590b7de6934faa0e5d6b20e881a92867a782b9336a855064e6ecb8d3",
+    "managed_info_sha256": "69b86561a9846a37c42ee70d335ed9e4d00d0a58760e32cd6109f7c1a52c3e29",
+    "direct_info_sha256": "191cb0fed1b674b2139871f7ed0c28f36a99cb086bcac372389deb6d36aa6a0b",
+    "script_sha256": "9a36ce04b6fd310940fc2858bc70cd8b350fb6aba40a8f057cb9c984f61ab486",
+    "parity_receipt_sha256": "f93fa6374f0c6e542466cfc7f1adc542486f01c62a44f9eb7e027081b534372a"
+  },
+  {
+    "analysis": "insertion-and-ALSP/alsp-forward/comparator-copy1",
+    "sample": "1B",
+    "target": "SYN",
+    "native_run": "comparator/copy1",
+    "mode": "native_prime_editing",
+    "population": "all_prepared_pairs",
+    "pairs": 35,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 7,
+    "aligned_abundance": 35,
+    "input_sha256": [
+      "e1095539506ad261f19fc7e51be8731366cd8d991f188745a81a6c1da0ab27ba",
+      "6b7ca322912ab982fdd38acdde1b2fcec44924f74f0cd680bdf6578887a2d261"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "4c8a5a352ffd848e0e1ca0b44f413729a7c3f1fb47b87b95113ecb5fc412793f",
+    "managed_info_sha256": "1ee3074376c3e9d9e0013eb78b06fff6aa6ddae775b84cbdd9475de82cf99645",
+    "direct_info_sha256": "cafa7baabac8de14483b06d6d460c0cca9aa43629cd1e14e44e0bbd852e051a5",
+    "script_sha256": "0bc9f75a2b1f36c9db50c96920cca1c2d2c03c3adc42b5d4a26db7495fa87422",
+    "parity_receipt_sha256": "4f2a8b1e547d8562d0950b150d8dd9f8b1ae5d026b47a880fdd1fe9454750912"
+  },
+  {
+    "analysis": "insertion-and-ALSP/alsp-forward/copies-copy1",
+    "sample": "1B",
+    "target": "SYN",
+    "native_run": "copies/copy1",
+    "mode": "native_prime_editing",
+    "population": "confident_copy_cohort",
+    "pairs": 7,
+    "status": "PASS",
+    "integer_fields": 77,
+    "allele_identities": 2,
+    "aligned_abundance": 7,
+    "input_sha256": [
+      "b5ebeca0b0005abb085d12bd3a7a8bdd94be4396508d69d68a2fdfe6edca4357",
+      "61f026902ecc12f6ca6a39298eb7704f63aaa074c49367b1a9ccc5a1bf706362"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "4c8a5a352ffd848e0e1ca0b44f413729a7c3f1fb47b87b95113ecb5fc412793f",
+    "managed_info_sha256": "44d9962c72372d7aca25474d1a057d88158f41ad39475d24e8335f3d11d1e80f",
+    "direct_info_sha256": "33dcaad7428904dc301e9612de156890b82f85efea754f63f61bd77174b3a814",
+    "script_sha256": "032962bc4b81d469b3920ebdee4261d0fd4f464b5f560303d2d1227a0c8c6334",
+    "parity_receipt_sha256": "f93961c574dc8efa8dac25394154d47e4ef2a23bf21268aa69eb5c93452b007d"
+  },
+  {
+    "analysis": "insertion-and-ALSP/alsp-forward/extension_alleles-copy2",
+    "sample": "1B",
+    "target": "SYN",
+    "native_run": "extension_alleles/copy2",
+    "mode": "conventional_wt_alignment",
+    "population": "confident_copy_cohort",
+    "pairs": 26,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 4,
+    "aligned_abundance": 26,
+    "input_sha256": [
+      "3100acebce4fb8a6a4015856d831b7b1d0ceb5e3a546bafc39097560045846b9",
+      "ac81a6fe8c4f61e1f3a1e5abd359150b29995d953d38842e10fe233bf2c2db67"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "4c8a5a352ffd848e0e1ca0b44f413729a7c3f1fb47b87b95113ecb5fc412793f",
+    "managed_info_sha256": "51eb9b09a9344c47b4be00bf2442fe48fe967b07fdb65b1c0509605fb773b686",
+    "direct_info_sha256": "a1d3ea403f4de4b233cef2996fb58d1d3683dd08009803383edce1711c41d474",
+    "script_sha256": "547f1449e9cf1fc6e381c5af0ee89995bcf85bf74c312020ebfbb1a9a88ab21c",
+    "parity_receipt_sha256": "aa9ff6edfdb59ccc8d200f6d7783a6b2b3e261e99f0fa18c8fc08e2519616840"
+  },
+  {
+    "analysis": "insertion-and-ALSP/alsp-forward/multi_wt",
+    "sample": "1B",
+    "target": "SYN",
+    "native_run": "multi_wt",
+    "mode": "guide_free_multi_reference",
+    "population": "all_prepared_pairs",
+    "pairs": 35,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 7,
+    "aligned_abundance": 35,
+    "input_sha256": [
+      "e1095539506ad261f19fc7e51be8731366cd8d991f188745a81a6c1da0ab27ba",
+      "6b7ca322912ab982fdd38acdde1b2fcec44924f74f0cd680bdf6578887a2d261"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "4c8a5a352ffd848e0e1ca0b44f413729a7c3f1fb47b87b95113ecb5fc412793f",
+    "managed_info_sha256": "fb690e8237727cb8394592bbfbfd01191441b03a526673bc17583f3c9a50b604",
+    "direct_info_sha256": "591433459623aa26be5b61b1428720e7da46aaf0a6d51d3b5e91212cf2a392b1",
+    "script_sha256": "79568460bc4c3281ab07fb10e1c6c95bd9015d7f5584d143eb43da3c40e05892",
+    "parity_receipt_sha256": "730a30da0538b9bca4e0b33197adc6a4e1beb543fc502b3f3315a5616981d9fb"
+  },
+  {
+    "analysis": "insertion-and-ALSP/alsp-reverse/comparator-copy1",
+    "sample": "1B",
+    "target": "SYN",
+    "native_run": "comparator/copy1",
+    "mode": "native_prime_editing",
+    "population": "all_prepared_pairs",
+    "pairs": 35,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 7,
+    "aligned_abundance": 35,
+    "input_sha256": [
+      "e1095539506ad261f19fc7e51be8731366cd8d991f188745a81a6c1da0ab27ba",
+      "6b7ca322912ab982fdd38acdde1b2fcec44924f74f0cd680bdf6578887a2d261"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "566fc49dbaf0c5fdcd701380d6cc2dddf9fc65e7f2d568aaa01f96131c20eeca",
+    "managed_info_sha256": "8cba280e5e38caf8e2795a7a80b2965589a302ceaf133cea8fad8afa67a50dc1",
+    "direct_info_sha256": "4445ac0c3212496863eedcd935458b92d1ef1321b462a23864da2a2c9ba21929",
+    "script_sha256": "0bc9f75a2b1f36c9db50c96920cca1c2d2c03c3adc42b5d4a26db7495fa87422",
+    "parity_receipt_sha256": "f80f42712b6f3a02cfeb494011a09707986c063833ee47ec1138bc156102c5af"
+  },
+  {
+    "analysis": "insertion-and-ALSP/alsp-reverse/copies-copy1",
+    "sample": "1B",
+    "target": "SYN",
+    "native_run": "copies/copy1",
+    "mode": "native_prime_editing",
+    "population": "confident_copy_cohort",
+    "pairs": 7,
+    "status": "PASS",
+    "integer_fields": 77,
+    "allele_identities": 2,
+    "aligned_abundance": 7,
+    "input_sha256": [
+      "a3e4a9bb669814d010a3a8c4a201541b3178b0c23e912b33032a69c68a25d061",
+      "e70269e832cff4932cc13abb303638a29c0c999add9f0edfe948c0aa4c21db1b"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "566fc49dbaf0c5fdcd701380d6cc2dddf9fc65e7f2d568aaa01f96131c20eeca",
+    "managed_info_sha256": "b941f4808e0ffabe638cb7e2e82096a8a9a6e1cadfaca1299c4705622c0ee156",
+    "direct_info_sha256": "92e64e87af26dc9b6233a3dc4cff54c61d41655dc0f7cac0cf07635836c2c7cc",
+    "script_sha256": "a99df75ab42373183db5ce0db12964d8d428e76f8942f7cdd01a069a81ff893a",
+    "parity_receipt_sha256": "754ee36becc4d9d89c6f4b1b9867f273c7ac642c5f332f0bc317f01088edc253"
+  },
+  {
+    "analysis": "insertion-and-ALSP/alsp-reverse/extension_alleles-copy2",
+    "sample": "1B",
+    "target": "SYN",
+    "native_run": "extension_alleles/copy2",
+    "mode": "conventional_wt_alignment",
+    "population": "confident_copy_cohort",
+    "pairs": 26,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 4,
+    "aligned_abundance": 26,
+    "input_sha256": [
+      "df0812c98314232f6bcda088239b432e6f951bbff3bfe4f24685d8774b5cdadb",
+      "d3f7efa2b31c8a957974fea24b7d3c22dc9a71a6c4cebf07b43127295baff464"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "566fc49dbaf0c5fdcd701380d6cc2dddf9fc65e7f2d568aaa01f96131c20eeca",
+    "managed_info_sha256": "95b114eab667d42aea70cb6133cc6717bcdc0ae92ad834b1009492ec7ca0424e",
+    "direct_info_sha256": "8b3f3213cc08c018afa37b06190db7dc8c00645ab3ffbf566862e689c3221298",
+    "script_sha256": "f7bec2610858877a6faebd9ca14bd4ce42a0b969d41c368536b948aa0b2fcc30",
+    "parity_receipt_sha256": "376fe0f37fd3367f9719f222b71a6ab8efb6756f18e34b06372038f3123ef8a0"
+  },
+  {
+    "analysis": "insertion-and-ALSP/alsp-reverse/multi_wt",
+    "sample": "1B",
+    "target": "SYN",
+    "native_run": "multi_wt",
+    "mode": "guide_free_multi_reference",
+    "population": "all_prepared_pairs",
+    "pairs": 35,
+    "status": "PASS",
+    "integer_fields": 79,
+    "allele_identities": 7,
+    "aligned_abundance": 35,
+    "input_sha256": [
+      "e1095539506ad261f19fc7e51be8731366cd8d991f188745a81a6c1da0ab27ba",
+      "6b7ca322912ab982fdd38acdde1b2fcec44924f74f0cd680bdf6578887a2d261"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "566fc49dbaf0c5fdcd701380d6cc2dddf9fc65e7f2d568aaa01f96131c20eeca",
+    "managed_info_sha256": "dedc85e0d9fde0e5f93520d3aa12b2188ab3cd6bc3ef2bfdc2c7d2541efa4ba8",
+    "direct_info_sha256": "2d0fb386b87fec35a00823cae26981ee32b884fc3ece0bb5977c11a2870239ec",
+    "script_sha256": "56946389dc8978f9c1b5580fd447eed709e938607e28e7bdcbb69c8d648b3e0a",
+    "parity_receipt_sha256": "3ebe9abc2925cac8f0ccc60497228c6ae529c03549f47796cb1c183477f460ac"
+  },
+  {
+    "analysis": "insertion-and-ALSP/f01/comparator-A",
+    "sample": "1B",
+    "target": "T1",
+    "native_run": "comparator/A",
+    "mode": "native_prime_editing",
+    "population": "all_prepared_pairs",
+    "pairs": 100,
+    "status": "PASS",
+    "integer_fields": 77,
+    "allele_identities": 2,
+    "aligned_abundance": 100,
+    "input_sha256": [
+      "ad6d3e69a4b01de30d14cb112e52e734fad7eaae24a610be57782527971f44cf",
+      "c2afe38d5b261b897a0ce0642e2c4b88cd6d170473a45000ed56f9c32ded0bca"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "300664e9cec33e3f609a3a3d51da52ee2495b895339b32d1fa9489383118684d",
+    "managed_info_sha256": "c664eb489d553a0e5765f544192146b9712db92440c1d9d32cfcae00446db80d",
+    "direct_info_sha256": "f8c5ab168b75e202d0782fcf58732177ba871f702603ba02411156421c989b64",
+    "script_sha256": "9dbd3fd70be4c9f72cf67fbdba9a662f82da59d13de26736051c0533be052ce9",
+    "parity_receipt_sha256": "ad5d6a42a26b10a7756b10ac19f548f1dbcf41340ebada9b2f1b39492f33b552"
+  },
+  {
+    "analysis": "insertion-and-ALSP/hibit/comparator-A",
+    "sample": "1B",
+    "target": "SyntheticTag",
+    "native_run": "comparator/A",
+    "mode": "native_prime_editing",
+    "population": "all_prepared_pairs",
+    "pairs": 37,
+    "status": "PASS",
+    "integer_fields": 78,
+    "allele_identities": 7,
+    "aligned_abundance": 35,
+    "input_sha256": [
+      "f39c6c68b97e3c691fac4266c877de23a292caa683755587a68c9fa8baec3e64",
+      "e2ec0ccb83c1e275ca0c5395493377ff134aefa9aea5ab34122111753d5343b7"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "2da35a8df324ddad98f08852a60d3409801cfb2d6eb02941401a5dd6d6a6b490",
+    "managed_info_sha256": "01b1efd36f9b12c4d3ea3a70fcf7d78dfc034ba8ea06878073d656b553aaa4a2",
+    "direct_info_sha256": "e410d38508cedbc8add071921edefee6698df20a5096184a7c20463219a9ff03",
+    "script_sha256": "ed7a64d6afa3f7502876892050cde454c7b6f48914bf5b256dbadf07fcf63cb5",
+    "parity_receipt_sha256": "5d66e6701aa8280baec7d48f68b5bf325350b37145eca45b40952a804a91a3f6"
+  },
+  {
+    "analysis": "tandem/direct-comparator/copy1",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "comparator/copy1",
+    "mode": "native_prime_editing",
+    "population": "all_prepared_pairs",
+    "pairs": 15,
+    "status": "PASS",
+    "integer_fields": 76,
+    "allele_identities": 1,
+    "aligned_abundance": 10,
+    "input_sha256": [
+      "393b801235a534a0ae49d5450d535c3859ac3dd2ecbec67225b122fa9917568a",
+      "e0c42a2a88d5537593ff68aaeecd972121d3ca2d5678aecdbe84258b0e3c21f5"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1af930dd04d855a2f0b5ec9138ecb65a1be9cadccb8452b5a475da91dfbdccd8",
+    "managed_info_sha256": "f7ab81b136502bf06a4f21f370b8620e2a4ba855d1541c5cb43586a34497342b",
+    "direct_info_sha256": "4ca386eb3ca44c089752f05bba955d7dc14196acc345976388149061e0636879",
+    "script_sha256": "0434d59f2b3fdf0b8adabaea3c16af999b54f70942f633ec82c500894b06b94c",
+    "parity_receipt_sha256": "b34c6ec7b462ed992f19f76b0407c02c85f7b1f839913d2d92b5cfcb7ea53587"
+  },
+  {
+    "analysis": "tandem/direct-copies/copy1",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "copies/copy1",
+    "mode": "native_prime_editing",
+    "population": "confident_copy_cohort",
+    "pairs": 15,
+    "status": "PASS",
+    "integer_fields": 76,
+    "allele_identities": 1,
+    "aligned_abundance": 10,
+    "input_sha256": [
+      "5551c0d62662d344f32b9a66ca8d739cd0900784748bb2b78dadf8162a3905e3",
+      "d5272f27c2352d5571a63767fe3839cbb912d563e36e3fead9196693ffbf5c88"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1af930dd04d855a2f0b5ec9138ecb65a1be9cadccb8452b5a475da91dfbdccd8",
+    "managed_info_sha256": "5873a861263989d4e2a7967731a725eaa7401fe35e36a5d9a4d1c62f7ea39092",
+    "direct_info_sha256": "72f5500e7f859e234f477a6267ae3d0dc24e50e57922df757cf63c28b0269ade",
+    "script_sha256": "ff14b5b322b9510cca1a9494e291c17bf58d0b632250f0399d06b17d68241ec9",
+    "parity_receipt_sha256": "6af4c77fc330017a3b0c7d3672837ad30458eed462831ac0eb7f591e6935fdf1"
+  },
+  {
+    "analysis": "eligibility/bc001-comparator-copy1",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "comparator/copy1",
+    "mode": "native_prime_editing",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 77,
+    "allele_identities": 2,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "f3fae05e6c777f0291b6aac9e13028ddbf1ae48bc97d43cbd21c7e101e0eb380",
+      "e9cc096a64251e1d7db3b88be2ef86e53b1760a3fbe1cbfd7b23a4353a04b4aa"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "fd540aa67b07f916c391e292d56cea4c73ac70a1c847cfb441b6e9e8dc9d4539",
+    "managed_info_sha256": "b5a51f2abd38f5e26d02799ce253838d9797ea4461211c8794953b54d6bd5232",
+    "direct_info_sha256": "26b9058943cc571dab46427f97b36284c712f374e99c29b8441c50bffa56a50f",
+    "script_sha256": "abedc0d0aa8905e03c7d0e6675c99520fbb869da2ad15d77c3fca28c8a245a90",
+    "parity_receipt_sha256": "41c8d3e7c53c5395110e47d9ffa2e97c19be9e323823a25cd9c55625a85eead9"
+  },
+  {
+    "analysis": "eligibility/bc001-comparator-copy2",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "comparator/copy2",
+    "mode": "native_prime_editing",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 77,
+    "allele_identities": 2,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "f3fae05e6c777f0291b6aac9e13028ddbf1ae48bc97d43cbd21c7e101e0eb380",
+      "e9cc096a64251e1d7db3b88be2ef86e53b1760a3fbe1cbfd7b23a4353a04b4aa"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "fd540aa67b07f916c391e292d56cea4c73ac70a1c847cfb441b6e9e8dc9d4539",
+    "managed_info_sha256": "5d6c0decf4e8ee81af0a93802106b72873b8d76738de2a6e81b33fd7f2f89be3",
+    "direct_info_sha256": "91738d10f95b810a452391d85ecbeb50f4f5bafa4f85eaff4c707d2a16685e19",
+    "script_sha256": "6c5546e16f763e0bbc8e1fe163bf28e07b9041668bc36571b872e58c230162ee",
+    "parity_receipt_sha256": "12de4e2a137e2a6e1423038ea97f3ada2cc966076855c683cef27f3c9e622806"
+  },
+  {
+    "analysis": "eligibility/bc001-copies-copy1",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "copies/copy1",
+    "mode": "native_prime_editing",
+    "population": "confident_copy_cohort",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 77,
+    "allele_identities": 2,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "89e3cfa858b0445ed2b151f6d96f97cd55cba3d22ac7ff8c38eb8f71598dd0e6",
+      "8b2ea74e0ed52f4d75fd8f0981db8a495bff317020a0ef4a95da72f440745f09"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "fd540aa67b07f916c391e292d56cea4c73ac70a1c847cfb441b6e9e8dc9d4539",
+    "managed_info_sha256": "0ea177daed036de7d7576c23a6fffc57e4aeb0894dfad4b88563a84fd68c4dd3",
+    "direct_info_sha256": "4591b90739d873f05c50a2298d899e275e869c67c123818c8c3857f94fc2abab",
+    "script_sha256": "d35245808cddc9e00ab588227d5b23f6c4d59128b7cead55242e7473ca04f8b0",
+    "parity_receipt_sha256": "377e68546d2783fd88024c2e0dcd04f7932c889259bf0ba1c29bf33e3ce92900"
+  },
+  {
+    "analysis": "eligibility/bc001-core_sites",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "core_sites",
+    "mode": "conventional_multi_wt_sites",
+    "population": "all_prepared_pairs",
+    "pairs": 16,
+    "status": "PASS",
+    "integer_fields": 77,
+    "allele_identities": 2,
+    "aligned_abundance": 16,
+    "input_sha256": [
+      "f3fae05e6c777f0291b6aac9e13028ddbf1ae48bc97d43cbd21c7e101e0eb380",
+      "e9cc096a64251e1d7db3b88be2ef86e53b1760a3fbe1cbfd7b23a4353a04b4aa"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "fd540aa67b07f916c391e292d56cea4c73ac70a1c847cfb441b6e9e8dc9d4539",
+    "managed_info_sha256": "69b89d4002e912863d17ffe790cc3657844d87b42b398dd6e401ad93cd010fe3",
+    "direct_info_sha256": "0c75400870b397c8b65bf1702a52c8b4928d97309776dadd9ec2ba4a3170e854",
+    "script_sha256": "4631dd51c057528645d823c62b694c3721ee63adaa6062ba5319b796455e238e",
+    "parity_receipt_sha256": "9d1f9e595b86ed3c0e103eb538f046af2549ea559bba089ec1c7d2bd2e5d7080"
+  },
+  {
+    "analysis": "controls/bc001",
+    "sample": "bc001",
+    "target": "T1",
+    "native_run": "single_reference",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 10,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 2,
+    "aligned_abundance": 10,
+    "input_sha256": [
+      "6852838095abf7e5f36fb34ec25905da6390f04bf8ed606d42cb76535fc47802",
+      "bca29bb060115e9fb4fa4fd7c1eb1e533dd7219fdee97eb65ae0032914c0d43c"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "49de552faec2e6d4e3ccd1c8b2b22f58de02863f121fe862e3a346405adc0dc1",
+    "managed_info_sha256": "0dd08e7b203773665fbe23e181d863724a2d23e4dcf092e1adc849f21640e797",
+    "direct_info_sha256": "e71331d35a16fc2cb085a632c876537858c4c4ac6f9bd8091e7716d1020340a9",
+    "script_sha256": "f3a91a3baf809b1d6985a28f77da199f659119dd5d32cdb8e8a0943c0f7b49ab",
+    "parity_receipt_sha256": "557a64595b0c0e169d483ee740782f130f67f32009edde33b7a4009164fc3cde"
+  },
+  {
+    "analysis": "controls/bc002",
+    "sample": "bc002",
+    "target": "T1",
+    "native_run": "single_reference",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 100,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 2,
+    "aligned_abundance": 100,
+    "input_sha256": [
+      "6dd673ba3c5ca4645614a18ced480f1a112675e72cc1e48733bdb0797b268987",
+      "8380b8fe6da707edeb49739fec6ab514caf0e9c40dfe13989e4abba3567768a4"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "d40c1a9652ad49b278e96a056b5ef55aba4ba2bc587fe76ebc9dc7874d3c24f8",
+    "managed_info_sha256": "cce11c1d49a1efa32c6743f27ed0e66553f9216e3b56efc6ff30379b48c1788d",
+    "direct_info_sha256": "c898613b8a6371336e75db8b6c57e9c00840f5730da4f1782d53ac95ae30cbb6",
+    "script_sha256": "8febf66275df000f789d8ccd00c029758e44886bdf81b3765073a1286344b2e2",
+    "parity_receipt_sha256": "7bce05383ad892697f5222510b2689cb6075d0d7e0c70b6bf6118a15fda310e1"
+  },
+  {
+    "analysis": "controls/bc003",
+    "sample": "bc003",
+    "target": "T1",
+    "native_run": "single_reference",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 10,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 2,
+    "aligned_abundance": 10,
+    "input_sha256": [
+      "107acd147022d4d2ee028992c42e803b37b53297a5d1ba0a1c7762a055fd1376",
+      "2967df806b0e1a87483cca19d5c057f733a8c567c21ace38c17583c01349ba49"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "1f917922a866bd03fa884b150fc6aa95f35e38439184e9fefe100dd44bc7b3fc",
+    "managed_info_sha256": "db561e347071c62e64b3212a2599de1c16d3c438b3fe3bc1b5e668e009eef14b",
+    "direct_info_sha256": "a07a85088b9a53f91dd884b5ad734e5076ae13627430e378f5aeb9b19a3fed0f",
+    "script_sha256": "5fab73fbbe13568d3f89f5200d148a6e8607dd402d783cd5d8290ec6beb472ef",
+    "parity_receipt_sha256": "657b0bb773a1e4fb53f9e62e83aa8f6be7f8cb4417b895b137c1980fcdcdf38d"
+  },
+  {
+    "analysis": "controls/bc004",
+    "sample": "bc004",
+    "target": "T1",
+    "native_run": "single_reference",
+    "mode": "indel_nuclease",
+    "population": "all_prepared_pairs",
+    "pairs": 10,
+    "status": "PASS",
+    "integer_fields": 43,
+    "allele_identities": 2,
+    "aligned_abundance": 10,
+    "input_sha256": [
+      "a7934a3fa41a147e242891320f37f6c2a389a85220907163590a83885103a800",
+      "5387e1b6ab2529ff7b6e48a039e2546a1736640efb4ce68d47688f9273136ca9"
+    ],
+    "prepared_mate_order": [
+      "R1",
+      "R2"
+    ],
+    "manifest_sha256": "dfbca2b3119b99f74afabea93b750de97466c2f9e62a92d3af5e05a23c4d5db5",
+    "managed_info_sha256": "13446c898201dd86909d497f80dbae63817a41e52a8eb0a38c0a13448ad15063",
+    "direct_info_sha256": "1b2ef62170aa53b58eaa3fcccf023679811fe5b4f61101e2951d3fc2c225ef66",
+    "script_sha256": "49f205fd3387e510675eee1891b2a9951f2556ccedc59cdeaf5bd03794ebb237",
+    "parity_receipt_sha256": "220a5a8937e71d0a3e16b185a284474252890d22f983ccb9a0bae11d5cd3a908"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "first_revision": "81c21c8b7dc536a6e2d1a22d446008407f625415",
+  "final_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+  "files_compared": 122,
+  "identical": 118,
+  "changed": [
+    {
+      "path": "peanalyzer/backend/native_runs.py",
+      "previous_sha256": "ac390f31c60997368c246420e8ae1e957aa8c63d8e71609662c2d159cfcbd564",
+      "final_sha256": "d699e56f37ff89cf0fc3bfe46c643bcf6004c6d3ad07180fa6835221f60c440a"
+    },
+    {
+      "path": "peanalyzer/nuclease/backend.py",
+      "previous_sha256": "ae491740b2f85bedf1715d453033196b88c25ddb07b478cae1aa88ec4f7b114f",
+      "final_sha256": "b6dab1828bdae6ed38b455547e6126237cb25af5b707f021c4b958a48a4dc563"
+    },
+    {
+      "path": "peanalyzer/nuclease/native_panel.py",
+      "previous_sha256": "41d848776f0312fea47df3fa2a68140df97b2eceb2045e2bdd190960411a27d1",
+      "final_sha256": "813381defec327f2c660d0effdc85a3b94b4d453414a8e65f266c801386d0d3b"
+    },
+    {
+      "path": "peanalyzer/workflow_publication.py",
+      "previous_sha256": "d1b0c91eb34b9f381d8e796071764b3cb78df362b21ea12566346e143d0f6ca5",
+      "final_sha256": "278098fafcd00820aec643dfb747d55c8aa44cd72dd98e4e9b65d28723e02c7b"
+    }
+  ]
+}

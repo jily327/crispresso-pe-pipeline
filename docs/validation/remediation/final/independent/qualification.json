@@ -1,0 +1,65 @@
+{
+  "asset_gate": {
+    "asset_files": 3,
+    "bound_source_files": 25,
+    "build_manifest_sha256": "d37a848c6c617b5121806e757bb309e1f4ce6289e1a98a7e4f02ecf22ce3ce45",
+    "independent_rebuild_byte_identical": true,
+    "verified_prebuilt": true
+  },
+  "frontend": {
+    "commands": [
+      "npm ci --offline",
+      "npm test",
+      "npx --no-install tsc --noEmit",
+      "python viewer_build.py",
+      "npm run build"
+    ],
+    "node": "v24.22.1",
+    "npm": "11.9.0",
+    "type_script_exit": 0,
+    "unit_test_files_passed": 10,
+    "unit_tests_passed": 64
+  },
+  "frozen_v101": {
+    "changed_files": 0,
+    "fixture_input_files": 8,
+    "workspace_files": 185
+  },
+  "historical_workspaces": {
+    "errors": [],
+    "file_and_declared_input_counts": [
+      190,
+      177,
+      124,
+      276
+    ],
+    "read_only": true,
+    "verified": 4
+  },
+  "installed_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+  "sdist_install": {
+    "cli_version": "peanalyzer 1.1.0",
+    "commands": [
+      "pip install --no-index --find-links WHEELHOUSE -r requirements-dev.lock -r requirements-gui.lock",
+      "pip install --no-index --no-build-isolation --no-deps DIST.tar.gz",
+      "pip check",
+      "peanalyzer --version"
+    ],
+    "fresh_venv": true,
+    "network": "offline",
+    "package_file_mismatches": [],
+    "pip_check": "No broken requirements found.",
+    "wheel_package_files_compared": 122
+  },
+  "sdist_sha256": "48258df0ff64db603e958320df35849e356c07d8b33888999ff7ad365a80ceb1",
+  "supporting_files_sha256": {
+    "ci-46104331823.json": "677269928d939ad76703ba381787c03fc7a2d11ad4f60dc2c082c4ae98fd4489",
+    "frontend.log": "76ab8f26a7fefa39601cc7b9699dfbdf9eee855f03f8ad28e46b7a86c8c58a10",
+    "frozen-v101-files.csv.gz": "d018d2fe8335b5af0918cf40d9ca4f2d964c6afd6dfa32a01c3e49873ff10032",
+    "frozen-v101.json": "bd3021d27607e89a321c1598e244edc63cea6537b2f66d675d42d75f4619e39c",
+    "historical-workspaces.json": "3ed48ca327c53dd7fb41252129835eed24be8ae8517b429eaa381fd653b15b9a",
+    "viewer-rebuild.log": "7d6feefaea70f4c8914dc0c8669b5500746e7cece63147bfd7292ffd9fb8c166"
+  },
+  "tested_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+  "wheel_sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74"
+}

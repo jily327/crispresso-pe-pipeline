@@ -1,0 +1,7 @@
+# Final-wheel PE qualification
+
+The final installed wheel re-read ten managed native analyses and their ten independent Docker replays. It reverified the original physical input hashes, scored the observed routing controls, rebuilt PE metrics and reclassified the 33-nt insertion pairs against known fragment truth. Every comparison across 711 native integer fields and 49 distinct allele-row identities passed. The scientific evidence bundle was byte-identical to the preceding wheel's bundle. The module hashes and per-case totals are in `result.json`. Eight targeted tests passed under the final installed wheel.
+
+The publication failure path was also exercised with a fresh genuine all-prepared PE execution. After Core aligned all 100 F-01 pairs and assigned 50 to the PE reference, the harness injected a downstream exception. The final metrics cell was withheld. The private attempt retained its native input FASTQs, report, mapping and quantification tables, allele ZIP, execution metadata and runnable reproduction command. The retained counts, allele rows, effective arguments, references and windows matched the original independent Docker replay. `retention.json` records the output hashes.
+
+To reproduce the scientific recount, run `../../routing/recount.py` with the final wheel's Python, the preserved F-01 qualification tree and the integrated package directory. To exercise failure retention, run `retain.py` with that tree, a new scratch directory, the installed guarded Core wrapper and a new receipt path.
