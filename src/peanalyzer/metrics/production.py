@@ -460,9 +460,12 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
     if (initial.qc.prepared_input_reads and runtime_digest == RUNTIME_DIGEST
             and any(native_reference(t).error is None for t in targets)):
         try:
+            by_copy = {t.copy_name: t for t in targets}
             comparison = run_comparator(analysis_root, sample_id, targets, output/'comparator', core, runtime_identity=runtime)
-            if comparison['anchor_failures']:
-                failures['anchors'] = comparison['anchor_failures']
+            unexpected_anchors = {c: code for c, code in comparison['anchor_failures'].items()
+                                  if native_reference(by_copy[c]).error is None}
+            if unexpected_anchors:
+                failures['anchors'] = unexpected_anchors
         except (OSError, ValueError, KeyError, TypeError, BackendError) as exc:
             failures['comparator'] = str(exc)
             for target in targets:

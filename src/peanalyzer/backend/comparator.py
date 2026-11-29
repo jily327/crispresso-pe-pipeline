@@ -130,9 +130,9 @@ def run_comparator(analysis_root, sample_id, targets, output, core, *, runtime_i
                 audit_window(metrics[target.copy_name], plan, refs, args=info['running_info']['args']['value'])
                 execution['status']='completed'
             except Exception as exc:
-                code=backend_failure_code(exc)
+                code=plan.error or backend_failure_code(exc)
                 failures[target.copy_name]=code
-                execution.update(status='failed',error=str(exc),reason_code=code)
+                execution.update(status='not_started' if plan.error else 'failed',error=str(exc),reason_code=code)
             finally:
                 execution['ended_at']=utc_now()
                 (work/'execution.json').write_text(json.dumps(execution,indent=2)+'\n')
