@@ -131,9 +131,11 @@ def aligned_evidence(child,target,*,targets=None,**identity):
     with zipfile.ZipFile(child_file(child,running['allele_frequency_table_zip_filename'])) as z:
         rows=csv.DictReader(io.StringIO(z.read(running['allele_frequency_table_filename']).decode()),delimiter='\t')
         for row in rows:
-            seq=row['Aligned_Sequence'].replace('-','');name=row['Reference_Name']
-            full=(name in refs and row['Reference_Sequence'].replace('-','')==refs[name]['sequence']
-                  and not row['Aligned_Sequence'].startswith('-') and not row['Aligned_Sequence'].endswith('-') and set(seq)<=set('ACGT'))
+            query, aligned_ref = row['Aligned_Sequence'], row['Reference_Sequence']
+            seq=query.replace('-','');name=row['Reference_Name']
+            full=(name in refs and len(aligned_ref)==len(query) and aligned_ref.replace('-','')==refs[name]['sequence']
+                  and not query.startswith('-') and not query.endswith('-')
+                  and not aligned_ref.startswith('-') and not aligned_ref.endswith('-') and bool(seq) and set(seq)<=set('ACGT'))
             reason=None if full else 'BACKEND_PRODUCT_NOT_FULLY_ASSESSABLE'
             if reverse: seq=reverse_complement(seq)
             groups[seq,reason]+=integer(row['#Reads'])

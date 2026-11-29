@@ -47,6 +47,15 @@ def make_document(output, result):
                      'extraction_status':run.get('extraction_status'),'recount_status':run.get('recount_status'),
                      'runtime_identity_status':run.get('runtime_identity_status'),'direct_parity_status':run.get('direct_parity_status'), 'source_artifact':source,
                      'source_sha256':sources[source]})
+    def _native_auth_record(run):
+        if run.get('mode') != 'native_prime_editing':
+            return None
+        if run['population'] == 'all_prepared_pairs':
+            return getattr(getattr(result, 'target_metrics', None), 'target_crispresso_native_pe', None)
+        if run['population'] == 'confident_copy_cohort':
+            copy_entry = getattr(result, 'copies', {}).get(run.get('copy'))
+            return getattr(copy_entry, 'native', None)
+        return None
     def native_row(run, name, definition, **kw):
         reasons = list(kw.pop('reasons', ()))
         status = kw.pop('status', 'REPORTABLE')
@@ -81,39 +90,88 @@ def make_document(output, result):
                 native_row(run,k,'Integer in the native per-reference quantification table.',ref=ref,count=v)
         if 'numerator' in run['counts']:
             counts = run['counts']
-            native_row(run,'Prime-edited reference fraction','Reads assigned to Prime-edited divided by all native aligned reads.',
-                       ref='Prime-edited',value=ratio(counts['numerator'],counts['denominator']),
-                       status='REPORTABLE' if counts['denominator'] else 'NOT_ASSESSABLE',
-                       reasons=[] if counts['denominator'] else ['NO_ALIGNED_READS'])
+            auth = _native_auth_record(run)
+            if auth is not None and auth.status != 'REPORTABLE':
+                native_row(run,'Prime-edited reference fraction','Reads assigned to Prime-edited divided by all native aligned reads; qualified fraction withheld per authoritative M4 eligibility.',
+                           ref='Prime-edited',observation=f"Raw native counts: {counts['numerator']} / {counts['denominator']}",
+                           value=(None, None, None), status=auth.status, reasons=auth.reason_codes)
+            else:
+                native_row(run,'Prime-edited reference fraction','Reads assigned to Prime-edited divided by all native aligned reads.',
+                           ref='Prime-edited',value=ratio(counts['numerator'],counts['denominator']),
+                           status='REPORTABLE' if counts['denominator'] else 'NOT_ASSESSABLE',
+                           reasons=[] if counts['denominator'] else ['NO_ALIGNED_READS'])
     if not native['runs']:
         add(NATIVE,'Native execution','No native execution is recorded for this sample and target.','all_prepared_pairs',
             source='native_runs.json',status='NOT_RUN',reasons=native['reasons'])
     if mode == 'precise_edit':
-        exact = [result.target_metrics.total_precise_pe, *(c.precise for c in result.copies.values())]
-        for rec in exact:
-            add(INDEPENDENT,rec.metric_name,'Exact intended products divided by exact WT plus exact intended products, subject to the stored population eligibility.',rec.population_scope,
-                copy=rec.copy_id,value=ratio(rec.numerator,rec.denominator),status=rec.status,reasons=rec.reason_codes)
+        target_rec = result.target_metrics.total_precise_pe
+        add(INDEPENDENT,target_rec.metric_name,'Exact intended products divided by exact WT plus exact intended products from raw paired-end reconstruction, subject to population eligibility.',
+            target_rec.population_scope, copy=target_rec.copy_id, value=ratio(target_rec.numerator,target_rec.denominator),
+            status=target_rec.status, reasons=target_rec.reason_codes)
+        if target_rec.products:
+            for field in ('exact_wt','exact_pe','denominator_exclusions','unresolved_unassessable'):
+                add(QC,field,'Diagnostic observed count in the canonical classification population.',
+                    target_rec.population_scope,copy=target_rec.copy_id,count=getattr(target_rec.products,field),status=target_rec.status,reasons=target_rec.reason_codes)
+        for copy_metrics in result.copies.values():
+            rec = copy_metrics.precise
+            add(DERIVED,rec.metric_name,'Exact intended products divided by exact WT plus exact intended products in CRISPResso aligned alleles of the confidently routed copy cohort.',
+                rec.population_scope, copy=rec.copy_id, value=ratio(rec.numerator,rec.denominator), status=rec.status, reasons=rec.reason_codes)
             if rec.products:
                 for field in ('exact_wt','exact_pe','denominator_exclusions','unresolved_unassessable'):
-                    add(QC,field,'Diagnostic observed count in the canonical classification population.',
+                    add(QC,field,'Diagnostic observed count in the copy-routed CRISPResso aligned allele population.',
                         rec.population_scope,copy=rec.copy_id,count=getattr(rec.products,field),status=rec.status,reasons=rec.reason_codes)
-        for copy,anchor in result.anchor_evidence.get('backend_metrics',{}).items():
+        backend_merge_reasons = sorted(result.anchor_evidence.get('observability',{}).get('target',{}).get('backend_reason_counts',{}))
+        anchors = result.anchor_evidence.get('backend_metrics',{})
+        for copy,anchor in anchors.items():
+            eh = anchor.get('exact_haplotype')
+            run = next((r for r in native['runs'] if r.get('id') in (f'comparator/{copy}', f'anchors/{copy}')), None)
+            if eh and len(result.copies) == 1:
+                if backend_merge_reasons:
+                    add(DERIVED,'CRISPResso allele exact intended PE fraction',
+                        'Full-amplicon exact intended PE divided by exact WT plus exact intended PE in CRISPResso aligned alleles.',
+                        'all_prepared_pairs', ref=copy, observation=f"Raw allele counts: {eh['numerator']} / {eh['denominator']}",
+                        value=(None,None,None), status='BLOCKED', reasons=backend_merge_reasons, run=run)
+                else:
+                    d_eh = eh['denominator']
+                    add(DERIVED,'CRISPResso allele exact intended PE fraction',
+                        'Full-amplicon exact intended PE divided by exact WT plus exact intended PE in CRISPResso aligned alleles.',
+                        'all_prepared_pairs', ref=copy, value=ratio(eh['numerator'], d_eh),
+                        status='REPORTABLE' if d_eh else 'NOT_ASSESSABLE',
+                        reasons=[] if d_eh else ['ZERO_EXACT_DENOMINATOR'], run=run)
+                    aligned_n = eh.get('aligned_reads', 0)
+                    add(DERIVED,'CRISPResso allele exact intended PE among aligned reads',
+                        'Full-amplicon exact intended PE divided by all CRISPResso aligned reads.',
+                        'all_prepared_pairs', ref=copy, value=ratio(eh['numerator'], aligned_n),
+                        status='REPORTABLE' if aligned_n else 'NOT_ASSESSABLE',
+                        reasons=[] if aligned_n else ['NO_ALIGNED_READS'], run=run)
             insertion = anchor.get('insertion_products')
             if insertion:
                 for name,n in insertion['counts'].items():
-                    add(DERIVED,'Insertion product · '+name,insertion['method'],insertion['scope'],ref=copy,count=n)
+                    add(DERIVED,'Insertion product · '+name,insertion['method'],insertion['scope'],ref=copy,count=n,run=run)
         for scope, policies in result.derived_metrics.items():
             for policy,rec in policies.items():
                 add(INDEPENDENT,'Family tolerance · '+policy,'PE-family products divided by WT-family plus PE-family products under the named policy.',
                     scope,copy=rec.copy_id,value=ratio(rec.numerator,rec.denominator),status=rec.status,reasons=rec.reason_codes)
         routes = result.anchor_evidence.get('copy_routing_eligibility',{})
         for copy,reasons in routes.get('reason_codes',{}).items():
-            add(QC,'Copy routing eligibility','Evaluation of copy retention for observed paired read lengths.',
+            add(QC,'Copy routing eligibility','Evaluation of copy retention for observed paired read lengths and positional Phred qualities.',
                 'confident_copy_cohort',copy=copy,status='NOT_ASSESSABLE' if reasons else 'PASS',reasons=reasons)
         for copy, ext in result.anchor_evidence.get('extension_alleles',{}).items():
-            for k,v in ext.get('counts',{}).items():
+            add(QC,'Extension polymorphism product note',
+                'Copy carries a natural polymorphism within the pegRNA RTT/extension; RTT-converted products differ from declared prime_edited_sequence and are excluded from total_precise_pe.',
+                'confident_copy_cohort', copy=copy, status=ext['status'], reasons=ext.get('reason_codes',[]))
+            ext_counts = ext.get('counts',{})
+            for k,v in ext_counts.items():
                 add(DERIVED,k,'Extension allele class from a conventional WT-reference alignment.', 'confident_copy_cohort',
                     copy=copy,count=v,status=ext['status'],reasons=ext.get('reason_codes',[]))
+            if ext.get('status') == 'REPORTABLE' and ext_counts:
+                num = ext_counts.get('intended_snp_retained', 0) + ext_counts.get('intended_snp_converted', 0)
+                den = ext_counts.get('exact_wt', 0) + num
+                add(DERIVED,'Extension-inclusive intended PE fraction',
+                    'Copy-routed WT-aligned exact products carrying the intended edit (with natural copy SNP either retained or RTT-converted) divided by exact WT plus both edited forms.',
+                    'confident_copy_cohort', copy=copy, value=ratio(num, den),
+                    status='REPORTABLE' if den else 'NOT_ASSESSABLE',
+                    reasons=[] if den else ['ZERO_EXACT_DENOMINATOR'])
         site_path = owned(output, 'intended_sites.json')
         if site_path.exists():
             src = site_path.name

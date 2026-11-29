@@ -158,7 +158,17 @@ def parse_child(root: Path, *, routed_pairs: int, one_input_record_per_pair: boo
         attrs.update(partition)
         native.update(partition)
         refs=data['results']['refs']
-        exact=exact_haplotypes([(r['Aligned_Sequence'].replace('-','') if r['Reference_Name'] in totals else '',integer(r['#Reads'])) for r in alleles],
+        def _full_seq(r):
+            name, query, aligned_ref = r['Reference_Name'], r['Aligned_Sequence'], r.get('Reference_Sequence', '')
+            seq = query.replace('-', '')
+            if (name not in totals or name not in refs or len(aligned_ref) != len(query)
+                    or aligned_ref.replace('-', '') != refs[name]['sequence']
+                    or query.startswith('-') or query.endswith('-')
+                    or aligned_ref.startswith('-') or aligned_ref.endswith('-')
+                    or not seq or not set(seq) <= set('ACGT')):
+                return ''
+            return seq
+        exact=exact_haplotypes([(_full_seq(r), integer(r['#Reads'])) for r in alleles],
                                {refs['Reference']['sequence']},{refs['Prime-edited']['sequence']})
         exact.update(attrs)
         exact['backend_unaligned_excluded_reads']=unaligned

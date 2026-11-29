@@ -16,7 +16,12 @@ from peanalyzer.fastq import paired_fastq, read_id
 from peanalyzer.geometry import geometry, geometry_v101
 from peanalyzer.provenance import software_provenance
 from peanalyzer.schemas import Target
-from peanalyzer.routing_eligibility import copy_routing_eligibility, observed_pair_geometry
+from peanalyzer.routing_eligibility import (
+    CONTRACT_V1,
+    copy_routing_eligibility,
+    observed_pair_geometry,
+    observed_pair_quality_profile,
+)
 from peanalyzer.routing import RoutingPolicy, decide, enforce_edit_flanking, policy_identity
 
 
@@ -81,12 +86,16 @@ def verify_routing_output(root: Path) -> dict:
     if actual!=expected or len(actual)!=data['input_pairs']: raise ValueError('routing partition mismatch')
     sample=verified.manifest['samples'][data['sample_id']]
     paths=[verified.root/sample['files'][f'r{m}']['path'] for m in (1,2)]
-    observed=Counter()
+    observed=Counter(); quality_profiles=Counter()
     for pair in paired_fastq(*paths):
         observed[observed_pair_geometry(pair,targets)] += 1
+        quality_profiles[observed_pair_quality_profile(pair,targets,policy.diagnostic_min_quality)] += 1
         if contents.pop(read_id(pair[0],1).decode(),None)!=tuple(r.to_bytes() for r in pair): raise ValueError('routing did not preserve original pair')
     if contents: raise ValueError('unexpected output IDs')
-    eligibility=copy_routing_eligibility(observed,targets,report,policy,legacy=legacy)
+    stored_contract = (data.get('copy_routing_eligibility') or {}).get('contract')
+    use_quality = not (data['schema_version'] == 2 and stored_contract == CONTRACT_V1)
+    eligibility=copy_routing_eligibility(observed,targets,report,policy,legacy=legacy,
+                                         quality_profiles=quality_profiles if use_quality else None)
     if data['schema_version']==2 and eligibility != data.get('copy_routing_eligibility'):
         raise ValueError('observed copy-routing eligibility disagrees with verified prepared inputs')
     # Historical manifests stay byte-for-byte intact; new metric handoffs still

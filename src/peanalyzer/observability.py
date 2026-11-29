@@ -186,6 +186,18 @@ def oriented_pair(pair, targets):
     return first.sequence.decode().upper(), reverse_complement(second.sequence.decode().upper()), forward
 
 
+def _selective_readthrough(sequence, reason, left, right, rows, references):
+    if reason not in BOUNDARY_REASONS:
+        return False
+    # Genuine multi-reference concatemers (e.g., PE+PE dimers in SCI-01) remain
+    # ordinary competing untrimmed products rather than selective read-through.
+    if sequence is not None and sum(sequence.count(ref) for ref in references) >= 2:
+        return False
+    return (len({len(ref) for ref in references}) > 1
+            or any((len(left) > r['wt_length'] or len(right) > r['wt_length'])
+                   != (len(left) > r['pe_length'] or len(right) > r['pe_length']) for r in rows))
+
+
 def assess_pair(pair, targets):
     left, right, forward = oriented_pair(pair, targets)
     rows=state_geometry(targets,len(left),len(right))
@@ -194,6 +206,8 @@ def assess_pair(pair, targets):
     sequence,reason=reconstruct_product(left,right,references)
     if forward is None:
         sequence, reason = None, reason or 'UNRESOLVED_READ_ORIENTATION'
+    elif _selective_readthrough(sequence, reason, left, right, rows, references):
+        reason = 'STATE_DEPENDENT_READTHROUGH_OBSERVABILITY'
     if asymmetric:
         reason=('STATE_DEPENDENT_PRODUCT_LENGTH_ASSESSABILITY' if any(r['wt_length']!=r['pe_length'] for r in asymmetric)
                 else 'STATE_DEPENDENT_PRODUCT_OBSERVABILITY')
@@ -213,17 +227,21 @@ def assess_pair(pair, targets):
 
 
 def population_observability(paths, targets):
-    lengths=Counter();ambiguity=Counter()
+    lengths=Counter();ambiguity=Counter();selective_rt=0
     references=tuple(sorted({s for t in targets for s in (t.wt_sequence,t.prime_edited_sequence)}))
     orientation = Counter()
     for pair in paired_fastq(*paths):
         left, right, forward = oriented_pair(pair, targets)
         orientation[f'R{forward}_forward' if forward else 'unresolved'] += 1
         lengths[len(left),len(right)]+=1
-        _,reason=reconstruct_product(left,right,references)
+        seq,reason=reconstruct_product(left,right,references)
         if reason in BOUNDARY_REASONS or reason in ('AMBIGUOUS_PRODUCT_RECONSTRUCTION','PERIODIC_PRODUCT_RECONSTRUCTION'):
             ambiguity[reason]+=1
+            if forward is not None and _selective_readthrough(seq, reason, left, right, state_geometry(targets, len(left), len(right)), references):
+                selective_rt += 1
     rows=[];backend=Counter();exact=Counter()
+    if selective_rt:
+        exact['STATE_DEPENDENT_READTHROUGH_OBSERVABILITY'] += selective_rt
     for (left,right),count in sorted(lengths.items()):
         copies=state_geometry(targets,left,right)
         rows.append(dict(left_length=left,right_length=right,pairs=count,copies=copies))

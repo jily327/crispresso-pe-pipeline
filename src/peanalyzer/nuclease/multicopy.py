@@ -84,8 +84,21 @@ def window_exclusion(row, target, *, legacy=False):
     if legacy:
         intervals = [(intervals[0][0], intervals[-1][1])]
     positions = ast.literal_eval(fields['ref_positions'])
-    bases = [(p, b) for p, b in zip(positions, fields['Aligned_Sequence']) if p >= 0 and b != '-']
+    aligned = fields['Aligned_Sequence']
+    bases = [(p, b) for p, b in zip(positions, aligned) if p >= 0 and b != '-']
     known = [p for p,b in bases if b in 'ACGT']
+    prev_ref = [None] * len(positions)
+    next_ref = [None] * len(positions)
+    last = None
+    for idx, p in enumerate(positions):
+        if p >= 0:
+            last = p
+        prev_ref[idx] = last
+    last = None
+    for idx in range(len(positions) - 1, -1, -1):
+        if positions[idx] >= 0:
+            last = positions[idx]
+        next_ref[idx] = last
     for start, end in intervals:
         # At both ends require evidence bounding the reference interval. Gaps
         # bracketed by observed bases can carry native deletion evidence.
@@ -93,6 +106,11 @@ def window_exclusion(row, target, *, legacy=False):
             return 'WINDOW_BOUNDARY_UNOBSERVED'
         if any(b not in 'ACGT' for p,b in bases if start <= p <= end):
             return 'UNKNOWN_BASE_IN_SELECTED_INTERVAL'
+        for idx, (p, b) in enumerate(zip(positions, aligned)):
+            if p < 0 and b != '-' and b not in 'ACGT':
+                lp, rp = prev_ref[idx], next_ref[idx]
+                if (lp is not None and start <= lp <= end) or (rp is not None and start <= rp <= end):
+                    return 'UNKNOWN_BASE_IN_SELECTED_INTERVAL'
     return None
 
 

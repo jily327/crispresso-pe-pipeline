@@ -140,7 +140,9 @@ def read_extension(root, target, extension, cohort, routing_hash, digest):
             if len(ref) != len(query) or ref.replace('-','') != target.wt_sequence:
                 raise ValueError('Malformed alignment for secondary copy')
             sequence = query.replace('-','')
-            if sequence and set(sequence) <= set('ACGT') and not query.startswith('-') and not query.endswith('-'):
+            if (sequence and set(sequence) <= set('ACGT')
+                    and not query.startswith('-') and not query.endswith('-')
+                    and not ref.startswith('-') and not ref.endswith('-')):
                 label = states.get(sequence,'other_modification')
         counts[label] += n
     partition = aligned_partition(info, ({'Reference_Name':k,'#Reads':n} for k,n in reference_counts.items()), totals)
