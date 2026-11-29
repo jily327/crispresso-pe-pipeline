@@ -160,7 +160,6 @@ def _write_pe_summary(workbook, root, view, plan, sample_order):
         ('Target', view.targets[0]),
         ('CRISPResso edit %', 'Prime-edited-reference assigned reads / authoritative aligned reads. NOT Modified%.'),
         ('Precise edit %', 'Exact intended PE / (exact WT + exact intended PE), under existing observability/reconstruction qualification.'),
-        ('Control and technical samples', 'Non-biological controls (PCR/no-template blanks and technical replicates) are excluded from Summary and reported in Control and technical QC.'),
         ('Source metric identifiers', ', '.join(METRICS)),
         ('Ordering', 'Accepted GUI input order, checked against verified sample identities.' if sample_order is not None else 'Stored sample CSV order (GUI-generated CSVs use canonical barcode order); otherwise deterministic barcode ID order.'),
         ('Unavailable values', 'Not available means missing, BLOCKED or NOT_ASSESSABLE; never zero-filled.'),
@@ -169,6 +168,7 @@ def _write_pe_summary(workbook, root, view, plan, sample_order):
         ('Runtime identity limitation', 'The declared digest is not image attestation. The observed executable/version do not establish which Docker image ran.'),
         ('Verified source snapshot', view.snapshot_id),
         ('Metric sources', '\n'.join(sorted({o.source.name + ' SHA-256 ' + o.source.sha256 for o in observations.values()}))),
+        ('Control and technical samples', 'Non-biological controls (PCR/no-template blanks and technical replicates) are excluded from Summary and reported in Control and technical QC.'),
     ]:
         row = definitions.max_row + 1 if definitions.cell(1, 1).value is not None else 1
         literal(definitions.cell(row, 1), name)
