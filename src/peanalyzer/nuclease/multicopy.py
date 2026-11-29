@@ -20,13 +20,18 @@ def check_panel(targets):
         raise ValueError('NUCLEASE_WINDOW_POLICY_MISMATCH: select one profile and window per comparison')
 
 
-def _loci(target):
-    """Unique strand-independent 5+5 flanks with exactly one intervening base."""
-    sequence = target.wt_sequence
+def _protected_span(target):
     protected = list(target.window['intervals'])
     if target.nuclease_profile:
         start = target.window['target_start']
         protected = [(start - 10, start + 27)]  # identical mask for W1-W4
+    return protected, min(a for a, _ in protected), max(b for _, b in protected)
+
+
+def _loci_with_pos(target):
+    """Unique strand-independent 5+5 flanks with their 0-based reference position."""
+    sequence = target.wt_sequence
+    protected, _, _ = _protected_span(target)
     candidates = defaultdict(list)
     for pos in range(FLANK, len(sequence) - FLANK):
         word = sequence[pos-FLANK:pos+FLANK+1]
@@ -37,19 +42,30 @@ def _loci(target):
             continue
         context = min(forward, backward)
         usable = all(pos + FLANK < start or pos - FLANK > end for start, end in protected)
-        candidates[context].append((word if forward == context else reversed_word, usable))
-    return {key: rows[0][0] for key, rows in candidates.items() if len(rows) == 1 and rows[0][1]}
+        candidates[context].append((word if forward == context else reversed_word, pos, usable))
+    return {key: (rows[0][0], rows[0][1]) for key, rows in candidates.items() if len(rows) == 1 and rows[0][2]}
+
+
+def _loci(target):
+    """Unique strand-independent 5+5 flanks with exactly one intervening base."""
+    return {key: val[0] for key, val in _loci_with_pos(target).items()}
+
+
+def _detailed_marker_panel(targets):
+    check_panel(targets)
+    loci = {t.copy_name: _loci_with_pos(t) for t in targets}
+    panel = []
+    for left, right in combinations(sorted(loci), 2):
+        sites = [(loci[left][k][0], loci[right][k][0], loci[left][k][1], loci[right][k][1])
+                 for k in sorted(loci[left].keys() & loci[right])
+                 if loci[left][k][0] != loci[right][k][0]]
+        panel.append((left, right, sites))
+    return panel
 
 
 def marker_panel(targets):
-    check_panel(targets)
-    loci = {t.copy_name: _loci(t) for t in targets}
-    panel = []
-    for left, right in combinations(sorted(loci), 2):
-        sites = [(loci[left][k], loci[right][k]) for k in sorted(loci[left].keys() & loci[right])
-                 if loci[left][k] != loci[right][k]]
-        panel.append((left, right, sites))
-    return panel
+    return [(left, right, [(a, b) for a, b, _, _ in sites])
+            for left, right, sites in _detailed_marker_panel(targets)]
 
 
 def assign_origin(sequence, names, panel):
@@ -145,7 +161,19 @@ def calculate(targets, reference_runs, merged_counts, *, legacy=False, exclusion
 
     names = sorted(reference_runs)
     by_name = {t.copy_name: t for t in targets}
-    panel = marker_panel(targets)
+    detailed = _detailed_marker_panel(targets)
+    panel = [(left, right, [(a, b) for a, b, _, _ in sites]) for left, right, sites in detailed]
+    copy_blocked = {name: set() for name in names}
+    combined_blocked = set()
+    if not legacy:
+        for left, right, sites in detailed:
+            _, l_lo, l_hi = _protected_span(by_name[left])
+            _, r_lo, r_hi = _protected_span(by_name[right])
+            has_up = any(lp + FLANK < l_lo and rp + FLANK < r_lo for _, _, lp, rp in sites)
+            has_down = any(lp - FLANK > l_hi and rp - FLANK > r_hi for _, _, lp, rp in sites)
+            if len(sites) < 2 or not (has_up and has_down):
+                copy_blocked[left].add('EDIT_NOT_FLANKED_BY_COPY_DIAGNOSTICS')
+                copy_blocked[right].add('EDIT_NOT_FLANKED_BY_COPY_DIAGNOSTICS')
     shared_window = len({local_window(t,legacy=legacy) for t in targets}) == 1
     by_sequence = defaultdict(dict)
     for name,run in reference_runs.items():
@@ -169,8 +197,23 @@ def calculate(targets, reference_runs, merged_counts, *, legacy=False, exclusion
             if sum(row.reads for row in rows) != count:
                 raise ValueError('NUCLEASE_ALLELE_MULTIPLICITY_MISMATCH')
         origin = assign_origin(seq, names, panel)
+        marker_disrupted = False
         if origin is None:
             ambiguous += count
+            if not legacy:
+                read_words = {sequence_key(seq[i:i+2*FLANK+1]) for i in range(max(0, len(seq)-2*FLANK))}
+                for left, right, sites in detailed:
+                    l_hits = sum(sequence_key(a) in read_words for a, _, _, _ in sites)
+                    r_hits = sum(sequence_key(b) in read_words for _, b, _, _ in sites)
+                    disrupted = sum(sequence_key(a) not in read_words and sequence_key(b) not in read_words
+                                    for a, b, _, _ in sites)
+                    if disrupted > 0:
+                        if r_hits == 0 and l_hits < 2 and l_hits + disrupted >= max(2, min(2, len(sites))):
+                            copy_blocked[left].add('EDIT_AFFECTS_COPY_DIAGNOSTIC_MARKER')
+                            marker_disrupted = True
+                        if l_hits == 0 and r_hits < 2 and r_hits + disrupted >= max(2, min(2, len(sites))):
+                            copy_blocked[right].add('EDIT_AFFECTS_COPY_DIAGNOSTIC_MARKER')
+                            marker_disrupted = True
         else:
             confident[origin] += count
         chosen = None
@@ -200,6 +243,8 @@ def calculate(targets, reference_runs, merged_counts, *, legacy=False, exclusion
                     ambiguous_accepted += count
         if chosen is None:
             unavailable += count
+            if marker_disrupted and not legacy:
+                combined_blocked.add('EDIT_AFFECTS_COPY_DIAGNOSTIC_MARKER')
             if exclusion_counts is not None:
                 exclusion_counts[reason] = exclusion_counts.get(reason, 0) + count
         else:
@@ -208,4 +253,8 @@ def calculate(targets, reference_runs, merged_counts, *, legacy=False, exclusion
     population = dict(backend_input_reads=n_input, reads_after_preprocessing=sum(merged_counts.values()),
         unaligned_reads=unaligned, aligned_unassessable_reads=unavailable, copy_ambiguous_reads=ambiguous,
         copy_ambiguous_assessable_reads=ambiguous_accepted, confident_copy_reads=dict(confident))
-    return population, PopulationMetrics.from_rows(combined), {n:PopulationMetrics.from_rows(accepted[n]) for n in names}
+    combined_metrics = PopulationMetrics.from_rows(combined, blocked_reasons=combined_blocked,
+                                                   blocked_status='NOT_ASSESSABLE')
+    copy_metrics = {n: PopulationMetrics.from_rows(accepted[n], blocked_reasons=copy_blocked[n],
+                                                   blocked_status='BLOCKED') for n in names}
+    return population, combined_metrics, copy_metrics

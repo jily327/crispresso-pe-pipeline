@@ -21,12 +21,15 @@ export function Overview(p: Props) {
   const primary = p.view.mode === 'precise_edit' ? 'total_precise_pe' : 'indel_fraction';
   const primaryRows = p.view.observations.filter(o => !o.routing_conditioned && o.copy_name === null);
   const mainSeries = new Set(primaryRows.filter(o => o.metric_name === primary).map(o => o.series_id));
-  const rows = primaryRows.filter(o => o.sample_id === p.sample && (o.metric_name === primary || o.metric_name === 'target_crispresso_native_pe'));
+  const rows = primaryRows.filter(o => o.sample_id === p.sample && (o.metric_name === primary || o.metric_name === 'target_crispresso_native_pe'))
+    .sort((a, b) => (a.metric_name === 'target_crispresso_native_pe' ? -1 : b.metric_name === 'target_crispresso_native_pe' ? 1 : 0));
   const detail = p.view.nuclease.find(n => n.sample_id === p.sample);
+  const roleSuffix = rows[0]?.sample_role && rows[0].sample_role !== 'experimental' ? ` (${rows[0].sample_role})` : '';
   return <><div className="section-heading"><h2>Overview</h2><p>Stored biological outcomes · equal-weight biological replicates</p></div>
+    {p.view.pre_policy_archive && <p className="callout">Pre-policy historical archive (PRE_POLICY_ARCHIVE): stored summaries and contrasts predate explicit sample-role filtering and are displayed read-only as recorded.</p>}
     <MeasurementCatalog rows={(p.view.measurement_rows||[]).filter(v=>v.sample_id===p.sample)} runs={(p.view.native_runs||[]).filter(v=>v.sample_id===p.sample)} onDownload={p.onDownload}/>
     <Groups groups={p.view.groups.filter(g => mainSeries.has(g.series_id))}/>
-    <h3>Selected biological sample · {rows[0]?.sample_name}</h3><div className="metric-grid">{rows.map(o => <MetricCard key={o.observation_id} row={o} onDownload={p.onDownload}/>)}</div>
+    <h3>Selected biological sample · {rows[0]?.sample_name}{roleSuffix}</h3><div className="metric-grid">{rows.map(o => <MetricCard key={o.observation_id} row={o} onDownload={p.onDownload}/>)}</div>
     {p.view.mode === 'precise_edit' && <p className="callout">Exact intended PE and the CRISPResso Prime-edited reference fraction describe different populations and denominators. Neither metric is a lower bound for the other.</p>}
     {detail && <Nuclease detail={detail}/>}
     <ScientificResults panels={(p.view.scientific_panels||[]).filter(v=>v.sample_id===p.sample)} onDownload={p.onDownload}/></>;
@@ -38,8 +41,11 @@ function Alleles(p: Props) {
 }
 function PrimaryPESamples(p:Props & {query:string;status:string}) {
   // Join stored observations by biological sample and target. Never derive a fraction.
-  const primary=p.view.observations.filter(o=>!o.routing_conditioned&&o.copy_name===null&&['total_precise_pe','target_crispresso_native_pe'].includes(o.metric_name));
+  const allPrimary=p.view.observations.filter(o=>!o.routing_conditioned&&o.copy_name===null&&['total_precise_pe','target_crispresso_native_pe'].includes(o.metric_name));
+  const primary=allPrimary.filter(o=>o.biological_eligible!==false);
+  const qcControls=allPrimary.filter(o=>o.biological_eligible===false);
   const keys=[...new Set(primary.map(o=>JSON.stringify([o.sample_id,o.target])))].sort();
+  const qcKeys=[...new Set(qcControls.map(o=>JSON.stringify([o.sample_id,o.target])))].sort();
   function cell(values:Observation[]) {
     if(!values.length)return <span>Not available</span>;
     // Keep distinct policy/population observations explicit rather than selecting one silently.
@@ -50,8 +56,13 @@ function PrimaryPESamples(p:Props & {query:string;status:string}) {
     <Table caption="Primary PE metrics across biological samples" headers={['Sample / target','Editor / treatment','Dpi / biological replicate','Exact intended PE','CRISPResso Prime-edited reference fraction']}>{keys.map(key=>{
       const [sample,target]=JSON.parse(key);const rows=primary.filter(o=>o.sample_id===sample&&o.target===target);const o=rows[0];
       if(!`${o.sample_name} ${o.sample_id} ${o.editor} ${o.treatment}`.toLowerCase().includes(p.query.toLowerCase())||(p.status!=='all'&&!rows.some(r=>r.status===p.status)))return null;
-      return <tr key={key}><th scope="row">{o.sample_name}<small>{o.sample_id} · {target}</small></th><td>{o.editor} / {o.treatment}</td><td>{o.dpi} / {o.biological_replicate}</td><td>{cell(rows.filter(r=>r.metric_name==='total_precise_pe'))}</td><td>{cell(rows.filter(r=>r.metric_name==='target_crispresso_native_pe'))}</td></tr>
+      return <tr key={key}><th scope="row">{o.sample_name}<small>{o.sample_id} · {target}{o.sample_role&&o.sample_role!=='experimental'?` · ${o.sample_role}`:''}</small></th><td>{o.editor} / {o.treatment}</td><td>{o.dpi} / {o.biological_replicate}</td><td>{cell(rows.filter(r=>r.metric_name==='total_precise_pe'))}</td><td>{cell(rows.filter(r=>r.metric_name==='target_crispresso_native_pe'))}</td></tr>
     })}</Table>
+    {qcKeys.length>0 && <Table caption="Non-biological control and technical QC samples (excluded from biological inference)" headers={['Sample / target','Sample role','Exact intended PE','CRISPResso Prime-edited reference fraction']}>{qcKeys.map(key=>{
+      const [sample,target]=JSON.parse(key);const rows=qcControls.filter(o=>o.sample_id===sample&&o.target===target);const o=rows[0];
+      if(!`${o.sample_name} ${o.sample_id} ${o.sample_role}`.toLowerCase().includes(p.query.toLowerCase())||(p.status!=='all'&&!rows.some(r=>r.status===p.status)))return null;
+      return <tr key={key}><th scope="row">{o.sample_name}<small>{o.sample_id} · {target}</small></th><td>{o.sample_role} (QC only)</td><td>{cell(rows.filter(r=>r.metric_name==='total_precise_pe'))}</td><td>{cell(rows.filter(r=>r.metric_name==='target_crispresso_native_pe'))}</td></tr>
+    })}</Table>}
   </section>;
 }
 export function Samples(p: Props) {
@@ -64,7 +75,7 @@ export function Samples(p: Props) {
     {p.view.mode==='precise_edit'&&<PrimaryPESamples {...p} query={query} status={status}/>}
     <h3>{p.view.mode==='precise_edit'?'Selected-series detail · advanced exploration':'Biological sample observations'}</h3>
     {rows[0]?.routing_conditioned&&<p className="callout">Copy-specific routed diagnostics: these values are conditional on confident copy routing, not equivalent top-level editing-efficiency estimates.</p>}
-    <Table caption="Biological sample observations" headers={['Sample','Editor / treatment','Dpi / biological replicate','Stored percentage','Numerator / denominator','Status','Detail']}>{rows.slice(page*20,page*20+20).map(o=><tr key={o.observation_id}><th scope="row">{o.sample_name}<small>{o.sample_id}</small></th><td>{o.editor} / {o.treatment}</td><td>{o.dpi} / {o.biological_replicate}</td><td>{absent(o.percentage)}</td><td>{absent(o.numerator)} / {absent(o.denominator)}</td><td><Status value={o.status}/>{o.reasons.join(' · ')}</td><td><button onClick={e=>{opener.current=e.currentTarget;setDetail(o)}}>Inspect {o.sample_name}</button></td></tr>)}</Table>
+    <Table caption="Biological sample observations" headers={['Sample','Editor / treatment','Dpi / biological replicate','Stored percentage','Numerator / denominator','Status','Detail']}>{rows.slice(page*20,page*20+20).map(o=><tr key={o.observation_id}><th scope="row">{o.sample_name}<small>{o.sample_id}{o.sample_role&&o.sample_role!=='experimental'?` · ${o.sample_role}${o.biological_eligible===false?' (QC only)':''}`:''}</small></th><td>{o.editor} / {o.treatment}</td><td>{o.dpi} / {o.biological_replicate}</td><td>{absent(o.percentage)}</td><td>{absent(o.numerator)} / {absent(o.denominator)}</td><td><Status value={o.status}/>{o.reasons.join(' · ')}</td><td><button onClick={e=>{opener.current=e.currentTarget;setDetail(o)}}>Inspect {o.sample_name}</button></td></tr>)}</Table>
     <div className="pager"><button disabled={!page} onClick={()=>setPage(page-1)}>Previous samples</button><span>{rows.length} observations · page {page+1}</span><button disabled={(page+1)*20>=rows.length} onClick={()=>setPage(page+1)}>Next samples</button></div>
     {detail && <section className="detail-panel" role="region" aria-label="Sample detail" onKeyDown={e=>{if(e.key==='Escape')hide()}}><button ref={close} onClick={hide}>Close sample detail</button><h3>{detail.sample_name} · {detail.sample_id}</h3><MetricCard row={detail} onDownload={p.onDownload}/><Fields values={detail.evidence} caption="Stored metric count evidence"/>{p.view.mode==='indel_nuclease'&&<Alleles {...p} sample={detail.sample_id} key={detail.sample_id}/>}</section>}</>;
 }
@@ -75,9 +86,10 @@ export function QC(p: Props) {
 export function Statistics(p: Props) {
   const groups=p.view.groups.filter(g=>g.series_id===p.series);const contrasts=p.view.contrasts.filter(c=>c.series_id===p.series);
   return <><h2>Statistics</h2><p className="callout">Biological samples have equal weight. Sample SD uses n − 1 and requires two reportable replicates.</p>
+    {p.view.pre_policy_archive && <p className="callout">Pre-policy historical archive (PRE_POLICY_ARCHIVE): stored summaries and contrasts predate explicit sample-role filtering and are displayed read-only as recorded.</p>}
     {p.view.minimum_biological_replicates != null && <p>Executed minimum: {p.view.minimum_biological_replicates} reportable samples per unpaired group or complete paired blocks.</p>}
     <Groups groups={groups}/>
-    {!p.view.contrasts.length ? <p>Descriptive summaries only — no statistical tests requested.</p> : <><Table caption="Explicit contrasts · effect B − A" headers={['Contrast / family','A → B','Effect','p','q','Used / expected biological n (A; B)','Status','Design']}>{contrasts.map(c=><tr key={c.contrast_id}><th scope="row">{c.contrast_id}<small>{c.family}</small></th><td>{c.group_a} → {c.group_b}</td><td>{absent(c.effect)}</td><td>{absent(c.p)}</td><td>{absent(c.q)}</td><td>{c.used_a} / {c.expected_a}; {c.used_b} / {c.expected_b}</td><td><Status value={c.status}/>{c.reasons.join(' · ')}</td><td><details><summary>{c.pairing_mode}</summary><p>Complete blocks: {c.blocks.join(', ')||'—'}</p><Fields values={c.exclusions} caption="Excluded blocks"/></details></td></tr>)}</Table>{!contrasts.length&&<p>No contrast was requested for this selected series.</p>}</>}</>;
+    {!p.view.contrasts.length ? <p>Descriptive summaries only — no statistical tests requested.</p> : <><Table caption="Explicit contrasts · effect B − A" headers={['Contrast / family','A → B','Effect','p','q','Used / expected biological n (A; B)','Status','Design']}>{contrasts.map(c=><tr key={c.contrast_id}><th scope="row">{c.contrast_id}<small>{c.family}</small></th><td>{c.group_a} → {c.group_b}</td><td>{absent(c.effect)}</td><td>{absent(c.p)}</td><td>{absent(c.q)}</td><td>{c.used_a} / {c.expected_a}; {c.used_b} / {c.expected_b}</td><td><Status value={c.status}/>{c.reasons.join(' · ')}{c.minimum_p!=null&&<small>Min attainable p: {c.minimum_p}</small>}{(c.warnings||[]).length>0&&<small>{(c.warnings||[]).join(' · ')}</small>}</td><td><details><summary>{c.pairing_mode}</summary><p>Complete blocks: {c.blocks.join(', ')||'—'}</p><Fields values={c.exclusions} caption="Excluded blocks"/></details></td></tr>)}</Table>{!contrasts.length&&<p>No contrast was requested for this selected series.</p>}</>}</>;
 }
 export function Provenance(p: Props) {
   const detail=p.view.nuclease.find(n=>n.sample_id===p.sample);const [query,setQuery]=useState('');const [page,setPage]=useState(0);

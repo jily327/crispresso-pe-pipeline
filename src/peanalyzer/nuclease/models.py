@@ -222,7 +222,7 @@ from peanalyzer.sample_qc import EmptyNucleaseControl
 
 class PopulationMetrics(Model):
     aligned_reads: Count
-    status: Literal['REPORTABLE', 'NOT_ASSESSABLE']
+    status: Literal['REPORTABLE', 'NOT_ASSESSABLE', 'BLOCKED']
     reason_codes: list[str]
     metrics: dict[str, Ratio]
     class_counts: dict[str, Count]
@@ -230,11 +230,16 @@ class PopulationMetrics(Model):
     alleles: list[Allele]
 
     @classmethod
-    def from_rows(cls, rows):
+    def from_rows(cls, rows, *, blocked_reasons=None, blocked_status='BLOCKED'):
         count = sum(a.reads for a in rows)
         classes, metrics, sizes = aggregate(rows, count)
-        return cls(aligned_reads=count, status='REPORTABLE' if count else 'NOT_ASSESSABLE',
-                   reason_codes=[] if count else ['NO_ASSESSABLE_READS'], class_counts=classes,
+        if blocked_reasons:
+            status = blocked_status
+            reasons = sorted(blocked_reasons)
+        else:
+            status = 'REPORTABLE' if count else 'NOT_ASSESSABLE'
+            reasons = [] if count else ['NO_ASSESSABLE_READS']
+        return cls(aligned_reads=count, status=status, reason_codes=reasons, class_counts=classes,
                    metrics=metrics, fraction_of_indel_reads_by_net_size=sizes, alleles=rows)
 
 
@@ -266,7 +271,7 @@ class MulticopyNucleaseResult(Model):
     sample_id: Identifier
     target_id: Identifier
     analysis_id: str = Field(min_length=1)
-    status: Literal['REPORTABLE', 'NOT_ASSESSABLE']
+    status: Literal['REPORTABLE', 'NOT_ASSESSABLE', 'BLOCKED']
     reason_codes: list[str]
     targets: list[NucleaseTarget] = Field(min_length=2)
     windows: dict[str, dict[str, JsonValue]]

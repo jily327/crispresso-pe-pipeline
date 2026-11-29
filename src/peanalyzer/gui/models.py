@@ -127,6 +127,9 @@ class Contrast(Model):
     effect: float | None
     p: float | None
     q: float | None
+    minimum_p: float | None = None
+    limited_resolution: bool = False
+    warnings: list[str] = Field(default_factory=list)
     expected_a: str
     expected_b: str
     used_a: str
@@ -269,6 +272,7 @@ class WorkspaceView(Model):
     mode: Literal['precise_edit', 'indel_nuclease']
     targets: list[str]
     contracts: list[str]
+    pre_policy_archive: bool = False
     observations: list[Observation]
     groups: list[Group]
     minimum_biological_replicates: int | None = None

@@ -20,9 +20,12 @@ def extend_html(page,spec):
             parts.append(_table('Window by genomic copy',window_rows,['copy','measurement','coordinates','role']))
             pop = result['population']
             parts.append(_table('Physical read population',[pop],list(pop)))
-            rows = [dict(population=label, **group['metrics']['indel_fraction'],status=group['status'])
+            rows = [dict(population=label,
+                         **(group['metrics']['indel_fraction'] if group['status']=='REPORTABLE'
+                            else dict(numerator=None, denominator=None, fraction=None)),
+                         status=group['status'], reason_codes=group.get('reason_codes', []))
                     for label,group in [('Combined',result['combined']),*result['copies'].items()]]
-            parts.append(_table('Indel fraction among assessable reads',rows,['population','numerator','denominator','fraction','status']))
+            parts.append(_table('Indel fraction among assessable reads',rows,['population','numerator','denominator','fraction','status','reason_codes']))
             continue
         window=result['provenance']['scientific_identity']['resolved_window']
         label=window.get('selected_window','explicit')

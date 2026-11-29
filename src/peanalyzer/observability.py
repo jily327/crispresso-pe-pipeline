@@ -189,9 +189,9 @@ def oriented_pair(pair, targets):
 def _selective_readthrough(sequence, reason, left, right, rows, references):
     if reason not in BOUNDARY_REASONS:
         return False
-    # Genuine multi-reference concatemers (e.g., PE+PE dimers in SCI-01) remain
-    # ordinary competing untrimmed products rather than selective read-through.
-    if sequence is not None and sum(sequence.count(ref) for ref in references) >= 2:
+    # Direct head-to-tail concatemers (e.g., PE+PE dimers in SCI-01, including
+    # deletion/insertion edits) remain competing untrimmed products, not adapter read-through.
+    if sequence is not None and any(sequence == a + b for a in references for b in references):
         return False
     return (len({len(ref) for ref in references}) > 1
             or any((len(left) > r['wt_length'] or len(right) > r['wt_length'])

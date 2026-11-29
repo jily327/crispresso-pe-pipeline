@@ -267,10 +267,10 @@ def summarize_groups(observations):
     members, series, rows = defaultdict(dict), {}, defaultdict(dict)
     for row in observations:
         condition, key = condition_key(row), series_key(row)
-        samples = members[(row.target_name, condition)]
         series[key] = subset(row, Series)
         if not biological_role(row.sample_role):
             continue
+        samples = members[(row.target_name, condition)]
         samples[row.sample_name] = subset(row, BiologicalSample)
         rows[(key, condition)][row.sample_name] = row
     summaries = []

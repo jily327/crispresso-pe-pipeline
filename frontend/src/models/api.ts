@@ -61,6 +61,9 @@ export interface Contrast {
   effect: number | null;
   p: number | null;
   q: number | null;
+  minimum_p: number | null;
+  limited_resolution: boolean;
+  warnings: Array<string>;
   expected_a: string;
   expected_b: string;
   used_a: string;
@@ -280,6 +283,7 @@ export interface WorkspaceView {
   mode: "precise_edit" | "indel_nuclease";
   targets: Array<string>;
   contracts: Array<string>;
+  pre_policy_archive: boolean;
   observations: Array<Observation>;
   groups: Array<Group>;
   minimum_biological_replicates: number | null;

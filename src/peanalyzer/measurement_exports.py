@@ -206,10 +206,14 @@ def make_document(output, result):
         multi = hasattr(result,'combined')
         populations = [(None,result.combined),*result.copies.items()] if multi else [(result.target.copy_name,result)]
         for copy, record in populations:
+            reportable = record.status == 'REPORTABLE'
             for k,v in record.metrics.items():
                 add(DERIVED,k,'Reads with the named window outcome divided by the assessable aligned reads in this population.',
                     'confident_copy_cohort' if multi and copy else 'combined_target' if multi else 'single_copy_identity',
-                    copy=copy,value=(v.numerator,v.denominator,v.fraction),status=record.status,reasons=record.reason_codes)
+                    copy=copy,
+                    observation=None if reportable else f"Raw cohort counts: {v.numerator} / {v.denominator}",
+                    value=(v.numerator,v.denominator,v.fraction) if reportable else (None,None,None),
+                    status=record.status,reasons=record.reason_codes)
         for reason,count in (getattr(result,'aligned_exclusion_reasons',None) or {}).items():
             add(QC,reason,'Aligned reads excluded from the selected window assessment.','combined_target',count=count)
     qc_path = owned(output,'sample_qc.json')

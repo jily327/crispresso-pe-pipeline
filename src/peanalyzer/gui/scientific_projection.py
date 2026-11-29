@@ -45,9 +45,17 @@ def panel(sample, target, method, scope, status, source, *, definition='', evide
 
 
 def site_panels(raw, source, sample, target, *, canonical_record=None, replay_legacy=False):
+    from peanalyzer.metrics.products import SELECTIVE_OBSERVABILITY_REASONS
     if (raw['sample_id'], raw['target_name']) != (sample, target):
         raise WorkflowError('SOURCE_IDENTITY_MISMATCH', 'Two-site measurement and metric stage identities differ')
     status = raw['status']
+    exact = raw.get('exact_double_edit_fraction')
+    if canonical_record is not None:
+        from peanalyzer.canonical_site_metric import canonical_site_metric
+        exact = canonical_site_metric(canonical_record)
+    selective_reasons = ([] if replay_legacy else
+                         sorted(r for r in (exact or {}).get('reason_codes', ()) if r in SELECTIVE_OBSERVABILITY_REASONS))
+    copy_gates = {} if replay_legacy else raw.get('copy_eligibility', {})
     panels = [panel(sample, target, 'Two-site read-pair assessment', 'Combined target', status, source,
                     reasons=raw.get('reason_codes', ()),
                     definition='Forward mate is relative to the supplied WT amplicon. Counts describe observed read pairs.',
@@ -61,19 +69,31 @@ def site_panels(raw, source, sample, target, *, canonical_record=None, replay_le
         group = raw.get(key)
         if group is None:
             continue
-        scopes = [('Combined target', group['combined']), *[(f'Copy · {c}', v) for c, v in group['copies'].items()],
-                  ('Unresolved copy', group['unresolved_copy'])]
-        for scope, row in scopes:
-            ratios = {label: row[name] for name, label in SITE_OUTCOMES.items()}
-            panels.append(panel(sample, target, method, scope, status, source,
+        scopes = [('Combined target', None, group['combined']),
+                  *[(f'Copy · {c}', c, v) for c, v in group['copies'].items()],
+                  ('Unresolved copy', None, group['unresolved_copy'])]
+        for scope, copy_name, row in scopes:
+            copy_reasons = copy_gates.get(copy_name, {}).get('reason_codes', []) if copy_name else []
+            if copy_reasons:
+                p_status = 'BLOCKED'
+                p_reasons = copy_reasons
+                ratios = {label: {'numerator': None, 'denominator': None, 'fraction': None}
+                          for label in SITE_OUTCOMES.values()}
+            elif key == 'full_templates' and selective_reasons and scope != 'Unresolved copy':
+                p_status = 'NOT_ASSESSABLE'
+                p_reasons = selective_reasons
+                ratios = {label: {'numerator': None, 'denominator': None, 'fraction': None}
+                          for label in SITE_OUTCOMES.values()}
+            else:
+                p_status = status
+                p_reasons = ()
+                ratios = {label: row[name] for name, label in SITE_OUTCOMES.items()}
+            panels.append(panel(sample, target, method, scope, p_status, source,
+                                reasons=p_reasons,
                                 definition=(f'Each numerator counts the named outcome. The joint denominator counts {denominator} in this population. '
                                             + ('Site A and site B use pairs assessable at each respective site.' if key == 'two_site_q30'
                                                else 'Site A and site B use the same four full-length templates.')),
                                 evidence={'Assessable pairs': row['assessable'], **row['counts']}, ratios=ratios))
-    exact = raw.get('exact_double_edit_fraction')
-    if canonical_record is not None:
-        from peanalyzer.canonical_site_metric import canonical_site_metric
-        exact = canonical_site_metric(canonical_record)
     if exact and ('status' in exact or replay_legacy):
         panels.append(panel(sample, target, 'Exact WT or intended product', 'Combined target', exact.get('status', status), source,
                             reasons=exact.get('reason_codes', ()),
@@ -147,12 +167,14 @@ def multicopy_nuclease_panels(result, source):
         window = result.windows[copy] if copy is not None else result.windows
         selected = window_name(window) if copy is not None else ' / '.join(labels)
         scope = f'Copy · {copy}' if copy is not None else 'Combined target'
+        reportable = row.status == 'REPORTABLE'
+        null_ratio = {'numerator': None, 'denominator': None, 'fraction': None}
         panels.append(panel(result.sample_id, result.target_id, f'Nuclease outcomes · {selected}', scope,
                             row.status, source, reasons=row.reason_codes, evidence={'Window coordinates by reference' if copy is None else 'Window coordinates': window,
                                                           'Assessable aligned reads': row.aligned_reads, **row.class_counts},
-                            ratios={k.replace('_', ' '): v.model_dump() for k,v in row.metrics.items()},
+                            ratios={k.replace('_', ' '): (v.model_dump() if reportable else dict(null_ratio)) for k,v in row.metrics.items()},
                             definition='Each numerator counts assessable aligned reads with the named outcome in the selected window. The denominator is the assessable aligned count in this population. A combined-target read contributes once.'))
-        if row.fraction_of_indel_reads_by_net_size:
+        if row.fraction_of_indel_reads_by_net_size and reportable:
             panels.append(panel(result.sample_id, result.target_id, f'Net indel size · {selected}', scope, row.status, source,
                                 definition='Reads with the given net indel size divided by all indel-containing reads in this population and window.',
                                 ratios={f'{size} bp': v.model_dump() for size, v in row.fraction_of_indel_reads_by_net_size.items()}))

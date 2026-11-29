@@ -22,11 +22,15 @@ def records(label, managed, direct):
         for run in cell['runs']:
             if run['execution_status'] == 'COMPLETED' and 'info' in run['sha256']:
                 manifests[run['sha256']['info'],run['id']] = (p,run)
+    seen_keys = set()
     for file in sorted(direct.rglob('parity.json')):
         data = json.loads(file.read_text())
         key = data['managed_info_sha256'],data['id']
         if key not in manifests:
             raise ValueError(f'Unbound direct parity receipt {file}')
+        if key in seen_keys:
+            raise ValueError(f'Duplicate direct parity receipt {file}')
+        seen_keys.add(key)
         manifest,run = manifests[key]
         script = manifest.parent/run['paths']['script']
         original = manifest.parent/run['paths']['info']
@@ -52,6 +56,9 @@ def records(label, managed, direct):
         yield summary, data['integers'], dict(analysis=analysis,managed_cell=str(manifest.parent),
                      script=str(script), prepared_R1=str(manifest.parent/run['paths']['r1']),
                      prepared_R2=str(manifest.parent/run['paths']['r2']),direct_receipt=str(file))
+    missing = sorted(run_id for (_, run_id) in (set(manifests) - seen_keys))
+    if missing:
+        raise ValueError(f'Missing direct parity receipts for completed managed runs in {label}: {missing}')
 
 
 if __name__=='__main__':

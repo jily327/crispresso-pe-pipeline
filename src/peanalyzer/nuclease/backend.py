@@ -104,7 +104,7 @@ def run_nuclease_metrics(*, analysis_root, sample_id, targets, analysis_id, outp
         (stage/'execution_failures.json').write_text('{}\n')
         rename_exclusive(stage, output)
         return result
-    except Exception as exc:
+    except BaseException as exc:
         # The publication layer can inventory this exact attempt. It must never
         # adopt it as a completed result or confuse it with an older attempt.
         exc.native_attempt_path = stage

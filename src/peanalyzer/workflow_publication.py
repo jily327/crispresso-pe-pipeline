@@ -59,7 +59,7 @@ def publish_metrics(plan,node,runner,**kwargs):
         core = resolve_executable(plan.backend_identity.executable)
         try:
             runner(output=output,core=core,**kwargs)
-        except Exception as error:
+        except BaseException as error:
             # Private attempts remain outside the signed workspace. Index any
             # completed Core children even if subsequent interpretation failed.
             retained = getattr(error, 'native_attempt_path', output)

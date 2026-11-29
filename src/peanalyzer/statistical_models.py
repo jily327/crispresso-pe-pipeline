@@ -233,6 +233,17 @@ class ContrastResult(Contrast, Series):
     permutation_space_size: Count | None
     permutation_count: Count | None
     extreme_count: Count | None
+    minimum_attainable_p_value: Probability | None = None
+    limited_statistical_resolution: bool = False
+    warnings: list[Nonempty] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def serialize_contrast(self, handler):
+        values = handler(self)
+        for key in ("minimum_attainable_p_value", "limited_statistical_resolution", "warnings"):
+            if key not in self.model_fields_set:
+                values.pop(key, None)
+        return values
 
     @model_validator(mode="after")
     def coherent(self):
@@ -256,9 +267,13 @@ class ContrastResult(Contrast, Series):
                 raise ValueError("reportable contrast requires exact enumeration, effect and valid p/q")
             if self.pairing_mode == "block" and len(self.complete_blocks) < 2:
                 raise ValueError("paired inference requires at least two complete blocks")
+            if self.minimum_attainable_p_value is not None:
+                if self.limited_statistical_resolution != (self.minimum_attainable_p_value > 0.05):
+                    raise ValueError("limited_statistical_resolution disagrees with minimum_attainable_p_value")
         elif (not self.reason_codes or any(v is not None for v in (
                 self.p_value, self.q_value, self.difference_in_biological_sample_fraction,
-                self.permutation_count, self.extreme_count))):
+                self.permutation_count, self.extreme_count, self.minimum_attainable_p_value))
+              or self.limited_statistical_resolution or self.warnings):
             raise ValueError("nonreportable contrast requires reasons and null inference")
         return self
 

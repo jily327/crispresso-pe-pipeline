@@ -426,10 +426,29 @@
         "group_b": {
           "$ref": "#/$defs/Condition"
         },
+        "limited_statistical_resolution": {
+          "default": false,
+          "title": "Limited Statistical Resolution",
+          "type": "boolean"
+        },
         "metric_name": {
           "minLength": 1,
           "title": "Metric Name",
           "type": "string"
+        },
+        "minimum_attainable_p_value": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Minimum Attainable P Value"
         },
         "p_value": {
           "anyOf": [
@@ -580,6 +599,14 @@
           "minimum": 0,
           "title": "Valid Tests In Family",
           "type": "integer"
+        },
+        "warnings": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
         }
       },
       "required": [
@@ -1131,7 +1158,8 @@
         "status": {
           "enum": [
             "REPORTABLE",
-            "NOT_ASSESSABLE"
+            "NOT_ASSESSABLE",
+            "BLOCKED"
           ],
           "title": "Status",
           "type": "string"
@@ -1970,7 +1998,8 @@
         "status": {
           "enum": [
             "REPORTABLE",
-            "NOT_ASSESSABLE"
+            "NOT_ASSESSABLE",
+            "BLOCKED"
           ],
           "title": "Status",
           "type": "string"

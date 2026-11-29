@@ -211,7 +211,11 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
         points=fields({p.sample_name:p.fraction for p in g.source_fractions}),
         availability=fields({p.sample_name:dict(status=p.status,reasons=p.reason_codes) for p in g.sample_assessments}),source=stats_source) for g in stats.group_summaries]
     contrasts = [Contrast(contrast_id=c.contrast_id,series_id=series(c),metric_name=c.metric_name,group_a=condition(c.group_a),group_b=condition(c.group_b),
-        effect=c.difference_in_biological_sample_fraction,p=c.p_value,q=c.q_value,expected_a=str(c.expected_group_a_count),expected_b=str(c.expected_group_b_count),
+        effect=c.difference_in_biological_sample_fraction,p=c.p_value,q=c.q_value,
+        minimum_p=getattr(c, 'minimum_attainable_p_value', None),
+        limited_resolution=bool(getattr(c, 'limited_statistical_resolution', False)),
+        warnings=list(getattr(c, 'warnings', ())),
+        expected_a=str(c.expected_group_a_count),expected_b=str(c.expected_group_b_count),
         used_a=str(c.used_group_a_count),used_b=str(c.used_group_b_count),family=c.family_id,pairing_mode=c.pairing_mode,blocks=c.complete_blocks,
         exclusions=fields({b.block_id:b.model_dump() for b in c.excluded_blocks}),status=c.status,reasons=c.reason_codes,source=stats_source) for c in stats.contrasts]
     stages=[]
@@ -223,6 +227,7 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
         analysis_mode=mode,observed_CRISPResso_version=plan.backend_identity.version,declared_qualified_runtime=plan.backend_identity.runtime_digest,
         observed_executable=plan.backend_identity.executable,observed_executable_sha256=plan.backend_identity.executable_sha256,
         runtime_provenance='Image identity unverified; the qualified digest is a declaration, not attestation. Executable hash may identify a wrapper only.',
+        sample_role_policy=stats.provenance.invocation_parameters.get('biological_role_policy') or 'PRE_POLICY_ARCHIVE',
         input_identities={k:dict(sha256=v.sha256,size_bytes=str(v.size_bytes)) for k,v in manifest.input_inventory.items()},
         limitations=manifest.limitations,statistics_source_sha256=manifest.statistics_result.sha256,report_manifest_sha256=manifest.report_manifest.sha256))
     native = False
@@ -233,7 +238,8 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
                 parent = Path(source.name).parent
                 native = native or any((base/filename).as_posix() in sources for base in (parent,parent.parent))
     return WorkspaceView(workspace_id=workspace_id,label=title,snapshot_id=snapshot_id,mode=mode,targets=plan.expected_targets,
-        contracts=sorted(contracts),observations=sorted(observations,key=lambda o:(o.sample_id,o.series_id,o.observation_id)),groups=groups,contrasts=contrasts,
+        contracts=sorted(contracts),pre_policy_archive=not has_role_policy,
+        observations=sorted(observations,key=lambda o:(o.sample_id,o.series_id,o.observation_id)),groups=groups,contrasts=contrasts,
         minimum_biological_replicates=stats.provenance.invocation_parameters.get('minimum_biological_replicates'),
         populations=populations,nuclease=details,measurement_rows=measurement_rows,native_runs=native_runs,scientific_panels=scientific_panels,provenance=provenance,stages=stages,artifacts=list(sources.values()),
         native_html='Available for download only' if native else 'Not produced'), alleles

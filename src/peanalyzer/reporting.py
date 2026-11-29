@@ -164,7 +164,7 @@ def build_report_spec(result, title=DEFAULT_TITLE):
     if role_aware:
         role_qc = [row | {"biological_eligible": biological_role(row["sample_role"])} for row in observations
                    if row.get("sample_role", "experimental") != "experimental"]
-    spec = dict(title=title, control_qc=role_qc, observations=observations, group_summaries=groups, contrasts=contrasts,
+    spec = dict(title=title, pre_policy_archive=not role_aware, control_qc=role_qc, observations=observations, group_summaries=groups, contrasts=contrasts,
         families=families, series=series, effects=effects,
         minimum_biological_replicates=result.provenance.invocation_parameters.get("minimum_biological_replicates"),
         unused_metadata_sample_ids=sorted(result.unused_metadata_sample_ids),
@@ -289,8 +289,9 @@ def render_html(spec, source_hash, figures):
              '<p>Presentation of a completed M5 result. Scientific authority: <a href="source/result.json">source/result.json</a>.</p>',
              '<p>Source SHA-256: <code>' + source_hash + '</code></p><h2>Study inventory</h2>',
              _table('Presentation inventory', [spec['inventory']], list(spec['inventory'])),
-             '<h2>Measurement definitions</h2><p>Target measurements describe the target population; copy measurements describe qualified, routing-conditioned copy populations. Native PE follows CRISPResso native classification; precise PE uses exact WT/PE product definitions. Family metrics preserve their named policy and normalized definition. Biological samples are the units of inference. POOLED READ-WEIGHTED DESCRIPTIVE FRACTION is descriptive only.</p>',
-             '<h2>Biological sample summaries</h2>']
+              '<h2>Measurement definitions</h2><p>Target measurements describe the target population; copy measurements describe qualified, routing-conditioned copy populations. Native PE follows CRISPResso native classification; precise PE uses exact WT/PE product definitions. Family metrics preserve their named policy and normalized definition. Biological samples are the units of inference. POOLED READ-WEIGHTED DESCRIPTIVE FRACTION is descriptive only.</p>',
+              *(['<p><strong>PRE_POLICY_ARCHIVE:</strong> This historical statistics result predates explicit sample-role biological eligibility (' + escape(BIOLOGICAL_ROLE_POLICY) + '); stored summaries and contrasts are rendered read-only as recorded.</p>'] if spec.get('pre_policy_archive') else []),
+              '<h2>Biological sample summaries</h2>']
     summary_rows = [dict(target=g['target_name'], metric=metric_label(g), condition=condition_label(g['condition']),
                          mean=percentage(g['mean_biological_sample_fraction']),
                          sample_SD=percentage(g.get('sample_sd_biological_sample_fraction')) or 'Unavailable',
@@ -326,9 +327,12 @@ def render_html(spec, source_hash, figures):
         if item['contrasts']:
             parts.extend(['<figure>', figures[item['figure_id']], '<figcaption>Effect is B − A in biological-sample fraction. Positive values mean a larger fraction in B than A. p-values are exact M5 values; q-values are M5 family-scoped Benjamini-Hochberg values. No confidence intervals are estimated.'])
             for row in item['contrasts']:
+                res_note = (f"; min_attainable_p={row['minimum_attainable_p_value']}"
+                            if row.get('minimum_attainable_p_value') is not None else '')
+                warn_note = (f"; warnings={','.join(row['warnings'])}" if row.get('warnings') else '')
                 parts.append('<p>' + escape(row['contrast_id'] + ': ' + _series_caption(row) +
                     'A = ' + condition_label(row['group_a']) + '; B = ' + condition_label(row['group_b']) +
-                    '; effect=' + str(row['difference_in_biological_sample_fraction']) + '; p=' + str(row['p_value']) + '; q=' + str(row['q_value'])) + '</p>')
+                    '; effect=' + str(row['difference_in_biological_sample_fraction']) + '; p=' + str(row['p_value']) + '; q=' + str(row['q_value']) + res_note + warn_note) + '</p>')
             parts.append('</figcaption></figure>')
         else:
             parts.append('<p>No reportable numerical effects in this family.</p>')
@@ -336,10 +340,12 @@ def render_html(spec, source_hash, figures):
         expected_n_A=c['expected_group_a_count'], expected_n_B=c['expected_group_b_count'],
         used_n_A=c['used_group_a_count'], used_n_B=c['used_group_b_count'],
         complete_block_count=len(c['complete_blocks']), complete_blocks=c['complete_blocks'],
-        excluded_blocks=c['excluded_blocks'], status=c['status'], reason_codes=c['reason_codes']) for c in spec['contrasts']]
+        excluded_blocks=c['excluded_blocks'], status=c['status'], reason_codes=c['reason_codes'],
+        minimum_attainable_p=c.get('minimum_attainable_p_value'), warnings=c.get('warnings', [])) for c in spec['contrasts']]
     parts.append(_table('Contrast design and reportability', contrast_display,
         ['contrast_id', 'family_id', 'pairing_mode', 'expected_n_A', 'expected_n_B', 'used_n_A', 'used_n_B',
-         'complete_block_count', 'complete_blocks', 'excluded_blocks', 'status', 'reason_codes']))
+         'complete_block_count', 'complete_blocks', 'excluded_blocks', 'status', 'reason_codes',
+         'minimum_attainable_p', 'warnings']))
     parts.append(_table('Declared multiple-testing families (M5)', spec['families'], ['family_id', 'method', 'contrast_ids', 'valid_contrast_ids', 'valid_test_count']))
     if spec['control_qc']:
         parts.append('<h2>Control and technical sample QC</h2>')

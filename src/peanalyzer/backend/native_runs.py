@@ -11,8 +11,7 @@ CORE = '/CRISPResso2/.pixi/envs/default/bin/CRISPResso'
 CONTRACT = 'native-runs-v1'
 
 
-def reproduction_command(argv, inputs):
-    """Stage original bytes in an exclusively created directory; never reuse native output."""
+def _legacy_reproduction_command(argv, inputs):
     lines = ['#!/bin/sh', 'set -eu', 'test "$#" -eq 1 || { echo "Usage: sh reproduce.sh NEW_DIRECTORY" >&2; exit 2; }',
              'src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)', 'mkdir -- "$1"', 'cd -- "$1"']
     for name, digest in inputs:
@@ -22,6 +21,31 @@ def reproduction_command(argv, inputs):
         lines.append('printf "%s\\n" ' + shlex.quote(f'{digest}  {name}') + ' | sha256sum -c -')
     lines.append('exec docker run --rm --network none --user "$(id -u):$(id -g)" '
                  '--volume "$PWD:/work" --workdir /work --entrypoint ' + CORE + ' ' +
+                 shlex.join([IMAGE, *argv[1:]]))
+    return '\n'.join(lines) + '\n'
+
+
+def reproduction_command(argv, inputs):
+    """Stage original bytes in an exclusively created directory; never reuse native output."""
+    lines = [
+        '#!/bin/sh',
+        'set -eu',
+        'test "$#" -eq 1 || { echo "Usage: sh reproduce.sh NEW_DIRECTORY" >&2; exit 2; }',
+        'case "$1" in *:*|"") echo "Destination path must be non-empty and must not contain :" >&2; exit 2 ;; esac',
+        'src=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)',
+        'mkdir -- "$1"',
+        'cd -- "$1"',
+        'dst=$(pwd -P)',
+        'case "$dst" in *:*) echo "Resolved destination path must not contain : for Docker volume mount" >&2; exit 2 ;; esac',
+        'check_sha256() { if command -v sha256sum >/dev/null 2>&1; then printf "%s\\n" "$1  $2" | sha256sum -c -; else printf "%s  %s\\n" "$1" "$2" | shasum -a 256 -c -; fi; }',
+    ]
+    for name, digest in inputs:
+        if Path(name).name != name or not name.startswith('input_R'):
+            raise ValueError('Expected staged mate filenames in native argv')
+        lines.append(f'cp -- "$src"/{shlex.quote(name)} .')
+        lines.append(f'check_sha256 {shlex.quote(digest)} {shlex.quote(name)}')
+    lines.append('exec docker run --rm --network none --user "$(id -u):$(id -g)" '
+                 '--volume "$dst:/work" --workdir /work --entrypoint ' + CORE + ' ' +
                  shlex.join([IMAGE, *argv[1:]]))
     return '\n'.join(lines) + '\n'
 
@@ -75,11 +99,13 @@ def describe_run(cell, path, run, targets, sample, *, write_scripts):
     row['input_pairs'] = inputs['pairs']
     row['physical_mate_order'] = ['R1', 'R2']
     script = work/'reproduce.sh'
-    command = reproduction_command(args, [(p.name, row['sha256'][f'r{i}']) for i,p in enumerate(mate_paths, 1)])
+    staged_inputs = [(p.name, row['sha256'][f'r{i}']) for i, p in enumerate(mate_paths, 1)]
+    command = reproduction_command(args, staged_inputs)
+    legacy_command = _legacy_reproduction_command(args, staged_inputs)
     if write_scripts:
         with script.open('x') as handle:
             handle.write(command)
-    elif script.is_symlink() or script.read_text() != command:
+    elif script.is_symlink() or script.read_text() not in (command, legacy_command):
         raise ValueError('Native reproduction command changed')
     row['paths']['script'] = script.relative_to(cell).as_posix()
     row['sha256']['script'] = sha256_file(script)

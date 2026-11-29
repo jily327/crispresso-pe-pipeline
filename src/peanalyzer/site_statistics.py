@@ -62,9 +62,11 @@ def site_observations(result, sample, result_path, manifest_directory, snapshots
             or raw["prepared_manifest_sha256"] != result.provenance.prepared_manifest_sha256
             or _count(raw["input_pairs"]) != result.qc.prepared_input_reads):
         raise AggregationError("Two-site source differs from its declaring metric result")
-    from peanalyzer.canonical_site_metric import verify_canonical_binding
+    from peanalyzer.canonical_site_metric import copy_site_block_reasons, verify_canonical_binding
+    from peanalyzer.metrics.products import SELECTIVE_OBSERVABILITY_REASONS
     try:
-        verify_canonical_binding(raw, result.target_metrics.total_precise_pe, required=(path.parent / 'native_runs.json').is_file())
+        verify_canonical_binding(raw, result.target_metrics.total_precise_pe,
+                                 required=(path.parent / 'native_runs.json').is_file(), m4_result=result)
     except ValueError as exc:
         raise AggregationError(str(exc)) from exc
     snapshots[path] = checksum
@@ -93,6 +95,8 @@ def site_observations(result, sample, result_path, manifest_directory, snapshots
         if methods_by_target.setdefault(result.target_id, signature) != signature:
             raise AggregationError("Two-site assay or reference panel differs across biological samples")
     base = subset(sample, BiologicalSample).model_dump()
+    selective_reasons = sorted(r for r in result.target_metrics.total_precise_pe.reason_codes
+                               if r in SELECTIVE_OBSERVABILITY_REASONS)
     for method in METHODS:
         backend = method == "core_alleles"
         if backend and not raw.get("backend"):
@@ -122,18 +126,31 @@ def site_observations(result, sample, result_path, manifest_directory, snapshots
                         raise AggregationError("Two-site marginal copy partitions differ from combined counts")
         populations = [None] if backend else [None, *sorted(result.copies)]
         for copy in populations:
+            copy_blocks = copy_site_block_reasons(result, copy) if copy is not None else []
+            selective_blocks = selective_reasons if method == "full_templates" else []
             row = None if group is None or reasons else (group["combined"] if copy is None else group["copies"][copy])
             values = _ratios(row, method, raw["input_pairs"]) if row is not None else {}
             for outcome in OUTCOMES:
                 n, d = values.get(outcome, (None, None))
-                status = "BLOCKED" if blocked or reasons else "REPORTABLE" if d else "NOT_ASSESSABLE"
+                if blocked or reasons:
+                    obs_status, obs_reasons, use_counts = "BLOCKED", list(reasons), False
+                elif copy_blocks:
+                    obs_status, obs_reasons, use_counts = "BLOCKED", copy_blocks, False
+                elif selective_blocks:
+                    obs_status, obs_reasons, use_counts = "NOT_ASSESSABLE", selective_blocks, False
+                elif d:
+                    obs_status, obs_reasons, use_counts = "REPORTABLE", [], True
+                else:
+                    obs_status, obs_reasons, use_counts = "NOT_ASSESSABLE", ["ZERO_SITE_DENOMINATOR"], False
                 observed.append(Observation(**base, sample_id=result.sample_id, target_name=result.target_id,
                     metric_name=f"intended_sites.{method}.{outcome}", copy_name=copy, routing_conditioned=copy is not None,
                     population_scope="target_all_prepared" if copy is None else "confident_copy",
                     population_id=sha256(canonical([checksum, method, copy]).encode()),
-                    policy_id=None, policy_definition=None, status=status, numerator=n if d else None,
-                    denominator=d if d else None, fraction=n/d if d else None,
-                    reason_codes=[] if d else (reasons or ["ZERO_SITE_DENOMINATOR"]),
+                    policy_id=None, policy_definition=None, status=obs_status,
+                    numerator=n if use_counts else None,
+                    denominator=d if use_counts else None,
+                    fraction=n/d if use_counts else None,
+                    reason_codes=obs_reasons,
                     analysis_id=result.analysis_id, metric_contract_version=CONTRACT, source_result=source))
     return observed
 

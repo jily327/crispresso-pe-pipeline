@@ -58,7 +58,7 @@ def load_panel(path, marker_starts):
     return panel
 
 
-def _candidate_markers(copies, sites, templates):
+def _candidate_markers(copies, sites, templates, excluded_positions=None):
     """One disjoint invariant interval on either side, unique to each copy and strand."""
     if len(copies) < 2:
         return ()
@@ -69,6 +69,8 @@ def _candidate_markers(copies, sites, templates):
         before = all(end <= a for a, _ in sites.values())
         after = all(start > b for _, b in sites.values())
         if not (before or after):
+            continue
+        if excluded_positions and any(start <= p < end for copy in copies for p in excluded_positions.get(copy, ())):
             continue
         motifs = {copy: pair['WT'][start:end] for copy, pair in copies.items()}
         if len(set(motifs.values())) != len(copies):
@@ -85,7 +87,7 @@ def _unique_marker(template, motif, expected):
             and reverse_complement(motif) not in template)
 
 
-def build_panel(name, copies, marker_starts=None):
+def build_panel(name, copies, marker_starts=None, *, excluded_positions=None):
     """Build only locally homologous two-substitution designs on the supplied strand."""
     if not copies:
         raise ValueError('Missing target reference copies')
@@ -124,7 +126,7 @@ def build_panel(name, copies, marker_starts=None):
                 flank = template[pos-FLANK:pos+FLANK+1]
                 single_contexts[label][flank] = template[pos] == pe[pos]
     if marker_starts is None:
-        marker_starts = _candidate_markers(copies, sites, templates)
+        marker_starts = _candidate_markers(copies, sites, templates, excluded_positions=excluded_positions)
     markers = [{} for _ in marker_starts]
     for copy, pair in copies.items():
         wt, edits = pair['WT'], sites[copy]
@@ -184,18 +186,25 @@ def mate_call(dna, quality, panel):
     return (state, None) if quality >= 33 + MIN_PHRED else (None, 'low_quality')
 
 
-def marker_copy(mates, panel):
+def marker_copy(mates, panel, qualities=None):
     if len(panel.sites) == 1:
         return next(iter(panel.sites))
+    if not panel.markers:
+        return None
     votes = set()
     for region in panel.markers:
-        for read in mates:
+        varying = [idx for idx in range(MARKER_LENGTH) if len({m[idx] for m in region.values()}) > 1]
+        for idx_mate, read in enumerate(mates):
             hits = []
             for copy, motif in region.items():
                 pos = read.find(motif)
                 if pos >= 0:
                     if read.find(motif, pos+1) >= 0:
                         return None
+                    if qualities is not None:
+                        q = qualities[idx_mate]
+                        if any(q[pos + off] < 33 + MIN_PHRED for off in varying):
+                            return None
                     hits.append(copy)
             if len(hits) != 1:
                 return None
@@ -284,15 +293,19 @@ def measure_sample(sample, panel, trims, is_control):
         single_hits = {'A': [], 'B': []}
         for f, r in ((0, 1), (1, 0)):
             left, right = reads[f], reverse_complement(reads[r])
+            mate_quals = (scores[f], scores[r][::-1])
             full = full_call(left, right, panel, boundary_reasons)
             if full:
-                full_hits.append(full)
+                state_fc, copy_fc = full
+                if copy_fc is not None and len(panel.sites) > 1:
+                    copy_fc = marker_copy((left, right), panel, qualities=mate_quals)
+                full_hits.append((state_fc, copy_fc))
             for site, motifs in panel.single_contexts.items():
-                call1 = single_site_call(left, scores[f], motifs)
-                call2 = single_site_call(right, scores[r][::-1], motifs)
+                call1 = single_site_call(left, mate_quals[0], motifs)
+                call2 = single_site_call(right, mate_quals[1], motifs)
                 if call1 is not None and call1 == call2:
-                    single_hits[site].append((marker_copy((left, right), panel), call1))
-            first, second = mate_call(left, scores[f], panel), mate_call(right, scores[r][::-1], panel)
+                    single_hits[site].append((marker_copy((left, right), panel, qualities=mate_quals), call1))
+            first, second = mate_call(left, mate_quals[0], panel), mate_call(right, mate_quals[1], panel)
             if 'context' in (first[1], second[1]):
                 continue
             if 'low_quality' in (first[1], second[1]):
@@ -300,7 +313,7 @@ def measure_sample(sample, panel, trims, is_control):
             elif first[0] != second[0]:
                 failures.add('discordant')
             else:
-                site_hits.append((first[0], marker_copy((left, right), panel), f))
+                site_hits.append((first[0], marker_copy((left, right), panel, qualities=mate_quals), f))
         for site, hits in single_hits.items():
             if len(hits) == 1:
                 copy, edited = hits[0]

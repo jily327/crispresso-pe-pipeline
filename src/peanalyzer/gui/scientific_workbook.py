@@ -47,6 +47,18 @@ def scientific_sheets(view):
         sheets['Assessment and QC'] = (evidence_rows(panels), set())
     if any(getattr(g, 'descriptive_statistics_version', None) for g in getattr(view, 'groups', [])):
         sheets['Biological summaries'] = (biological_summary_rows(view), set(range(8, 14)))
+    contrasts = getattr(view, 'contrasts', ())
+    if contrasts:
+        rows = [('Contrast', 'Family', 'Metric', 'Group A', 'Group B', 'Pairing',
+                 'Used A', 'Used B', 'Effect (B - A)', 'p', 'q', 'Minimum attainable p',
+                 'Limited resolution', 'Status', 'Reasons', 'Warnings')]
+        for c in contrasts:
+            rows.append((c.contrast_id, c.family, c.metric_name, c.group_a, c.group_b, c.pairing_mode,
+                         int(c.used_a), int(c.used_b), c.effect, c.p, c.q,
+                         getattr(c, 'minimum_p', None), bool(getattr(c, 'limited_resolution', False)),
+                         c.status, ', '.join(c.reasons) or None,
+                         ', '.join(getattr(c, 'warnings', ())) or None))
+        sheets['Statistical contrasts'] = (rows, set())
     return sheets
 
 

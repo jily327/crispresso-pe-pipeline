@@ -1,11 +1,17 @@
 """Versioned supplementary site measurements on one verified prepared sample."""
 import json
-from peanalyzer.canonical_site_metric import CONTRACT as CANONICAL_CONTRACT, canonical_site_metric, verify_canonical_binding
+from peanalyzer.canonical_site_metric import (
+    CONTRACT as CANONICAL_CONTRACT,
+    canonical_site_metric,
+    copy_site_eligibility,
+    verify_canonical_binding,
+)
 from pathlib import Path
 
 from peanalyzer.analysis_verify import verify_analysis_output
 from peanalyzer.backend.intended_sites import run_core_sites, UnqualifiedSiteBackend
 from peanalyzer.demux_verify import VerifiedSample, read_json, sha256_file
+from peanalyzer.geometry import geometry
 from peanalyzer.haplotypes import FLANK, MARKER_LENGTH, MIN_PHRED, STATES, build_panel, measure_sample
 from peanalyzer.site_exports import verify_site_exports, write_site_exports
 
@@ -19,7 +25,24 @@ def two_substitutions(targets):
                for t in targets)
 
 
-def write_workflow_sites(*, analysis_root, sample_id, targets, output, core, runtime_digest, canonical_record):
+def _excluded_marker_positions(targets):
+    if len(targets) < 2:
+        return None
+    try:
+        report = geometry(targets, reference_only=True)
+    except (ValueError, KeyError):
+        return None
+    excluded = {t.copy_name: set() for t in targets}
+    for diag in report.get('diagnostics', ()):
+        if not diag.get('usable_for_routing'):
+            for copy, pos in diag.get('positions', {}).items():
+                if copy in excluded and pos is not None:
+                    excluded[copy].add(pos)
+    return excluded
+
+
+def write_workflow_sites(*, analysis_root, sample_id, targets, output, core, runtime_digest, canonical_record,
+                         m4_result=None):
     if not two_substitutions(targets):
         return
     verified = verify_analysis_output(analysis_root)
@@ -36,7 +59,7 @@ def write_workflow_sites(*, analysis_root, sample_id, targets, output, core, run
                analysis_trim_5p=[verified.manifest[f'r{mate}_analysis_trim_5p'] for mate in (1, 2)])
     copies = {t.copy_name: {'WT': t.wt_sequence, 'PE': t.prime_edited_sequence} for t in targets}
     try:
-        panel = build_panel(doc['target_name'], copies)
+        panel = build_panel(doc['target_name'], copies, excluded_positions=_excluded_marker_positions(targets))
     except ValueError as exc:
         doc.update(status='BLOCKED', reason_codes=['UNQUALIFIED_SITE_CORRESPONDENCE'], diagnostic=str(exc))
     else:
@@ -54,6 +77,8 @@ def write_workflow_sites(*, analysis_root, sample_id, targets, output, core, run
             doc['backend'] = dict(status='BLOCKED', reason_codes=[exc.code], diagnostic=str(exc))
     doc['canonical_eligibility_contract'] = CANONICAL_CONTRACT
     doc['exact_double_edit_fraction'] = canonical_site_metric(canonical_record)
+    if m4_result is not None:
+        doc['copy_eligibility'] = copy_site_eligibility(m4_result)
     with (output / 'intended_sites.json').open('x') as handle:
         json.dump(doc, handle, indent=2, allow_nan=False)
         handle.write('\n')
@@ -69,14 +94,16 @@ def verify_workflow_sites(output, result, targets, *, require_canonical=False):
         raise ValueError('Unbound site measurement')
     raw = read_json(path)
     verify_canonical_binding(raw, result.target_metrics.total_precise_pe,
-                             required=require_canonical)
+                             required=require_canonical, m4_result=result)
     if (raw['contract'] != CONTRACT or raw['sample_id'] != result.sample_id or raw['target_name'] != result.target_id
             or raw['prepared_manifest_sha256'] != result.provenance.prepared_manifest_sha256
             or raw['input_pairs'] != result.qc.prepared_input_reads):
         raise ValueError('Site analysis lineage mismatch')
     if raw['status'] != 'BLOCKED':
         copies = {t.copy_name: {'WT': t.wt_sequence, 'PE': t.prime_edited_sequence} for t in targets}
-        panel = build_panel(result.target_id, copies)
+        use_excluded = require_canonical or 'copy_eligibility' in raw
+        panel = build_panel(result.target_id, copies,
+                            excluded_positions=_excluded_marker_positions(targets) if use_excluded else None)
         expected = dict(reference_panel_sha256=panel.sha256, site_coordinates_0based=panel.sites,
                         copy_marker_starts_0based=list(panel.marker_starts), site_flank_length=FLANK,
                         site_min_phred=MIN_PHRED, copy_marker_length=MARKER_LENGTH)

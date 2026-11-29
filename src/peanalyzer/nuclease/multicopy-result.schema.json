@@ -466,7 +466,8 @@
         "status": {
           "enum": [
             "REPORTABLE",
-            "NOT_ASSESSABLE"
+            "NOT_ASSESSABLE",
+            "BLOCKED"
           ],
           "title": "Status",
           "type": "string"
@@ -688,7 +689,8 @@
     "status": {
       "enum": [
         "REPORTABLE",
-        "NOT_ASSESSABLE"
+        "NOT_ASSESSABLE",
+        "BLOCKED"
       ],
       "title": "Status",
       "type": "string"

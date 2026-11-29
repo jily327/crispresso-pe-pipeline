@@ -147,6 +147,10 @@ def _contrast(request, summary_a, summary_b, maximum, min_biological_replicates)
             else:
                 effect, count, extreme = exact_paired([fractions_b[right] - fractions_a[left]
                                                       for left, right in zip(used_a, used_b)], maximum=maximum)
+    min_extreme = 2 if (request.pairing_mode == "block" or len(used_a) == len(used_b)) else 1
+    min_p = min(1.0, min_extreme / count) if count else None
+    limited = bool(min_p is not None and min_p > 0.05)
+    warnings = ["LIMITED_PERMUTATION_RESOLUTION"] if limited else []
     return dict(**request.model_dump(), **{k: v for k, v in subset(summary_a, Series).model_dump().items()
                                          if k not in type(request).model_fields},
         expected_group_a=[s.model_dump() for s in a], expected_group_b=[s.model_dump() for s in b],
@@ -157,7 +161,8 @@ def _contrast(request, summary_a, summary_b, maximum, min_biological_replicates)
         status=status, reason_codes=sorted(set(reasons)),
         difference_in_biological_sample_fraction=float(effect) if effect is not None else None,
         p_value=extreme / count if count else None, q_value=None, valid_tests_in_family=0,
-        permutation_space_size=space, permutation_count=count, extreme_count=extreme)
+        permutation_space_size=space, permutation_count=count, extreme_count=extreme,
+        minimum_attainable_p_value=min_p, limited_statistical_resolution=limited, warnings=warnings)
 
 
 def calculate_contrasts(result, specification, *, max_permutations=MAX_PERMUTATIONS,

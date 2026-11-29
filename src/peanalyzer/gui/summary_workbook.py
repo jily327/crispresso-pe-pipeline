@@ -41,6 +41,12 @@ def ordered_samples(plan, sample_order=None):
     return sorted(plan.samples, key=lambda sample: sample['barcode_id'])
 
 
+def _biological_samples(plan, sample_order=None):
+    from peanalyzer.schemas import biological_role
+    return [s for s in ordered_samples(plan, sample_order)
+            if biological_role(s.get('sample_role', 'experimental'))]
+
+
 def verify_summary(root, view, plan):
     """An existing presentation file must agree with the newly verified values."""
     from openpyxl import load_workbook
@@ -58,7 +64,7 @@ def verify_summary(root, view, plan):
         if view.mode == 'indel_nuclease':
             return
         rows = list(book['Summary'].iter_rows())
-        samples = ordered_samples(plan)
+        samples = _biological_samples(plan)
         if len(rows) != len(samples) + 1 or [c.value for c in rows[0]] != HEADERS:
             raise ValueError('Existing summary has an unexpected row inventory')
         by_id={s['barcode_id']:s for s in samples}
@@ -126,7 +132,7 @@ def _write_pe_summary(workbook, root, view, plan, sample_order):
     sheet = workbook.active
     sheet.title = 'Summary'
     sheet.append(HEADERS)
-    for row_number, sample in enumerate(ordered_samples(plan,sample_order), 2):
+    for row_number, sample in enumerate(_biological_samples(plan, sample_order), 2):
         barcode = sample['barcode_id']
         literal(sheet.cell(row_number, 1), sample['sample_name'])
         literal(sheet.cell(row_number, 2), barcode)
@@ -154,6 +160,7 @@ def _write_pe_summary(workbook, root, view, plan, sample_order):
         ('Target', view.targets[0]),
         ('CRISPResso edit %', 'Prime-edited-reference assigned reads / authoritative aligned reads. NOT Modified%.'),
         ('Precise edit %', 'Exact intended PE / (exact WT + exact intended PE), under existing observability/reconstruction qualification.'),
+        ('Control and technical samples', 'Non-biological controls (PCR/no-template blanks and technical replicates) are excluded from Summary and reported in Control and technical QC.'),
         ('Source metric identifiers', ', '.join(METRICS)),
         ('Ordering', 'Accepted GUI input order, checked against verified sample identities.' if sample_order is not None else 'Stored sample CSV order (GUI-generated CSVs use canonical barcode order); otherwise deterministic barcode ID order.'),
         ('Unavailable values', 'Not available means missing, BLOCKED or NOT_ASSESSABLE; never zero-filled.'),
