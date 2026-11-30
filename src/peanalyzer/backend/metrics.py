@@ -175,15 +175,43 @@ def parse_child(root: Path, *, routed_pairs: int, one_input_record_per_pair: boo
         exact['backend_preprocessing_count_delta']=input_reads-stats['N_TOT_READS']
         exact['aligned_product_excluded_reads']=exact['excluded_reads']
         exact['backend_input_excluded_reads']=input_reads-exact['denominator'] if input_reads>=stats['N_TOT_READS'] else None
-        insertions=insertion_products(refs['Reference']['sequence'],refs['Prime-edited']['sequence'],refs,alleles)
+        # Supplementary allele interpretation (R3-02): a failure here says nothing
+        # about the reconciled native counts above, so it is recorded and isolated.
+        supplementary_failures={}
+        try:
+            insertions=insertion_products(refs['Reference']['sequence'],refs['Prime-edited']['sequence'],refs,alleles)
+        except Exception as exc:  # noqa: BLE001 - any interpretation fault is isolated, never silent
+            insertions=None
+            supplementary_failures['insertion_products']=supplementary_failure(exc,'insertion_products')
         return dict(alignment_counters=stats,mapping_statistics=mapping,routed_pairs=routed_pairs,
                     authoritative_reference_quantification_window=refs['Reference'].get('include_idxs'),
                     contract=dict(one_input_record_per_pair=one_input_record_per_pair,preprocessing_preserves_records=preprocessing_preserves_records),
-                    native=native,exact_haplotype=exact, **({'insertion_products':insertions} if insertions else {}))
+                    native=native,exact_haplotype=exact, **({'insertion_products':insertions} if insertions else {}),
+                    **({'supplementary_failures':supplementary_failures} if supplementary_failures else {}))
     except MetricContractError:
         raise
     except (OSError,KeyError,TypeError,ValueError,zipfile.BadZipFile) as exc:
         raise MetricContractError(str(exc), backend_failure_code(exc)) from exc
+
+
+SUPPLEMENTARY_FAILURE_CODES = {
+    'insertion_products': 'ALLELE_INSERTION_INTERPRETATION_FAILED',
+    'aligned_products': 'ALIGNED_PRODUCT_INTERPRETATION_FAILED',
+    'aligned_product_reconciliation': 'BACKEND_PRODUCT_RECONCILIATION_FAILED',
+    'prepared_products': 'RAW_PAIR_CLASSIFICATION_FAILED',
+    'prepared_evidence': 'RAW_PAIR_PRODUCT_EVIDENCE_FAILED',
+    'aligned_evidence': 'ALIGNED_PRODUCT_EVIDENCE_FAILED',
+    'population_observability': 'OBSERVABILITY_ANALYSIS_FAILED',
+    'intended_sites': 'SITE_ANALYSIS_FAILED',
+}
+
+
+def supplementary_failure(exc, computation=None) -> dict:
+    """Stable record of an isolated supplementary failure; detail is diagnostic only."""
+    row = dict(error_type=type(exc).__name__, detail=str(exc)[:500])
+    if computation is not None:
+        row = dict(reason_code=SUPPLEMENTARY_FAILURE_CODES[computation], **row)
+    return row
 
 
 def exact_haplotypes(sequences, wt: set[str], pe: set[str]) -> dict:

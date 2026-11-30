@@ -48,7 +48,13 @@ def make_document(output, result):
                      'runtime_identity_status':run.get('runtime_identity_status'),'direct_parity_status':run.get('direct_parity_status'), 'source_artifact':source,
                      'source_sha256':sources[source]})
     def _native_auth_record(run):
-        if run.get('mode') != 'native_prime_editing':
+        # R3-04: bind M4 authority to the recorded execution identity (run
+        # directory), not only to the mode inferred from optional record fields;
+        # older comparator/copy Core records without native_reference stay gated.
+        identity = run.get('id') or ''
+        native_identity = (identity.startswith('comparator/') if run['population'] == 'all_prepared_pairs'
+                           else identity.startswith('copies/'))
+        if run.get('mode') != 'native_prime_editing' and not native_identity:
             return None
         if run['population'] == 'all_prepared_pairs':
             return getattr(getattr(result, 'target_metrics', None), 'target_crispresso_native_pe', None)
@@ -100,6 +106,19 @@ def make_document(output, result):
                            ref='Prime-edited',value=ratio(counts['numerator'],counts['denominator']),
                            status='REPORTABLE' if counts['denominator'] else 'NOT_ASSESSABLE',
                            reasons=[] if counts['denominator'] else ['NO_ALIGNED_READS'])
+    evidence = getattr(result, 'anchor_evidence', None) or {}
+    if evidence.get('analysis_profile') == 'standard':
+        add(QC,'Analysis profile','Standard CRISPResso-native profile: raw-pair reconstruction, observability, copy routing, '
+            'copy Core, extension and two-site analyses were not requested or executed.','all_prepared_pairs',
+            status='NOT_REQUESTED',reasons=['ADVANCED_ANALYSIS_NOT_REQUESTED'],observation='standard')
+    for computation, failure in sorted(evidence.get('supplementary_failures', {}).items()):
+        parts = computation.split('/')
+        add(QC,'Supplementary measurement unavailable','An optional PEAnalyzer computation failed and was isolated; '
+            'only measurements that depend on it are withheld. Native CRISPResso counts are unaffected.',
+            'confident_copy_cohort' if parts[0] == 'copies' else 'all_prepared_pairs',
+            copy=parts[1] if parts[0] in ('copies','anchors') and len(parts) > 2 else None,
+            status='NOT_ASSESSABLE',reasons=[failure['reason_code']],
+            observation=f"{computation}: {failure.get('error_type', 'reconciliation')}")
     if not native['runs']:
         add(NATIVE,'Native execution','No native execution is recorded for this sample and target.','all_prepared_pairs',
             source='native_runs.json',status='NOT_RUN',reasons=native['reasons'])

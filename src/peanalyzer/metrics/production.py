@@ -12,7 +12,8 @@ from pathlib import Path
 from peanalyzer.analysis_verify import verify_analysis_output
 from peanalyzer.backend.comparator import evaluate_anchors, normalize_include_idxs, run_comparator
 from peanalyzer.backend.core import run_confident_core, verify_routing_output
-from peanalyzer.backend.metrics import MetricContractError, child_file, parse_child, backend_failure_code, validated_failure_reason
+from peanalyzer.backend.metrics import (MetricContractError, child_file, parse_child, backend_failure_code,
+                                       supplementary_failure, validated_failure_reason)
 from peanalyzer.backend.pooled import BackendError, FIELDS, preflight_guides
 from peanalyzer.demux_verify import read_json, sha256_file
 from peanalyzer.geometry import geometry
@@ -23,7 +24,7 @@ from peanalyzer.metrics.products import (aligned_products, contradictory_product
 from peanalyzer.provenance import software_provenance
 from peanalyzer.routing import RoutingPolicy, policy_identity
 from peanalyzer.schemas import Target
-from peanalyzer.observability import population_observability
+from peanalyzer.observability import backend_merge_reason_counts, population_observability
 from peanalyzer.backend.extension_alleles import read_extension, run_extension
 from peanalyzer.backend.pe_window import audit_window
 from peanalyzer.pe_reference import native_reference
@@ -43,6 +44,13 @@ LIMITATIONS = [
     'Closed, correctly specified target panels and M3.1.2 geometry/placement qualification remain required; unseen panels are not biologically certified.',
     'Verification assumes immutable trusted archives; coordinated rewriting of all trusted artifacts and large-scale memory performance are not qualified.',
 ]
+
+
+PROFILES = ('advanced', 'standard')
+# Standard (CRISPResso-native) profile: supplementary measurements are not run.
+NOT_REQUESTED = 'ADVANCED_ANALYSIS_NOT_REQUESTED'
+# Reasons that make a record unavailable without asserting a blocking defect.
+NOT_ASSESSABLE_REASONS = frozenset({'EMPTY_NEGATIVE_CONTROL', NOT_REQUESTED})
 
 
 class GateError(ValueError):
@@ -72,8 +80,15 @@ def window_reasons(metrics, target):
     return [] if normalized else ['EMPTY_AUTHORITATIVE_QUANTIFICATION_WINDOW']
 
 
-def load_backend(root, target, inputs, lineage_key, lineage_hash, runtime_digest, artifacts, label, *, comparator):
-    """Verify a real Core handoff and re-parse named authoritative artifacts."""
+def load_backend(root, target, inputs, lineage_key, lineage_hash, runtime_digest, artifacts, label, *, comparator,
+                 supplementary=None, products_requested=True):
+    """Verify a real Core handoff and re-parse named authoritative artifacts.
+
+    Native verification failures raise ``GateError``. Aligned-product
+    interpretation is supplementary (R3-02): its failure or a product/native
+    reconciliation mismatch returns ``products=None`` and is recorded in
+    ``supplementary`` (keyed by computation) instead of discarding native counts.
+    """
     root = Path(root)
     if root.is_symlink() or any('.incomplete-' in p for p in root.resolve().parts):
         raise GateError('MISSING_INCOMPLETE_BACKEND_METRICS')
@@ -135,11 +150,31 @@ def load_backend(root, target, inputs, lineage_key, lineage_hash, runtime_digest
         inventory(child_file(child, filename), artifacts, label + '/child/' + filename)
     if 'native_reference' in execution:
         audit_window(metrics, plan, refs, args=info['running_info']['args']['value'])
-    products = aligned_products(child, native)
+    if supplementary is not None:
+        for computation, failure in metrics.get('supplementary_failures', {}).items():
+            supplementary[computation] = failure
+    if not products_requested:
+        return metrics, None
+    try:
+        products = aligned_products(child, native)
+    except Exception as exc:  # noqa: BLE001 - interpretation fault isolated from native counts
+        if supplementary is None:
+            raise
+        supplementary['aligned_products'] = supplementary_failure(exc, 'aligned_products')
+        return metrics, None
     if (products.classification_input_reads != metrics['native']['aligned_reads']
             or products.exact_pe != metrics['exact_haplotype']['numerator']
             or products.exact_wt + products.exact_pe != metrics['exact_haplotype']['denominator']):
-        raise GateError('BACKEND_PRODUCT_RECONCILIATION_FAILED')
+        if supplementary is None:
+            raise GateError('BACKEND_PRODUCT_RECONCILIATION_FAILED')
+        supplementary['aligned_product_reconciliation'] = dict(
+            reason_code='BACKEND_PRODUCT_RECONCILIATION_FAILED',
+            products=dict(classification_input_reads=products.classification_input_reads,
+                          exact_pe=products.exact_pe, exact_wt=products.exact_wt),
+            native=dict(aligned_reads=metrics['native']['aligned_reads'],
+                        exact_numerator=metrics['exact_haplotype']['numerator'],
+                        exact_denominator=metrics['exact_haplotype']['denominator']))
+        return metrics, None
     return metrics, products
 
 
@@ -149,7 +184,7 @@ def metric(name, family, scope, pop_id, count, *, copy=None, reasons=(), native=
     selective = selective_observability_reasons(products.exclusion_reason_counts) if target_exact and products else []
     n = native['numerator'] if family == 'native' and native else products.exact_pe if products else None
     d = native['denominator'] if family == 'native' and native else products.exact_wt + products.exact_pe if products else None
-    if 'EMPTY_NEGATIVE_CONTROL' in reasons:
+    if 'EMPTY_NEGATIVE_CONTROL' in reasons or (reasons and set(reasons) <= NOT_ASSESSABLE_REASONS):
         status = 'NOT_ASSESSABLE'
     elif reasons:
         status = 'BLOCKED'
@@ -187,14 +222,26 @@ def combined_status(records):
 
 def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparator_root,
                     routing_root=None, copy_roots=None, runtime_digest=None, tolerance_policies=None,
-                    empty_negative_control=False):
+                    empty_negative_control=False, analysis_profile='advanced'):
     """Build M4 JSON from existing verified runs; never accepts cached metrics.json.
 
     One invocation describes one biological target and one prepared sample. The
     caller must supply its complete eligible target read population. Multi-target
     read selection is outside this API; sample/target applicability is explicit.
     Failure of copy routing does not remove reads from the target population.
+
+    ``analysis_profile='standard'`` evaluates only the CRISPResso-native target
+    measurement: raw-pair reconstruction, observability, copy routing, copy Core
+    and extension analyses are not run and their records are NOT_ASSESSABLE with
+    ``ADVANCED_ANALYSIS_NOT_REQUESTED``. ``'advanced'`` (default) is unchanged.
+    In both profiles a supplementary failure withholds only the measurements that
+    depend on it (``anchor_evidence['supplementary_failures']``).
     """
+    if analysis_profile not in PROFILES:
+        raise ValueError('analysis_profile must be advanced or standard')
+    advanced = analysis_profile == 'advanced'
+    supplementary_failures = {}
+    exact_reasons = [] if advanced else [NOT_REQUESTED]
     targets = [Target.model_validate(t.model_dump() if isinstance(t, Target) else t) for t in targets]
     tolerance_policies=prepare_policies(tolerance_policies,targets)
     if not targets or not analysis_id or len({t.target_name for t in targets}) != 1:
@@ -228,21 +275,46 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         preflight_guides(targets)
     except BackendError as exc:
         native_reasons.append(exc.code)
+    paths = None
     try:
+        # Input verification and the pinned-backend merge gate are native
+        # preconditions. Only their failure invalidates the prepared input.
         verified = verify_analysis_output(Path(analysis_root))
         sample = verified.manifest['samples'][sample_id]
         inventory(verified.root / 'analysis_manifest.json', artifacts, 'prepared/analysis_manifest.json')
         paths = [verified.root / sample['files'][f'r{m}']['path'] for m in (1, 2)]
-        products = prepared_products(paths, targets)
-        observability['target']=population_observability(paths,targets)
-        native_reasons.extend(observability['target']['backend_reason_counts'])
-        if products.classification_input_reads != sample['pairs']:
-            raise ValueError('prepared classification count mismatch')
-        if products.contradictory_state:
-            global_reasons.append('CONTRADICTORY_EXACT_CLASSIFICATION')
+        merge_reasons = backend_merge_reason_counts(paths, targets)
     except (OSError, ValueError, KeyError, TypeError):
         global_reasons.append('PREPARED_INPUT_VERIFICATION_FAILED')
-        products = None
+        paths = None
+    if paths is not None:
+        if advanced:
+            # Raw-pair reconstruction is a parallel independent measurement; its
+            # failure withholds total_precise_pe only (R3-02).
+            try:
+                products = prepared_products(paths, targets)
+                if products.classification_input_reads != sample['pairs']:
+                    raise ValueError('prepared classification count mismatch')
+            except Exception as exc:  # noqa: BLE001
+                products = None
+                supplementary_failures['prepared_products'] = supplementary_failure(exc, 'prepared_products')
+                exact_reasons.append('RAW_PAIR_CLASSIFICATION_FAILED')
+            if products is not None and products.contradictory_state:
+                # Observed WT/PE identity collision implies contradictory definitions,
+                # which contradictory_products() already blocks in both profiles.
+                global_reasons.append('CONTRADICTORY_EXACT_CLASSIFICATION')
+            try:
+                observability['target'] = population_observability(paths, targets)
+                if observability['target']['backend_reason_counts'] != merge_reasons:
+                    raise ValueError('observability merge gate disagrees with length-only native gate')
+            except Exception as exc:  # noqa: BLE001
+                supplementary_failures['population_observability'] = supplementary_failure(exc, 'population_observability')
+                observability['target'] = dict(status='SUPPLEMENTARY_FAILED', backend_reason_counts=merge_reasons,
+                                               reason_codes=['OBSERVABILITY_ANALYSIS_FAILED'])
+                exact_reasons.append('OBSERVABILITY_ANALYSIS_FAILED')
+        else:
+            observability['target'] = dict(status='NOT_REQUESTED', backend_reason_counts=merge_reasons)
+        native_reasons.extend(merge_reasons)
     population = digest(dict(prepared=verified.manifest_sha256 if verified else None,
                              sample=sample_id, target=definitions_hash, scope='target_all_prepared'))
     count = sample['pairs'] if sample else None
@@ -261,9 +333,11 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
             product_evidence['target']=prepared_evidence(paths,targets,population_id=population,
                 population_scope='target_all_prepared',copy_id=None,source_input_reads=count)
             product_evidence['target'].blocking_reasons=sorted(set(product_evidence['target'].blocking_reasons+global_reasons))
-        except (OSError,ValueError,KeyError,TypeError):
-            product_evidence['target']=unavailable_evidence('target',population,count,'target_all_prepared',global_reasons)
-    else:product_evidence['target']=unavailable_evidence('target',population,count,'target_all_prepared',global_reasons)
+        except Exception as exc:  # noqa: BLE001
+            supplementary_failures['prepared_evidence']=supplementary_failure(exc,'prepared_evidence')
+            product_evidence['target']=unavailable_evidence('target',population,count,'target_all_prepared',
+                                                            global_reasons+['RAW_PAIR_PRODUCT_EVIDENCE_FAILED'])
+    else:product_evidence['target']=unavailable_evidence('target',population,count,'target_all_prepared',global_reasons+exact_reasons)
     anchor_metrics, anchor_failures = {}, {}
     native_preconditions = global_reasons + native_reasons + runtime_reasons
     if verified and sample and sample['pairs'] and not runtime_reasons:
@@ -275,9 +349,15 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
                 root = Path(comparator_root) / target.copy_name
                 if not root.exists():
                     raise GateError('MISSING_ANCHOR_RESULT')
+                anchor_supplementary = {}
                 parsed, _ = load_backend(root, target, sample, 'analysis_manifest_sha256',
                                           verified.manifest_sha256, runtime_digest, artifacts,
-                                          'anchors/' + target.copy_name, comparator=True)
+                                          'anchors/' + target.copy_name, comparator=True,
+                                          supplementary=anchor_supplementary,
+                                          # Anchor products are only a reconciliation diagnostic.
+                                          products_requested=advanced)
+                for computation, failure in anchor_supplementary.items():
+                    supplementary_failures[f'anchors/{target.copy_name}/{computation}'] = failure
                 anchor_metrics[target.copy_name] = parsed
             except GateError as exc:
                 anchor_failures[target.copy_name] = exc.code
@@ -304,8 +384,10 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
     target_native = metric('target_crispresso_native_pe', 'native', 'target_all_prepared', population, count,
                            reasons=global_reasons + native_reasons + runtime_reasons, native=common)
     target_exact = metric('total_precise_pe', 'precise', 'target_all_prepared', population, count,
-                          reasons=global_reasons, native=common, products=products)
-    if routing_root is None:
+                          reasons=global_reasons + exact_reasons, native=common, products=products)
+    if not advanced:
+        routing_reasons.append(NOT_REQUESTED)
+    elif routing_root is None:
         routing_reasons.append('COPY_COHORT_UNAVAILABLE')
     elif not global_reasons and not routing_reasons:
         try:
@@ -330,7 +412,9 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
     extension_alleles = {}
     for target in targets:
         copy = target.copy_name
-        reasons = global_reasons + routing_reasons + runtime_reasons
+        # Standard profile: copy measurements are not requested; routing-geometry
+        # and per-copy reference diagnostics stay in anchor/geometry evidence.
+        reasons = global_reasons + (routing_reasons if advanced else [NOT_REQUESTED]) + runtime_reasons
         if routing:
             reasons = reasons + routing['copy_routing_eligibility']['reason_codes'][copy]
         cohort = routing['cohorts'][copy] if routing else None
@@ -339,13 +423,23 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         parsed, copy_products = None, None
         reference = report.get('copies', {}).get(copy, {}).get('native_reference', {})
         error = reference.get('native_error')
-        if error: reasons = reasons + [error]
+        if error and advanced: reasons = reasons + [error]
         exact_observability_reasons=[]
+        copy_supplementary = {}
         if cohort and size:
             paths=[Path(routing_root)/cohort['files'][f'r{m}']['path'] for m in (1,2)]
-            observability[copy]=population_observability(paths,[target])
-            reasons=reasons+list(observability[copy]['backend_reason_counts'])
-            exact_observability_reasons=list(observability[copy]['exact_reason_counts'])+list(observability[copy]['reconstruction_ambiguity_reason_counts'])
+            copy_merge=backend_merge_reason_counts(paths,[target])
+            try:
+                observability[copy]=population_observability(paths,[target])
+                if observability[copy]['backend_reason_counts'] != copy_merge:
+                    raise ValueError('observability merge gate disagrees with length-only native gate')
+                exact_observability_reasons=list(observability[copy]['exact_reason_counts'])+list(observability[copy]['reconstruction_ambiguity_reason_counts'])
+            except Exception as exc:  # noqa: BLE001
+                copy_supplementary['population_observability']=supplementary_failure(exc,'population_observability')
+                observability[copy]=dict(status='SUPPLEMENTARY_FAILED',backend_reason_counts=copy_merge,
+                                         reason_codes=['OBSERVABILITY_ANALYSIS_FAILED'])
+                exact_observability_reasons=['OBSERVABILITY_ANALYSIS_FAILED']
+            reasons=reasons+list(copy_merge)
         if cohort and not size:
             reasons = reasons + ['COPY_COHORT_UNAVAILABLE']
         extension = reference.get('extension_match', {})
@@ -373,7 +467,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
                     raise GateError('MISSING_INCOMPLETE_BACKEND_METRICS')
                 parsed, copy_products = load_backend(root, target, cohort, 'routing_manifest_sha256',
                                                      route_hash, runtime_digest, artifacts, 'copies/' + copy,
-                                                     comparator=False)
+                                                     comparator=False, supplementary=copy_supplementary)
             except GateError as exc:
                 reasons = reasons + [exc.code]
             except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -382,19 +476,24 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
             copy_windows[copy] = parsed['window_audit']
         attrs = parsed['native'] if parsed else None
         windows = window_reasons(parsed, target) if parsed else []
+        product_failures = sorted({f['reason_code'] for k, f in copy_supplementary.items()
+                                   if k in ('aligned_products', 'aligned_product_reconciliation')})
+        for computation, failure in copy_supplementary.items():
+            supplementary_failures[f'copies/{copy}/{computation}'] = failure
         native = metric(copy + '_crispresso_native_pe', 'native', 'confident_copy', pop_id, size,
                         copy=copy, reasons=reasons + windows, native=attrs)
         precise = metric(copy + '_precise_pe', 'precise', 'confident_copy', pop_id, size,
-                         copy=copy, reasons=reasons+exact_observability_reasons, native=attrs, products=copy_products)
+                         copy=copy, reasons=reasons+exact_observability_reasons+product_failures, native=attrs, products=copy_products)
         copies[copy] = CopyMetrics(copy_id=copy, copy_metric_status=combined_status([native, precise]),
                                   native=native, precise=precise)
-        if parsed and not reasons and not exact_observability_reasons:
+        if parsed and not reasons and not exact_observability_reasons and not product_failures:
             try:
                 product_evidence[copy]=aligned_evidence(Path(root)/'output/CRISPResso_on_confident',target,targets=targets,
                     population_id=pop_id,population_scope='confident_copy',copy_id=copy,source_input_reads=size)
-            except (OSError,ValueError,KeyError,TypeError):
-                product_evidence[copy]=unavailable_evidence(copy,pop_id,size,'confident_copy',[])
-        else:product_evidence[copy]=unavailable_evidence(copy,pop_id,size,'confident_copy',reasons+exact_observability_reasons)
+            except Exception as exc:  # noqa: BLE001
+                supplementary_failures[f'copies/{copy}/aligned_evidence']=supplementary_failure(exc,'aligned_evidence')
+                product_evidence[copy]=unavailable_evidence(copy,pop_id,size,'confident_copy',['ALIGNED_PRODUCT_EVIDENCE_FAILED'])
+        else:product_evidence[copy]=unavailable_evidence(copy,pop_id,size,'confident_copy',reasons+exact_observability_reasons+product_failures)
     records = [target_native, target_exact, *(r for c in copies.values() for r in (c.native, c.precise))]
     assigned = sum(v['pairs'] for c, v in routing['cohorts'].items() if c != 'quarantine') if routing else None
     quarantine = routing['cohorts']['quarantine']['pairs'] if routing else None
@@ -410,7 +509,9 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         target_metrics=TargetMetrics(target_crispresso_native_pe=target_native, total_precise_pe=target_exact),
         copies=copies, anchor_evidence=dict(comparison=comparison, failures=anchor_failures, backend_metrics=anchor_metrics,observability=observability, **({'copy_windows':copy_windows} if copy_windows else {}),
                              **({'copy_routing_eligibility':routing['copy_routing_eligibility']} if routing else {}),
-                             **({'extension_alleles':extension_alleles} if extension_alleles else {})),
+                             **({'extension_alleles':extension_alleles} if extension_alleles else {}),
+                             **({'supplementary_failures':supplementary_failures} if supplementary_failures else {}),
+                             **({'analysis_profile':analysis_profile} if not advanced else {})),
         product_evidence=product_evidence,
         derived_metrics={key:reaggregate(evidence,tolerance_policies) for key,evidence in product_evidence.items()} if tolerance_policies else {},
         qc=QC(prepared_input_reads=count, routing_assigned_reads=assigned, routing_quarantined_reads=quarantine,
@@ -427,12 +528,20 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
 
 
 def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
-                routing_root=None, runtime_digest=RUNTIME_DIGEST, tolerance_policies=None):
+                routing_root=None, runtime_digest=RUNTIME_DIGEST, tolerance_policies=None,
+                analysis_profile='advanced'):
     """Execute conventional all-read anchors and verified copy Core; publish M4 JSON.
 
     Routing must already exist. Unsupported/missing copies stay explicit in the
     result. Execution failures never create a numeric zero. No resume/overwrite.
+    The standard profile executes only the native all-read comparator anchors
+    (and, for multi-copy targets, the conventional WT-reference panel); copy
+    Core, extension and two-site supplementary analyses are not executed.
     """
+    if analysis_profile not in PROFILES:
+        raise ValueError('analysis_profile must be advanced or standard')
+    if analysis_profile == 'standard' and (routing_root is not None or tolerance_policies):
+        raise ValueError('standard profile does not accept routing or tolerance-policy inputs')
     targets = [Target.model_validate(t.model_dump() if isinstance(t, Target) else t) for t in targets]
     tolerance_policies=prepare_policies(tolerance_policies,targets)
     output = Path(output).absolute()
@@ -443,7 +552,7 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
     # Pre-collection establishes all fail-closed input/geometry/configuration gates.
     initial = collect_metrics(analysis_root=analysis_root, sample_id=sample_id, targets=targets,
         analysis_id=analysis_id, comparator_root=output/'comparator', routing_root=routing_root,
-        runtime_digest=runtime_digest)
+        runtime_digest=runtime_digest, analysis_profile=analysis_profile)
     failures = {}
     def record_unstarted_failure(root, exc):
         # Preserve failures before a runner creates its execution manifest.
@@ -490,15 +599,26 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
                 failures['extension_alleles/'+target.copy_name] = str(exc)
     result = collect_metrics(analysis_root=analysis_root, sample_id=sample_id, targets=targets,
         analysis_id=analysis_id, comparator_root=output/'comparator', routing_root=routing_root,
-        copy_roots=copy_roots, runtime_digest=runtime_digest)
+        copy_roots=copy_roots, runtime_digest=runtime_digest, analysis_profile=analysis_profile)
     if tolerance_policies:
         result.derived_metrics={key:reaggregate(evidence,tolerance_policies) for key,evidence in result.product_evidence.items()}
     (output/'execution_failures.json').write_text(json.dumps(failures, indent=2)+'\n')
     from peanalyzer.workflow_sites import write_workflow_sites
     from peanalyzer.metrics.models import Artifact
-    write_workflow_sites(analysis_root=analysis_root, sample_id=sample_id, targets=targets, output=output,
-                         core=core, runtime_digest=runtime_digest,
-                         canonical_record=result.target_metrics.total_precise_pe, m4_result=result)
+    if analysis_profile == 'advanced':
+        before = {path.name for path in output.iterdir()}
+        try:
+            write_workflow_sites(analysis_root=analysis_root, sample_id=sample_id, targets=targets, output=output,
+                                 core=core, runtime_digest=runtime_digest,
+                                 canonical_record=result.target_metrics.total_precise_pe, m4_result=result)
+        except Exception as exc:  # noqa: BLE001 - supplementary two-site analysis (R3-02)
+            # Remove only this call's unbound partial site documents; a completed
+            # native core_sites execution directory is retained as evidence.
+            for path in output.iterdir():
+                if path.name not in before and path.is_file():
+                    path.unlink()
+            result.anchor_evidence.setdefault('supplementary_failures', {})['intended_sites'] = (
+                supplementary_failure(exc, 'intended_sites'))
     if (len(targets) > 1 and initial.qc.prepared_input_reads and core.version == '2.3.4'
             and runtime_digest == RUNTIME_DIGEST and not (output/'core_sites/CRISPResso_on_sites/CRISPResso2_info.json').exists()):
         from peanalyzer.backend.conventional import run_conventional_panel

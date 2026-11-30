@@ -257,3 +257,25 @@ def population_observability(paths, targets):
                 reconstruction_ambiguity_reason_counts=dict(ambiguity),
                 cross_copy_length_divergence=len({len(t.wt_sequence) for t in targets})>1,
                 exact_minimum_overlap=MIN_EXACT_PAIR_OVERLAP,backend_minimum_overlap=MIN_PINNED_BACKEND_OVERLAP)
+
+
+def backend_merge_reason_counts(paths, targets):
+    """Native-only merge gate: the pinned backend overlap rule, from mate lengths.
+
+    ``state_geometry(...)['backend_merge_states']`` depends only on
+    ``len(R1)+len(R2)-len(state)``; orientation and reverse complementation
+    preserve both lengths, so this equals ``population_observability(...)
+    ['backend_reason_counts']`` without raw-pair reconstruction, orientation
+    inference or exact-product classification (R3-02 native isolation).
+    """
+    totals=Counter()
+    for pair in paired_fastq(*paths):
+        totals[len(pair[0].sequence)+len(pair[1].sequence)]+=1
+    backend=Counter()
+    for total,count in sorted(totals.items()):
+        merge=[[total-len(s)>=MIN_PINNED_BACKEND_OVERLAP for s in (t.wt_sequence,t.prime_edited_sequence)] for t in targets]
+        if any(len(set(m))>1 for m in merge):
+            backend['STATE_DEPENDENT_BACKEND_MERGEABILITY']+=count
+        if len({tuple(m) for m in merge})>1:
+            backend['COPY_DEPENDENT_BACKEND_MERGEABILITY']+=count
+    return dict(backend)

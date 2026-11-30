@@ -79,9 +79,17 @@ def verify_inputs(inputs):
 
 def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, runtime_digest,
         r1=None, r2=None, demux_root=None, barcodes=None, contrasts=None, tolerance_policies=None,
-        title=DEFAULT_TITLE, analysis_r1_trim_5p=None, analysis_r2_trim_5p=None):
-    """Resolve and validate a deterministic DAG without writing any workspace files."""
+        title=DEFAULT_TITLE, analysis_r1_trim_5p=None, analysis_r2_trim_5p=None, analysis_profile='advanced'):
+    """Resolve and validate a deterministic DAG without writing any workspace files.
+
+    ``analysis_profile='standard'`` (precise_edit only) records the profile in the
+    plan; the default advanced profile leaves the plan identity unchanged.
+    """
     try:
+        if analysis_profile not in ('advanced', 'standard'):
+            raise WorkflowError('INVALID_OPTIONS', 'analysis profile must be advanced or standard')
+        if analysis_profile == 'standard' and tolerance_policies is not None:
+            raise WorkflowError('INVALID_OPTIONS', 'tolerance policies require the advanced analysis profile')
         if mode not in ('run', 'analyze') or not isinstance(runtime_digest, str) or not runtime_digest.strip():
             raise WorkflowError('INVALID_OPTIONS', 'mode and explicit runtime digest are required')
         if not isinstance(title, str) or not title.strip():
@@ -120,6 +128,8 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
                 inputs[role] = input_record(external / record.path, role, snapshot=False)
         if any(Path(i.source_path).is_relative_to(root) for i in inputs.values()):
             raise WorkflowError('EXTERNAL_INPUT_PROTECTION', 'input files cannot be inside the workflow workspace')
+        if analysis_profile == 'standard' and any(t.analysis_mode != 'precise_edit' for t in target_rows):
+            raise WorkflowError('INVALID_OPTIONS', 'the standard analysis profile applies to precise_edit targets only')
         trims = PreparationConfig(r1_analysis_trim_5p=analysis_r1_trim_5p, r2_analysis_trim_5p=analysis_r2_trim_5p)
         if (analysis_r1_trim_5p is None) != (analysis_r2_trim_5p is None):
             raise WorkflowError('INVALID_OPTIONS', 'supply both analysis trim sizes')
@@ -136,7 +146,8 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
                 **({'min_biological_replicates': settings.statistics.min_biological_replicates}
                    if contrasts is not None else {}),
                 analysis_modes=sorted({t.analysis_mode for t in target_rows}),
-                scientific_configuration=[scientific_target(t) for t in target_rows]),
+                scientific_configuration=[scientific_target(t) for t in target_rows],
+                **({'analysis_profile': 'standard'} if analysis_profile == 'standard' else {})),
             software_identity=software_identity(), backend_identity=backend)
         verify_inputs(inputs)
         return plan
@@ -186,6 +197,16 @@ def inputs_for(plan, node):
     return {r: plan.inputs[r] for r in roles if r in plan.inputs}
 
 
+PROFILE_GATE = dict(contract='analysis-profile-v1', analysis_profile='standard',
+                    reason_codes=['ADVANCED_ANALYSIS_NOT_REQUESTED'],
+                    not_executed=['copy_routing', 'copy_core', 'extension_alleles', 'raw_pair_reconstruction',
+                                  'population_observability', 'intended_sites'])
+
+
+def standard_profile(plan):
+    return plan.normalized_options.get('analysis_profile') == 'standard'
+
+
 def parameters_for(plan, node):
     kind, options = node.stage_kind, plan.normalized_options
     if kind == 'demux':
@@ -195,7 +216,8 @@ def parameters_for(plan, node):
     if kind in ('routing', 'metrics'):
         return dict(sample_id=node.sample_id, targets=[scientific_target(t) for t in targets_for(plan, node)],
                     **({'min_prepared_pairs_qc': options['min_prepared_pairs_qc']} if kind == 'metrics' and 'min_prepared_pairs_qc' in options else {}),
-                    **({'policy': options['routing_policy'], 'policy_identity': options['routing_policy_identity']} if kind == 'routing' and targets_for(plan,node)[0].analysis_mode == 'precise_edit' else {}))
+                    **({'policy': options['routing_policy'], 'policy_identity': options['routing_policy_identity']} if kind == 'routing' and targets_for(plan,node)[0].analysis_mode == 'precise_edit' else {}),
+                    **({'analysis_profile': options['analysis_profile']} if 'analysis_profile' in options else {}))
     if kind == 'statistics':
         parameters = {'mode': options['statistics_mode']}
         if 'biological_role_policy' in options:
@@ -283,6 +305,10 @@ def validate_stage(plan, node, status, *, output_override=None):
             if status!='COMPLETED' or read_json(output/'identity.json')!=nuclease_identity(plan,node):
                 raise WorkflowError('NUCLEASE_IDENTITY_MISMATCH',node.stage_id)
             return
+        if standard_profile(plan):
+            if status != 'SKIPPED_SCIENTIFIC_GATE' or canonical(read_json(output / 'profile_gate.json')) != canonical(PROFILE_GATE):
+                raise WorkflowError('ROUTING_GATE_MISMATCH', node.stage_id)
+            return
         historical = 'orientation_contract' not in plan.normalized_options['routing_policy_identity']
         geometry_check = geometry_v101 if historical else geometry
         gate = geometry_check(targets, min_distinguishing_sites=RoutingPolicy().min_distinguishing_sites)
@@ -310,10 +336,20 @@ def validate_stage(plan, node, status, *, output_override=None):
             from peanalyzer.sample_qc import validate_qc
             validate_qc(plan, node, result, output)
         site_targets = targets_for(plan, node)
+        profile = (result.anchor_evidence.get('analysis_profile', 'advanced')
+                   if site_targets[0].analysis_mode == 'precise_edit' else None)
+        if profile is not None and profile != plan.normalized_options.get('analysis_profile', 'advanced'):
+            raise WorkflowError('METRICS_PROFILE_MISMATCH', node.stage_id)
         if ('orientation_contract' in plan.normalized_options['routing_policy_identity']
                 and site_targets[0].analysis_mode == 'precise_edit' and result.qc.prepared_input_reads):
             from peanalyzer.workflow_sites import two_substitutions, verify_workflow_sites
-            if two_substitutions(site_targets):
+            site_failed = 'intended_sites' in result.anchor_evidence.get('supplementary_failures', {})
+            if profile == 'standard' or site_failed:
+                # Not requested, or an isolated recorded supplementary failure:
+                # no site document may be present or bound.
+                if (output / 'intended_sites.json').exists() or 'intended_sites.json' in result.provenance.artifacts:
+                    raise WorkflowError('SITE_MEASUREMENT_STATE_MISMATCH', node.stage_id)
+            elif two_substitutions(site_targets):
                 verify_workflow_sites(output, result, site_targets,
                     require_canonical=plan.normalized_options.get('native_runs_contract') == 'native-runs-v1')
         if plan.normalized_options.get('native_runs_contract') == 'native-runs-v1':
@@ -410,6 +446,11 @@ def execute_stage(plan, node, completed, argv):
         if targets[0].analysis_mode == 'indel_nuclease':
             atomic_json(output/'identity.json',nuclease_identity(plan,node))
             return status,reasons
+        if standard_profile(plan):
+            # Copy routing is an advanced analysis; this is a requested-scope
+            # skip, distinguished from the geometry gate by its reason and file.
+            atomic_json(output / 'profile_gate.json', PROFILE_GATE)
+            return 'SKIPPED_SCIENTIFIC_GATE', [PROFILE_GATE['reason_codes'][0]]
         gate = geometry(targets, min_distinguishing_sites=RoutingPolicy().min_distinguishing_sites)
         if gate['status'] == 'BLOCKED':
             atomic_json(output / 'scientific_gate.json', gate)
@@ -431,7 +472,8 @@ def execute_stage(plan, node, completed, argv):
         publish_metrics(plan,node,run_metrics,analysis_root=root / 'analysis', sample_id=node.sample_id, targets=targets_for(plan,node),
             analysis_id='m7-' + digest([node.sample_id, node.target_name]),
             routing_root=root / route.node.output_path if route.status == 'COMPLETED' else None,
-            runtime_digest=plan.backend_identity.runtime_digest, tolerance_policies=policies)
+            runtime_digest=plan.backend_identity.runtime_digest, tolerance_policies=policies,
+            **({'analysis_profile': 'standard'} if standard_profile(plan) else {}))
     elif kind == 'metrics_manifest':
         text = _manifest_csv(plan)
         output.parent.mkdir(parents=True, exist_ok=True)
