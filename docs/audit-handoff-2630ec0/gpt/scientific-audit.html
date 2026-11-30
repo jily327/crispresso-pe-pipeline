@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>PEAnalyzer v1.1.0 independent scientific audit</title>
+  <style>
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+        font-size: 12pt;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      background-color: #1a1a1a;
+      border: none;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">PEAnalyzer v1.1.0 independent scientific audit</h1>
+</header>
+<h1 id="peanalyzer-v110-independent-scientific-audit">PEAnalyzer v1.1.0
+independent scientific audit</h1>
+<p><strong>DO NOT MERGE.</strong> The candidate reproduces the principal
+EPSPS and ALSW integers under the specified computational hypotheses.
+Verified output can nevertheless misclassify whole products, count
+unresolvable site placements, omit in-window indels, use a PCR control
+as a biological replicate, and display a withheld exact fraction. Each
+failure has a known-truth input and an observed candidate output. None
+establishes that the low-frequency reads in the uploaded experiments
+arose from the corresponding failure.</p>
+<h2 id="scope-and-identity">Scope and identity</h2>
+<p>The detached audit checkout was
+<code>2f567b88628eeb287bacc9febf3b65b3a00bfc7a</code>. Both the remote
+PR 17 head and <code>feat/v1.1.0-scientific-analysis-upgrade</code>
+resolved to that object. The independent baseline worktree was its
+verified ancestor <code>25ce3a990ccef9e2daa8937f0c09023498ef4cb5</code>.
+The committed forward-qualification runner hard-codes an earlier
+candidate, <code>a9839358…</code>. The ALSW comparisons here loaded each
+requested source tree separately. No production source, original FASTQ,
+historical expected value or PR was changed. All references in this
+report are to the audited candidate unless labeled baseline.</p>
+<p>All five supplied files matched the repository's compressed-byte
+SHA-256 inventory. The two EPSPS file sizes and hashes also matched the
+reference ZIP manifest. All 12 sequence hashes, lengths and variant
+lists agreed with both the panel FASTAs and the combined FASTA. Matching
+mate identifiers, synchronized records, unique pair IDs and
+sequence/quality lengths were checked independently for both datasets.
+The original Review-screen source files used to assemble the manifest
+were unavailable. The authenticated identities here are computational
+inputs. Experimental sample identities, reagent histories and
+instrument/library settings require independent provenance.</p>
+<h2 id="executive-verdicts">Executive verdicts</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Verdict</th>
+<th>Evidence and scope</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exact product</td>
+<td>FAIL</td>
+<td>Correct canonical arithmetic and real fixture counts. An alternate
+fully reconstructed molecule can be clipped into a false exact
+product.</td>
+</tr>
+<tr class="even">
+<td>Native CRISPResso PE-reference</td>
+<td>PASS WITH LIMITATIONS</td>
+<td>Fresh pinned forward/reverse synthetic runs and direct table
+recounts agree. The numerator is an exclusive backend reference
+assignment. Historical native parity is NOT VERIFIED.</td>
+</tr>
+<tr class="odd">
+<td>Orientation and trimming</td>
+<td>PASS WITH LIMITATIONS</td>
+<td>Physical strand, trim offsets, quality reversal, paired order and
+frozen denominator sensitivity verified on specified inputs. R1 boundary
+nucleotide origin remains unknown.</td>
+</tr>
+<tr class="even">
+<td>Multi-site</td>
+<td>FAIL</td>
+<td>Real marginal, joint and full-template counts reproduce.
+Aligned-site uncertainty is missed on equal-score placements. See also
+the whole-product scope.</td>
+</tr>
+<tr class="odd">
+<td>Copy-specific attribution</td>
+<td>PASS WITH LIMITATIONS</td>
+<td>EPSPS marker partitions and synthetic extension classes reconcile.
+Claims apply to the supplied reference panel and retained population.
+Copy-specific nuclease denominator failure is assessed below.</td>
+</tr>
+<tr class="even">
+<td>Combined-target measurement</td>
+<td>FAIL</td>
+<td>Pair/merged-read counting reconciles in qualified fixtures. Exact
+read-through and disjoint-window failures affect combined results.</td>
+</tr>
+<tr class="odd">
+<td>Nuclease indel</td>
+<td>FAIL</td>
+<td>W2, W3 and the original distinct-window fixture reproduce. An
+independent disjoint-window case turns two visible in-window events into
+a reported zero.</td>
+</tr>
+<tr class="even">
+<td>Biological statistics</td>
+<td>FAIL</td>
+<td>Unweighted means, sample SD, permutation tails and BH arithmetic
+work on the checked designs. A positive-depth declared negative control
+can satisfy the biological replicate minimum.</td>
+</tr>
+<tr class="odd">
+<td>Real-data regression</td>
+<td>PASS WITH LIMITATIONS</td>
+<td>Raw numerator/denominator parity and two alternative ALSW hypotheses
+reproduced. Historical experiments, biological treatment assignments and
+experimental editing efficiencies remain unqualified.</td>
+</tr>
+<tr class="even">
+<td>Scientific release qualification</td>
+<td>FAIL</td>
+<td>Multiple false or misleading measurements survive reportability
+checks.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="confirmed-defects">Confirmed defects</h2>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>Severity</th>
+<th>Candidate source location</th>
+<th>Expected</th>
+<th>Observed</th>
+<th>Reproduction and validation</th>
+<th>Consequence and correction</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SCI-01</td>
+<td>CRITICAL</td>
+<td><code>observability.py:38–78</code>,
+<code>metrics/products.py:39</code>,
+<code>metrics/production.py:145</code></td>
+<td>10 exact WT and 0 exact intended among 15 pairs. Canonical
+<strong>0/10</strong>.</td>
+<td><strong>5/15, REPORTABLE</strong>, 0 denominator exclusions. Native
+alignment separately recorded 5 unaligned.</td>
+<td><code>dimer.py</code>, <code>dimer.json</code>. Existing single-copy
+240-base fixture reference. Ten WT fragments and five tandem copies of
+the intended product. The latter were 480 bases, sequenced for 248 bases
+at each end, giving an exact 16-base overlap. Whole workflow and
+scientific verifier passed.</td>
+<td>Reference clipping overrides a distinct supported reconstruction
+with no independent evidence of read-through. Retain the competing
+untrimmed reconstruction and exclude the pair unless independent
+terminal sequence evidence resolves it. Apply consistently to canonical,
+family and four-template methods.</td>
+</tr>
+<tr class="even">
+<td>SCI-02</td>
+<td>CRITICAL</td>
+<td><code>backend/intended_sites.py:63–135,239–266</code></td>
+<td>Five ambiguous observations at A. A <strong>0/10</strong>, B
+<strong>5/15</strong>, joint denominator <strong>10</strong>.</td>
+<td>A <strong>0/15</strong>, B <strong>5/15</strong>, joint denominator
+<strong>15</strong>, other/mixed 5 and unassessable 0. Status
+<strong>REPORTABLE</strong>.</td>
+<td><code>gap.py</code>, <code>gap.json</code>,
+<code>alleles.json</code>. Ten EPSPS WT observations and five
+observations with one A replacing the adjacent GG at positions 145–146
+and the intended base at B. Fresh 2.3.4 detailed rows passed the
+candidate's source and count reconciliation.</td>
+<td>A gap can shift across a mismatch as well as an exact repeat. Both
+placements have 281 matches, two mismatches, one internal single-base
+gap and zero guide gap incentive. One gives AB, the other deletion-at-A
+plus edited B. Compute the set of site calls over equally supported
+placements, quarantine disputed sites and preserve independent
+marginals.</td>
+</tr>
+<tr class="odd">
+<td>SCI-03</td>
+<td>CRITICAL</td>
+<td><code>nuclease/multicopy.py:76–87,143–158</code></td>
+<td>Nine confidently attributed and assessable reads, including two
+in-window insertions. Combined <strong>2/9</strong>, copy a
+<strong>2/6</strong>, b <strong>0/3</strong>.</td>
+<td>Combined <strong>0/7, REPORTABLE</strong>, copy a
+<strong>0/4</strong>, b <strong>0/3</strong>. Two aligned reads recorded
+unassessable.</td>
+<td><code>disjoint.py</code>, <code>disjoint.json</code>. Four WT a,
+three WT b, two a with an insertion inside 104–113 and an N at reference
+position 123, between 104–113 and 132–135. All nine merged and aligned.
+Core called one inserted base in each affected read. Workflow and
+verifier passed.</td>
+<td>The observability code checks every base from the first interval
+start through the last interval end. Check the union of selected
+intervals and the necessary event/boundary evidence. Record a distinct
+reason for any intentionally stricter quality requirement.</td>
+</tr>
+<tr class="even">
+<td>SCI-04</td>
+<td>CRITICAL</td>
+<td><code>aggregation.py:263–305</code>,
+<code>statistical_models.py:23–49</code>,
+<code>statistics.py:97–146</code></td>
+<td>In one arm the sole experimental replicate is 1/10. Biological mean
+<strong>0.10</strong>, SD unavailable, two-per-arm inference
+unavailable.</td>
+<td>A populated negative control at 90/100 is included. Mean
+<strong>0.50</strong>, sample SD <strong>0.565685</strong>, pool
+<strong>91/110</strong>. Two-per-arm contrast
+<strong>REPORTABLE</strong>.</td>
+<td><code>controls.py</code>, <code>controls.json</code>. The ordinary
+public stats entry point accepted the explicit role. A separate
+four-sample nuclease workflow and its scientific verifier reproduced the
+same mean and an invalid reportable test (p = 1). See
+<code>control_workflow.json</code>. Both sample names appear in the
+actual used-ID list.</td>
+<td>Keep PCR negatives in sample QC with their actual counts. Exclude
+them from treatment biological means, pooled biological counts,
+replicate minima and permutation sets unless running an explicitly
+separate control analysis.</td>
+</tr>
+<tr class="odd">
+<td>SCI-05</td>
+<td>CRITICAL</td>
+<td><code>haplotypes.py:206–219,319–331</code>,
+<code>gui/scientific_projection.py:73–77</code>,
+<code>site_exports.py:33–60</code></td>
+<td>Withhold the canonical percentage throughout the workflow after
+state-dependent product observability is detected.</td>
+<td>Canonical result correctly <strong>NOT_ASSESSABLE</strong>. The same
+verified workflow exported <strong>5/15, ASSESSED</strong>, with no
+reason under “Exact WT or intended product.”</td>
+<td><code>gate.py</code>, <code>gate.json</code>, verified
+<code>gate/intended_sites.tsv</code>. Ten ordinary WT, five AB, and one
+WT with mate lengths 154/119. For this last geometry WT has only a
+33-base overlap, while intended has 4- and 33-base alternatives.</td>
+<td>The companion recomputes a ratio over survivors and loses the
+canonical eligibility decision. Bind any canonical display to the
+authoritative metric including status and reasons. Separately name any
+intentional restricted-population statistic.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="applicability-to-these-fastqs">Applicability to these
+FASTQs</h3>
+<p>The uploaded EPSPS 1A exact calls required no overlength clipping.
+For ALSW all admitted WT/intended calls used overlength reads, but
+<strong>none</strong> had the alternate untrimmed reconstruction
+exhibited by SCI-01 under the audited overlap rule. A local search for
+equally scoring one-column gap shifts in the two 1A aligned tables and
+the all-recognized aligned table found no site-changing shifts in those
+data. It detected all five affected observations in SCI-02. This bounds
+the observed impact of that specific mechanism. Exhaustive
+reconstruction of all possible molecules and all optimal alignments
+across the experimental libraries is NOT VERIFIED.</p>
+<h2 id="raw-to-result-evidence">Raw-to-result evidence</h2>
+<p>The independent raw program uses the Python standard library and
+imports zero PEAnalyzer classification functions. It parses the five
+attached inputs, validates pair identity, tests amplicon positions
+against the supplied strings, checks complete coverage and overlap
+alternatives, and separately counts Q30 contexts and copy markers. Its
+thresholds intentionally implement the stated contracts. The actual-side
+comparison invokes candidate or frozen code in separate processes. The
+independently authored backend recounts read the detailed allele
+archives and integer <code>#Reads</code>. Synthetic truth is specified
+from fragment identity or tagged physical read IDs before comparing with
+reported status.</p>
+<h3 id="epsps">EPSPS</h3>
+<p>Raw <strong>118,742</strong>, both inline barcodes recognized
+<strong>114,761</strong>, one or both unknown <strong>3,981</strong>.
+Physical 1A had <strong>5,564</strong>, EPSPS 7G had <strong>0</strong>,
+EPSPS 7B had <strong>1</strong>. Of 96 known combinations 45 were
+occupied. Twelve bins of at least 5,000 pairs leave
+<strong>11,274</strong> observations in smaller recognized bins. These
+are physical indexes. The zero observed at 7G provides no measured
+editing percentage.</p>
+<table>
+<thead>
+<tr class="header">
+<th>EPSPS 1A method</th>
+<th style="text-align: right;">WT/WT</th>
+<th style="text-align: right;">A-only</th>
+<th style="text-align: right;">B-only</th>
+<th style="text-align: right;">AB</th>
+<th style="text-align: right;">Other</th>
+<th style="text-align: right;">Denominator</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exact whole product, four templates</td>
+<td style="text-align: right;">1,957</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">excluded</td>
+<td style="text-align: right;">1,983</td>
+</tr>
+<tr class="even">
+<td>Canonical exact PE</td>
+<td style="text-align: right;">1,957</td>
+<td style="text-align: right;">excluded</td>
+<td style="text-align: right;">excluded</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">excluded</td>
+<td style="text-align: right;">1,966</td>
+</tr>
+<tr class="odd">
+<td>Concordant paired Q30 joint</td>
+<td style="text-align: right;">1,990</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">excluded</td>
+<td style="text-align: right;">2,034</td>
+</tr>
+<tr class="even">
+<td>Core allele sites, acquired R1 then R2</td>
+<td style="text-align: right;">4,979</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5,039</td>
+</tr>
+<tr class="odd">
+<td>Core allele sites, WT-forward mate first</td>
+<td style="text-align: right;">5,027</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">5,114</td>
+</tr>
+</tbody>
+</table>
+<p>Paired single-site <strong>45/3,334</strong> at A and
+<strong>28/2,635</strong> at B each require a callable 25-base context
+in both mates. Joint paired evidence requires a 36-base context in both
+mates and four qualifying base qualities. Partial A/B and double are
+disjoint. Any intended site among joint pairs is
+<strong>44/2,034</strong>, and any intended site among four full
+templates is <strong>26/1,983</strong>. The aligned acquisition-order
+marginals are <strong>52/5,039</strong> and <strong>29/5,039</strong>.
+Within a method, compare joint categories over the same denominator. A
+marginal fraction answers a different question. Ratios across methods or
+mate orders measure different selected populations and do not estimate
+the same unconditional efficiency.</p>
+<p>1A lost <strong>1,246</strong> pairs to missing/nonunique context and
+<strong>2,284</strong> to quality in the paired joint assay. Of
+full-template WT pairs <strong>1,018/1,957</strong> also passed that Q30
+joint contract, versus <strong>11/13</strong> A-only,
+<strong>4/4</strong> B-only and <strong>9/9</strong> AB. This directly
+demonstrates differing retention in this sample. It does not identify
+the cause or the editing states of missing molecules. A pair with
+additional changes outside the accepted context can be a joint AB. A
+nearby genuine change can remove it from that population. Only
+<strong>17</strong> of 21 acquisition-order aligned AB were literal
+full-length AB sequences. In swapped order the corresponding count was
+<strong>11</strong>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>1A joint marker partition</th>
+<th style="text-align: right;">WT/WT</th>
+<th style="text-align: right;">A-only</th>
+<th style="text-align: right;">B-only</th>
+<th style="text-align: right;">Both</th>
+<th style="text-align: right;">Denominator</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>chr01g</td>
+<td style="text-align: right;">901</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">914</td>
+</tr>
+<tr class="even">
+<td>chr17g</td>
+<td style="text-align: right;">892</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">920</td>
+</tr>
+<tr class="odd">
+<td>Unresolved</td>
+<td style="text-align: right;">197</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">200</td>
+</tr>
+</tbody>
+</table>
+<p>The 6/914 and 13/920 measurements require two copy-specific 15-base
+marker regions at 99–113 and 226–240, uniquely matching in both mates.
+There is no separate Phred floor on marker bases in this paired-site
+method. Site Q30 and routing-policy diagnostic Q30 are distinct.
+Deletion of a marker, background polymorphism, coverage loss or a
+sequencing error can remove origin information. The combined denominator
+retains the 200 unresolved observations. This is within-panel
+attribution. Copy-specific biological efficiencies, off-panel origins
+and copy differences in efficacy are NOT VERIFIED.</p>
+<p>Beyond 1A, the joint-Q30 AB count was <strong>1/163 jointly
+assessable in 1F</strong>, <strong>1/3,297 in 3D</strong> and
+<strong>1/66 in ?A</strong>. The corresponding raw bin sizes were 325,
+8,062 and 154. Only 1F also contained a full-template AB outside 1A. The
+events rule out a literal claim of exclusivity to 1A. They do not
+identify a second biological sample or a distinct editing event. The
+earlier 15/1,562 remains NOT VERIFIED because read IDs, filters, sample
+linkage and original run settings were unavailable.</p>
+<h3 id="physical-preprocessing-and-windows">Physical preprocessing and
+windows</h3>
+<p>Across raw EPSPS, <strong>114,562 R1</strong> reads uniquely matched
+the reverse-oriented reference start at 5′ offset 26 and <strong>110,681
+R2</strong> matched the forward start at offset 27. No R1 forward-start
+hit was observed in this search. The terminal words are distant from the
+intended sites. Evidence for these offsets therefore exists
+independently of the number of exact products. The last catalogue bridge
+C coincides with the first reference-consistent C in R1. Its biological
+or oligonucleotide origin cannot be established from these sequences.
+Under 27/27 trimming in frozen acquisition order the exact denominator
+was <strong>0</strong>. With mates swapped it was <strong>6</strong>
+(all WT). With 26/27 in swapped order it was <strong>1,966</strong>
+(1,957 WT, 9 intended). At 26/27 the frozen acquisition order still gave
+zero. The ambiguity materially affects the ability to claim a physically
+authenticated complete amplicon. It does not erase the observed internal
+site bases.</p>
+<p>Demultiplexing identifies inline sequences. Analysis trimming
+operates independently on the physical mates, slicing sequence and
+quality together. The current paired classifier checks both
+strand-specific invariant-word directions and reverse-complements the
+reverse mate; quality indices reverse with it in site/routing calls. The
+current conventional site path passes prepared physical R1 then R2 to
+Core. Historical forward-first qualification files are explicitly
+reordered. In native normalization the WT and PE sequences can be
+reversed without changing the original spacer, extension, scaffold or
+nicking metadata. Supplied coordinates map by L−1−p, using the
+respective WT or PE length. The labels A and B follow increasing
+coordinates on the supplied strand, so a physical A-only/B-only
+comparison across fully reversed panels requires exchanging labels.</p>
+<table>
+<thead>
+<tr class="header">
+<th>EPSPS Core population</th>
+<th style="text-align: right;">Input</th>
+<th style="text-align: right;">After preprocessing</th>
+<th style="text-align: right;">Aligned</th>
+<th style="text-align: right;">Exceptional aligned</th>
+<th style="text-align: right;">Joint assessable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1A, acquired</td>
+<td style="text-align: right;">5,564</td>
+<td style="text-align: right;">5,465</td>
+<td style="text-align: right;">5,040</td>
+<td style="text-align: right;">1 ambiguous, 0 discarded</td>
+<td style="text-align: right;">5,039</td>
+</tr>
+<tr class="even">
+<td>1A, swapped</td>
+<td style="text-align: right;">5,564</td>
+<td style="text-align: right;">5,543</td>
+<td style="text-align: right;">5,115</td>
+<td style="text-align: right;">1 ambiguous, 0 discarded</td>
+<td style="text-align: right;">5,114</td>
+</tr>
+<tr class="odd">
+<td>All recognized, swapped</td>
+<td style="text-align: right;">114,761</td>
+<td style="text-align: right;">114,250</td>
+<td style="text-align: right;">105,769</td>
+<td style="text-align: right;">49 ambiguous, 0 discarded</td>
+<td style="text-align: right;">105,718</td>
+</tr>
+</tbody>
+</table>
+<p>All three runs used the pinned
+<code>pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c</code>
+and probed CRISPResso 2.3.4. Actual WT sequence definitions, argv,
+mapping counters, detailed alleles, window indices and reference counts
+were examined. The all-recognized aligned population included two GN
+observations with a missing B call. Its jointly assessable counts were
+105,033 WT, 88 A-only, 161 B-only, 25 AB, and 411 other. All-recognized
+contains 1A and must not be pooled with it. Acquired versus swapped
+changes fastp's merged population and changes downstream composition.
+The same AB numerator is coincidental. A reproducible measurement needs
+the physical mate order, trim and settings.</p>
+<h3 id="alsw-alternative-assessments">ALSW alternative assessments</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Panel</th>
+<th>Fixed leading trims R1/R2</th>
+<th style="text-align: right;">Raw pairs</th>
+<th style="text-align: right;">Exact WT</th>
+<th style="text-align: right;">Exact intended</th>
+<th style="text-align: right;">Other or unassessable</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>211 bases</td>
+<td>69/27</td>
+<td style="text-align: right;">53,896</td>
+<td style="text-align: right;">12,488</td>
+<td style="text-align: right;">4,923</td>
+<td style="text-align: right;">36,485, including 1 too short</td>
+</tr>
+<tr class="even">
+<td>253 bases</td>
+<td>27/27</td>
+<td style="text-align: right;">53,896</td>
+<td style="text-align: right;">12,004</td>
+<td style="text-align: right;">4,734</td>
+<td style="text-align: right;">37,158</td>
+</tr>
+</tbody>
+</table>
+<p>All <strong>107,792</strong> panel-by-pair classifications agreed
+across the independent calculation, frozen baseline and exact candidate
+after combining exclusion reasons. Candidate reasons differed for 120
+and 22 exclusions respectively. Neither panel has authenticated
+precedence for this uploaded experiment. The same raw pairs were
+assessed twice. Historical Azenta/AmpSeq archived inputs have different
+raw hashes. Original targets, guides, plan, preparations and execution
+metadata are needed for historical reproduction.</p>
+<h3 id="numerical-oracle-independence">Numerical oracle
+independence</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Cells across 96 recognized bins</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">Nonzero</th>
+<th style="text-align: right;">Zero</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Joint Q30, four scopes × four categories</td>
+<td style="text-align: right;">1,536</td>
+<td style="text-align: right;">228</td>
+<td style="text-align: right;">1,308</td>
+</tr>
+<tr class="even">
+<td>Full template, same scopes and categories</td>
+<td style="text-align: right;">1,536</td>
+<td style="text-align: right;">170</td>
+<td style="text-align: right;">1,366</td>
+</tr>
+<tr class="odd">
+<td>Marginal A/B numerator and denominator</td>
+<td style="text-align: right;">384</td>
+<td style="text-align: right;">111</td>
+<td style="text-align: right;">273</td>
+</tr>
+<tr class="even">
+<td>Canonical WT and PE</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">46</td>
+<td style="text-align: right;">146</td>
+</tr>
+<tr class="odd">
+<td>Total</td>
+<td style="text-align: right;">3,648</td>
+<td style="text-align: right;"><strong>555</strong></td>
+<td style="text-align: right;"><strong>3,093</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Zero discrepancies in these comparisons. <strong>84.8%</strong> of
+cells were zero. Combined scopes reuse observations in the named and
+unresolved partitions. Two canonical cells reuse full-template WT and
+AB. In the developer comparator the last 192 compare production
+<code>assess_pair</code> to the candidate's four-template results, which
+use the same reconstruction foundation. The developer marginal
+comparator reads candidate demultiplexed samples and shares the fixed
+strand, trims, reference positions, windows and Q threshold. Other table
+comparisons use an independently calculated archive with the same
+sampling assumptions. Our new parser segmented the raw inputs directly.
+The 555 nonzero agreements corroborate bookkeeping, including real
+partials and unresolved counts. They do not independently authenticate
+the trimming boundary, recover excluded products, or validate every
+allowed reference layout.</p>
+<h2 id="measurement-contracts-and-validity-matrix">Measurement contracts
+and validity matrix</h2>
+<p>All ratios use integer read abundance or physical-pair counts as
+specified. A missing denominator gives an unavailable fraction.
+Sample-level reportability also depends on applicable source, reference,
+runtime, lineage and population checks. A verified status establishes
+that the stored record passed those checks. PCR amplification means the
+number of independent starting molecules is unknown.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Metric and source</th>
+<th>Numerator verification</th>
+<th>Denominator verification</th>
+<th>Classification and eligibility</th>
+<th>Bias assessed</th>
+<th>Real-data qualification</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Combined canonical exact, paired implementation</td>
+<td>PE exact counts reproduced, SCI-01 false positive</td>
+<td>WT + PE, 9/1,966 in 1A</td>
+<td>Full, agreeing, uniquely reconstructed amplicon. No standalone
+base-quality floor. State/copy collision and geometry gates. Partial and
+extra changes excluded.</td>
+<td>Yes, geometry, clipping, and conditional selection</td>
+<td>EPSPS and both ALSW hypotheses only</td>
+</tr>
+<tr class="even">
+<td>Copy-specific exact, backend-derived</td>
+<td>Literal intended sequence among suitable routed alignments</td>
+<td>Exact WT + exact PE in that cohort</td>
+<td>Exclusive routed cohort, ordinary allele identity, normalized
+strand. Separate backend and alignment losses.</td>
+<td>Yes, marker retention and merging</td>
+<td>Synthetic only for this backend metric</td>
+</tr>
+<tr class="odd">
+<td>Native PE-reference fraction</td>
+<td>Prime-edited assigned reads. 120/330 in synthetic anchor</td>
+<td>All backend-aligned reads with exceptional classes reconciled</td>
+<td>Native Core counts. PEAnalyzer divides them and applies
+comparator/geometry gates. Multiple target anchors must give compatible
+native populations and counts.</td>
+<td>Yes, reference choice, preprocessing, exceptional alignments and
+window context</td>
+<td>Real historical native PE NOT VERIFIED</td>
+</tr>
+<tr class="even">
+<td>WT/PE family tolerance, PEAnalyzer</td>
+<td>Policy-eligible PE, minimum substitution distance, ties
+excluded</td>
+<td>Eligible WT + PE for the same policy and population</td>
+<td>Whole observed product, unique alignment, complete required state.
+Positional whitelist optional, extra indels excluded in supported
+policy. Family evidence is reaggregated by named policy.</td>
+<td>Yes, shared upstream reconstruction, retained-product selection</td>
+<td>M3 synthetic 100/230 at tolerance 0 and 120/290 at tolerance 1. No
+independent real-family qualification</td>
+</tr>
+<tr class="odd">
+<td>Paired individual site A or B</td>
+<td>Intended call at named site</td>
+<td>All concordant callable pairs for that site independently</td>
+<td>Unique local context, both mates Q30 at the named site. Missing
+observations excluded. No requirement for both bases to be high quality
+for a marginal.</td>
+<td>Yes, extra changes or low-quality bases can exclude real
+variants</td>
+<td>EPSPS physical indexes</td>
+</tr>
+<tr class="even">
+<td>Paired joint, partial, complete and any-site</td>
+<td>A-only, B-only, AB, or sum of these three</td>
+<td>WT/WT + A-only + B-only + AB</td>
+<td>Both mates and both sites must agree at Q30. Complete here means
+intended bases at both sites. Changes elsewhere can remain.</td>
+<td>Yes, direct differential retention observed</td>
+<td>EPSPS physical indexes</td>
+</tr>
+<tr class="odd">
+<td>Exact four full templates and their partial/complete/any
+outcomes</td>
+<td>One matching whole template, or requested union</td>
+<td>Exact matches to any of the four complete strings</td>
+<td>Additional changes, insufficient overlap and conflicting evidence
+excluded; copy unresolved if full template shared.</td>
+<td>Yes, shared clipping logic and restrictions</td>
+<td>EPSPS under specified hypothesis</td>
+</tr>
+<tr class="even">
+<td>Aligned individual sites</td>
+<td>Allele abundance carrying intended base at site</td>
+<td>Ordinary rows with site observed; unexpected canonical base or
+interpretable internal deletion enters</td>
+<td>Project detailed query columns onto named WT. Unknown or uncovered
+is missing. No original paired-Q30 evidence.</td>
+<td>Yes, merging, reference assignment and SCI-02</td>
+<td>EPSPS integer recount, highest-risk ambiguous placement fails</td>
+</tr>
+<tr class="odd">
+<td>Aligned joint, partial, complete and any-site</td>
+<td>Named state; any includes an intended base paired with observable
+unexpected base</td>
+<td>Both sites observable in ordinary alignments including
+other/mixed</td>
+<td>Weighted once by row abundance. Unassessable retained separately; AB
+can carry distant changes.</td>
+<td>Yes, SCI-02 and mate-order sensitivity</td>
+<td>EPSPS in both orders, conditional</td>
+</tr>
+<tr class="even">
+<td>Extension polymorphism, derived single-WT alignment</td>
+<td>Literal WT, intended retaining, intended converted, other complete
+sequence or unresolved</td>
+<td>Entire independently routed copy cohort for partition, with
+merging/alignment loss carried to unresolved</td>
+<td>Unique donor-to-copy extension correspondence; evaluated SNP
+excluded from routing diagnostics. Input original nucleic-acid metadata
+preserved.</td>
+<td>Yes, conditional on routing and complete coverage; compatible
+sequence cannot prove mechanism</td>
+<td>Synthetic only; actual ALSP P193S NOT VERIFIED</td>
+</tr>
+<tr class="odd">
+<td>Combined nuclease indel, PEAnalyzer from native events</td>
+<td>Reads with one or more included insertions or deletions</td>
+<td>One qualified contribution per merged-sequence multiplicity;
+unaligned or unresolved window evidence excluded</td>
+<td>Identical retained merged populations across single-reference runs.
+Confident copy uses its own run. Unknown origin requires equal local
+contexts, concordant calls and physical footprints across all runs.</td>
+<td>Yes, missing calls, explicitly different windows, SCI-03</td>
+<td>W2/W3 synthetic only, historical NbPDS NOT VERIFIED</td>
+</tr>
+<tr class="even">
+<td>Copy-specific nuclease</td>
+<td>Same event definition on confidently assigned observations</td>
+<td>Confident and window-assessable reads for that copy</td>
+<td>Two diagnostic SNP words against each competitor, no contrary
+marker. Ambiguous origin remains outside copy denominator.</td>
+<td>Yes, damage to markers can selectively remove edited products and
+SCI-03 removes observable insertions</td>
+<td>Synthetic only</td>
+</tr>
+<tr class="odd">
+<td>Biological summaries and comparisons</td>
+<td>Unweighted replicate fractions, separate pooled sum of numerators,
+exact tail counts</td>
+<td>Eligible biological samples or complete paired blocks; pooled sum of
+read denominators; exact permutation space</td>
+<td>Target, metric, copy, policy and condition select a series. Sample
+SD uses n−1; missing/blocked rows retained without a numerical zero.
+SCI-04 allows a declared control into a treatment arm.</td>
+<td>Yes, technical replication, design, threshold, pooled depth and
+role</td>
+<td>Arithmetic qualified on controlled fixtures; real experimental
+design NOT VERIFIED</td>
+</tr>
+</tbody>
+</table>
+<p>Implementation paths start at <code>demux.py</code>,
+<code>analysis_fastq.py</code> and <code>fastq.py</code>. Canonical
+values pass from <code>observability.py</code> through
+<code>metrics/products.py</code> and <code>metrics/production.py</code>
+into <code>metrics/&lt;sample&gt;/&lt;target&gt;/result.json</code>.
+Family policies reaggregate <code>product_evidence</code> through
+<code>metrics/family.py</code>. <code>pe_reference.py</code>,
+<code>geometry.py</code>, <code>routing.py</code>,
+<code>backend/core.py</code>, <code>backend/comparator.py</code> and
+<code>backend/metrics.py</code> govern normalization, copy cohorts and
+native measurements. <code>backend/extension_alleles.py</code> accounts
+for extension products. <code>haplotypes.py</code> and
+<code>backend/intended_sites.py</code> feed
+<code>workflow_sites.py</code> and <code>intended_sites.json</code>.
+<code>site_statistics.py</code>, <code>site_exports.py</code>,
+<code>gui/scientific_projection.py</code> and
+<code>gui/scientific_workbook.py</code> project the stored series into
+biological observations, TSV/HTML, GUI and Excel. Nuclease moves from
+<code>nuclease/targets.py</code> to <code>backend.py</code>,
+<code>multicopy.py</code>, <code>models.py</code> and
+<code>aggregation.py</code>. Shared <code>aggregation.py</code> and
+<code>statistics.py</code> produce <code>statistics/result.json</code>
+and report tables.</p>
+<h2 id="further-scientific-checks">Further scientific checks</h2>
+<p><strong>Native and aligned products.</strong> Independent counts from
+all four native normalization allele archives gave 120 Prime-edited
+assignments, 210 Reference assignments and 330 aligned of 350 inputs
+under forward/reverse and default/explicit cases. In the anchor run only
+60 reads literally matched its PE and 80 its WT. Target-wide paired
+exact on the M3 panel was 100/230. These answer different questions.
+Core's native integer counts are authoritative backend observations.
+Calculation of site haplotypes, marker attribution, extension haplotypes
+and four-template results is a PEAnalyzer interpretation. Raw paired Q30
+and paired canonical exact do not consume backend allele calls.
+Reversing the WT reference order in a separate EPSPS 1A acquired-order
+execution retained the combined 4,979/31/8/21 and one ambiguous
+alignment. That observation tests this panel, without establishing order
+invariance for arbitrary panels.</p>
+<p><strong>Window coordinates.</strong> WT positions are zero-based
+inclusive. Effective Core <code>Reference.include_idxs</code> was
+precisely [146,157] per copy for conventional EPSPS. The synthetic
+explicit native case gave 120–124 forward and 115–119 on the reversed
+240-base supplied reference, with identical backend indices. Default
+native windows in that fixture contained 12 positions and actually
+excluded intended coordinate 122 (117 on the opposite supplied strand).
+Core assignment to its PE reference can still be nonzero in that case.
+Setup's predicted window and the backend's resolved positions have
+distinct purposes. Current insertion quantification uses both adjacent
+anchors. An overlapping deletion can contribute its complete event size.
+The archived large-deletion W2 alleles had 42 deleted bases and
+represented 12 affected reads, despite W2 being ten bases wide.
+Insertion plus deletion and net-zero-change records count once in
+affected-read fractions. The single-reference qualified path rejects
+ambiguous/discarded exceptional populations; independent multicopy
+reconciliation has its own explicit ambiguous-origin class.</p>
+<p><strong>TIGR windows.</strong> For target start s, W1 comprises
+s+4…s+5 and s+12…s+13. W2 is s+4…s+13, W3 is s…s+17, and W4 is s−10…s+27
+clipped at reference ends. The definitions were preserved. Independent
+molecule-ID recounts from genuine merged FASTQs matched detailed calls
+in both reference tables.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Synthetic setting</th>
+<th style="text-align: right;">Combined</th>
+<th style="text-align: right;">chr03g</th>
+<th style="text-align: right;">chr13g</th>
+<th>Population</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>W2</td>
+<td style="text-align: right;">3/16</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">1/7</td>
+<td>17 merged, 1 unaligned, 3 unresolved origin admitted by
+concordance</td>
+</tr>
+<tr class="even">
+<td>W3</td>
+<td style="text-align: right;">4/16</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">2/7</td>
+<td>One additional deletion lies in W3 only</td>
+</tr>
+<tr class="odd">
+<td>Different explicit per-copy windows</td>
+<td style="text-align: right;">3/13</td>
+<td style="text-align: right;">1/6</td>
+<td style="text-align: right;">2/7</td>
+<td>All 3 unresolved-origin reads excluded</td>
+</tr>
+</tbody>
+</table>
+<p>The nuclease implementation joins canonicalized merged sequence plus
+multiplicity across runs. The independent fixture recount also verified
+identity by actual read ID. A combined numerator need not equal the sum
+of named-copy numerators when unresolved-origin events are assessable.
+W2 contains one such event. The archived insertion-only, deletion-only,
+substitution-only, insertion-plus-deletion, net-zero and outside-window
+records agreed with these definitions. A selected W2 event count cannot
+be replaced with a W3 count. SCI-03 is a separate counterexample to
+window observability for disjoint intervals.</p>
+<p><strong>Extension.</strong> In the existing secondary-copy fixture,
+independent paired reconstruction and direct counting of complete
+aligned strings gave <strong>8 WT, 7 retained, 6 converted, 5 other, 0
+unresolved</strong> out of 26 routed. Two mosaic reads were quarantined
+upstream. The alternate nucleotide remained at supplied position 140,
+and the original metadata supplied the donor-compatible base. The
+secondary native PE status was blocked. Sorting sequences into these
+mutually exclusive classes does not infer the mechanism of conversion or
+the efficacy of editing naturally occurring copies. ALSP P193S
+experimental source data were unavailable.</p>
+<p><strong>Statistics and controls.</strong> For experimental fractions
+1/10 and 90/100, the unweighted mean was 0.50, pooled fraction 91/110
+and sample SD √0.32. Single-replicate SD is unavailable. For two
+observations of 0 against two of 1, an exact unpaired two-sided test has
+two extremes among six allocations, p = 1/3. Two complete paired blocks
+with equal positive differences have two extremes among four sign flips,
+p = 1/2. These are the smallest attainable two-sided p-values at those
+balanced minima. BH on four valid tests with p-values 0.02, 0.01, 0.90
+and 0.02 returned 0.0266667, 0.0266667, 0.90 and 0.0266667 in input
+order. The code uses declared families and only valid tests. Raising the
+threshold, missing observations, blocked samples and missing/incomplete
+pairs are tracked. Designs require declared replicate identity, valid
+blocks and exchangeability. Distinct labels cannot authenticate
+biological independence. A previously filtered copy population can be
+summarized correctly while remaining an unsuitable efficiency
+comparison.</p>
+<p>An explicitly declared <strong>empty</strong> PCR negative remains in
+inventory and gives an unavailable percentage. An ordinary zero-event
+experiment with a positive assessable denominator gives numerical zero.
+A blocked measurement carries reasons. A missing site stays
+unassessable. Positive-depth negative controls merit the separate role
+exclusion in SCI-04. The GUI exposes counts, denominators, selected
+populations and unavailable states. Its “complete double edit” label can
+be read too broadly outside the method heading. For paired-context and
+aligned outputs it establishes intended bases at A and B only.
+Manuscript captions should state the method and number of independent
+biological samples. No control or uploaded FASTQ authenticates
+independent original molecules.</p>
+<h2 id="scientific-use-by-family">Scientific use by family</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Family</th>
+<th>Exploratory analysis</th>
+<th>Internal laboratory decisions</th>
+<th>Quantitative manuscript figures</th>
+<th>Publication-grade conclusion</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Paired Q30, EPSPS</td>
+<td>Yes, show all indexes and exclusions</td>
+<td>Conditional counts for assay QC</td>
+<td>Descriptive observed-pair counts with physical index, context, both
+denominator and trim hypothesis</td>
+<td>No unconditional editing or copy-efficacy claim</td>
+</tr>
+<tr class="even">
+<td>Exact and four-template</td>
+<td>Recount with independent whole-product evidence</td>
+<td>Restrict to reviewed reads/boundaries</td>
+<td>Descriptive regression under named reference/trim only; resolve
+SCI-01 before routine use</td>
+<td>Whole-product qualification and experimental provenance
+required</td>
+</tr>
+<tr class="odd">
+<td>Native Core PE-reference</td>
+<td>Genuine authenticated native run can support backend-assignment
+analysis</td>
+<td>Eligible synthetic configurations with resolved
+references/windows</td>
+<td>With authenticated experimental run, explicit definition and
+validated input processing</td>
+<td>Historical native PE parity NOT VERIFIED</td>
+</tr>
+<tr class="even">
+<td>Family tolerance</td>
+<td>Explore a named policy and inspect stored sequences</td>
+<td>Reviewed evidence only</td>
+<td>Requires family-specific real qualification and corrected
+reconstruction</td>
+<td>Unqualified for experimental efficiency</td>
+</tr>
+<tr class="odd">
+<td>Aligned sites</td>
+<td>Yes, review ambiguity and actual order</td>
+<td>For site QC after checking plausible placements</td>
+<td>Descriptive, independently audited populations only</td>
+<td>Resolve SCI-02 first</td>
+</tr>
+<tr class="even">
+<td>Copy attribution / polymorphism</td>
+<td>Within-panel stratification and synthetic class checks</td>
+<td>Report unresolved population and independent markers</td>
+<td>EPSPS conditional counts may describe observation; actual ALSP
+unsupported</td>
+<td>No inferred biological-copy efficacy without independent attribution
+evidence</td>
+</tr>
+<tr class="odd">
+<td>Nuclease combined / copy</td>
+<td>Synthetic W2/W3 examples pass</td>
+<td>Single-interval verification only with matched definitions and
+retained origin exclusions</td>
+<td>Historical NbPDS Pool1/Pool2 unsupported</td>
+<td>Fix disjoint-window handling and qualify original experimental
+sources</td>
+</tr>
+<tr class="even">
+<td>Biological summaries / tests</td>
+<td>Arithmetic usable on explicitly curated independent samples</td>
+<td>Verify controls and actual blocks outside the candidate</td>
+<td>Manually verified experimental replicate lists, denominators and
+method strata required</td>
+<td>Fix role handling and validate biological design before automated
+inference</td>
+</tr>
+</tbody>
+</table>
+<h2 id="evidence-inventory-and-qualification-ledger">Evidence inventory
+and qualification ledger</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Evidence class</th>
+<th>Material and result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Independently designed checks</td>
+<td>Raw FASTQ parser, per-pair amplicon position/coverage tests, integer
+reconciliation, allele-column recount, one-gap shift sensitivity,
+fixed-string family distances, allele/merged-ID nuclease joins, raw
+secondary-copy product recount and the five counterexamples. The
+independent FASTQ expected-answer path imports no production
+classifier.</td>
+</tr>
+<tr class="even">
+<td>Existing fixtures rerun</td>
+<td>Four M4 native/paired integration tests, normalized native and
+routed forward/reverse comparisons, extension cohort, two-site synthetic
+Core comparisons, W2/W3/distinct workflows, normal two-site run and
+analyze including zero control, resume and Excel/GUI projection checks.
+Targeted test groups recorded 163, 21 and 359 passes separately. Ten
+nuclease/site workflow and archived-parser tests passed in the isolated
+retry.</td>
+</tr>
+<tr class="odd">
+<td>Developer evidence inspected</td>
+<td>EPSPS barcode ledger, per-bin counts, declared comparator scripts,
+committed reference manifest, normalization and site evidence, nuclease
+core archive, W1–W4 maps and existing M8 allele tables. The archived
+evidence plays a supporting role alongside new runs.</td>
+</tr>
+<tr class="even">
+<td>Fresh real measurements</td>
+<td>Both ALSW panel hypotheses compared pair by pair under both
+revisions. All EPSPS physical indexes and unmatched ends were
+independently tallied. Both 1A mate orders, all recognized in
+forward-first order, and reversed WT-reference order were run on pinned
+Core. Acquisition-order ordinary rows also reconciled to merged read
+IDs.</td>
+</tr>
+<tr class="odd">
+<td>Source-bound synthetic lineage</td>
+<td>Forward/reverse routed fixture retained native target 30/105 and
+exact 20/55, assigned 75 and quarantined 50; each read’s routing
+decision agreed. A separate 40-pair two-site experiment produced
+WT/A-only/B-only/AB of 20/6/8/6; four were full-length exact AB. GUI and
+workbook projections were checked by the fixture.</td>
+</tr>
+<tr class="even">
+<td>Failed attempts / interruptions</td>
+<td>The initial file download awaited the execution environment. An
+initial workflow attempt could not create its account credential on the
+read-only home mount. Four integration cases initially failed there; an
+isolated retry redirected only the installation credential location to a
+private audit directory. Signing and scientific verification were
+executed. A user-namespace mount attempt failed and was abandoned. The
+restarted environment retained the ledger and all completed
+measurements. The report's designated output mount was read-only.</td>
+</tr>
+<tr class="odd">
+<td>Independent calculation boundaries</td>
+<td>The straightforward real exact recount uses fixed physical strand
+and panel positions, conditional on these specific data. The
+reconstructed-string family check accepts retained strings as inputs and
+therefore intentionally reproduces the erroneous family result from
+SCI-01. The local gap search tests equal-score single shifts and does
+not exhaust all globally equivalent placements. No discrepant real
+integer was suppressed.</td>
+</tr>
+<tr class="even">
+<td>Remaining experimental evidence</td>
+<td>Original 15/1,562 filter/read ledger, authenticated EPSPS and ALSW
+sample sheets, guide/extension/nicking/scaffold sequences and
+trim/window settings, actual historical command logs and reference
+definitions, ALSP P193S source, and NbPDS Pool1/Pool2 sources.
+Historical experiments and the independence of biological molecules
+remain NOT VERIFIED.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="release-requirements">Release requirements</h2>
+<ol type="1">
+<li>Correct the competing whole-product boundary decision. Include known
+longer and read-through products, WT/PE length differences and
+two-state/copy collisions. Require agreement among canonical, family,
+four-template and exported measurements about the evidence they actually
+use.</li>
+<li>Propagate canonical eligibility and reason codes through
+supplementary exact displays and exports. Verify the 154/119
+counterexample in stored JSON, TSV, HTML, workbook and GUI.</li>
+<li>Resolve equally scoring site calls across mismatches and gaps. Test
+loss of A evidence while B stays observable, both supplied strands, and
+unexpected/mixed calls. Recheck the two 1A order-specific native
+archives against the corrected site interpretation.</li>
+<li>Check observability on each requested interval. Independently
+reconcile affected-read counts, insertion anchors, cross-boundary
+deletions, unresolved origins and selected window footprints. Recover
+<strong>2/9</strong> and <strong>2/6</strong> in SCI-03 while retaining
+the original W2/W3/distinct contracts.</li>
+<li>Exclude PCR negatives from biological summaries and inference on
+every measurement path. Preserve zero-read controls and populated
+control QC, and test that a role change cannot create a second
+biological replicate. Validate paired blocks and technical-replicate
+provenance against the study design.</li>
+<li>Repeat these tests, genuine backend fixtures, real count ledger and
+display/export checks against the exact proposed replacement revision.
+Document remaining sample-selection bias even where arithmetic passes.
+Keep historical native or named-experiment parity claims pending until
+the missing evidence is supplied.</li>
+</ol>
+<p>The evidence archive contains scripts, fixed-input hashes, fresh
+integer tables, selected native artifacts, workflow and export records,
+and a SHA-256 inventory. The extended run directories retain the
+computational artifacts. Production corrections and PR changes were
+outside the audit.</p>
+<p><strong>Pinned implementation</strong> <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/src/peanalyzer/observability.py#L38">Whole-product
+reconstruction</a> · <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/src/peanalyzer/backend/intended_sites.py#L63">Aligned-site
+classification</a> · <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/src/peanalyzer/nuclease/multicopy.py#L78">Multicopy
+window observability</a> · <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/src/peanalyzer/aggregation.py#L263">Biological
+replicate summaries</a> · <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/src/peanalyzer/gui/scientific_projection.py#L73">Exact
+fraction display</a></p>
+<p><strong>Comparison sources</strong> <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/docs/validation/epsps-real/compare_candidate.py">Original
+3,648-cell comparator</a> · <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/docs/validation/epsps-real/evidence/haplotypes.csv">Original
+real-data ledger</a> · <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/docs/validation/pe-normalization/README.md">Native
+allele and window qualification</a> · <a
+href="https://github.com/jily327/crispresso-pe-pipeline/blob/2f567b88628eeb287bacc9febf3b65b3a00bfc7a/tests/test_multicopy_nuclease.py">Nuclease
+fixture</a></p>
+</body>
+</html>

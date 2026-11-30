@@ -1,0 +1,12 @@
+PEAnalyzer v1.1.0 scientific audit reproducibility notes
+
+Start in a clean audit directory. Verify candidate 2f567b88628eeb287bacc9febf3b65b3a00bfc7a and baseline 25ce3a990ccef9e2daa8937f0c09023498ef4cb5. Use independent clones/worktrees repo/ and baseline/. Place the five original uploads in input/ and unpack the reference ZIP to ref/. Install the candidate's declared Python dependencies and use the digest-pinned CRISPResso2 2.3.4 executable. All audit outputs use new directories. Each original archive is read only. The per-record ALSW tables use one-based pair ordinals.
+
+In an empty working directory with the scripts, create results/ before running:
+  python recount.py
+  python sensitivity.py
+The Python standard-library expected-answer path uses no candidate classifier. For candidate-side EPSPS run repo/docs/validation/epsps-real/compare_candidate.py with input/ and candidate/. For actual ALSW calls run repo/docs/validation/v110-forward/compare_alsw.py under each source tree as PYTHONPATH, with outputs results/alsw_candidate.csv.gz and results/alsw_baseline.csv.gz respectively. Then run python compare.py. These real-data comparisons share the explicit reference, trim and method contracts.
+
+Counterexamples: set AUD to the absolute new audit directory and M3_CORE_EXECUTABLE to the digest-pinned peanalyzer-crispresso wrapper. Put the candidate's src and tests directories on PYTHONPATH. Run dimer.py, gap.py, disjoint.py, controls.py, control_workflow.py, and gate.py separately. They create new named directories; use empty destinations. gap.py requires the unpacked reference manifest. controls.py uses abstract M5 records; control_workflow.py uses the complete nuclease workflow. dimer.py locates the 248-base read geometry and compares with known source-fragment truth. The only host configuration adjustment on the audit machine was a process-local relocation of the recovery signing key. The included env and hostshim record that installation-specific choice; on a normal writable host no override is required. Never copy credentials between machines. No signing keys are included.
+
+Fresh actual-side checkpoints, native detailed tables for selected runs, source hashes, original-process logs including the initial environmental failure, per-bin integers, and counterexample outputs are supplied. Full input FASTQs remain separate from this bundle. The HTML report gives measurement definitions, interpretation, limitations, all five counterexamples, and release requirements. Unpack and verify with sha256sum -c SHA256SUMS.

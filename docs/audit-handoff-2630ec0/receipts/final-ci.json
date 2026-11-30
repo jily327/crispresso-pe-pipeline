@@ -1,0 +1,34 @@
+{
+  "head": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+  "status": "success",
+  "url": "https://github.com/jily327/crispresso-pe-pipeline/actions/runs/46215750303",
+  "counts": {
+    "tests": 2248,
+    "skipped": 127,
+    "errors": 0,
+    "failures": 0,
+    "passed": 2121
+  },
+  "additional_opt_in_cases": [
+    {
+      "module": "tests.test_nuclease_failure_retention",
+      "test": "test_post_core_failure_preserves_inputs_outputs_and_replay[multi-W2-peanalyzer.nuclease.backend-parse_nuclease_child-names2]",
+      "reason": "requires actual pinned Core output"
+    },
+    {
+      "module": "tests.test_nuclease_failure_retention",
+      "test": "test_post_core_failure_preserves_inputs_outputs_and_replay[multi-W2-peanalyzer.nuclease.multicopy-calculate-names3]",
+      "reason": "requires actual pinned Core output"
+    },
+    {
+      "module": "tests.test_nuclease_failure_retention",
+      "test": "test_post_core_failure_preserves_inputs_outputs_and_replay[multi-W2-peanalyzer.nuclease.native_panel-extract_native-names1]",
+      "reason": "requires actual pinned Core output"
+    },
+    {
+      "module": "tests.test_nuclease_failure_retention",
+      "test": "test_post_core_failure_preserves_inputs_outputs_and_replay[single-W2-peanalyzer.nuclease.backend-parse_nuclease_child-names0]",
+      "reason": "requires actual pinned Core output"
+    }
+  ]
+}

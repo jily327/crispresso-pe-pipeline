@@ -1,0 +1,44 @@
+{
+  "audited_source": "2f567b88628eeb287bacc9febf3b65b3a00bfc7a",
+  "baseline_v101": "25ce3a990ccef9e2daa8937f0c09023498ef4cb5",
+  "bytes": 49799629,
+  "checked_utc": "2026-11-29T08:36:06+00:00",
+  "files": 2197,
+  "first_corrected_source": "81c21c8b7dc536a6e2d1a22d446008407f625415",
+  "independent_checks": {
+    "distinct_last_first_parent_change_commits": 73,
+    "git_archive_file_sha256_matched": 2197,
+    "historical_path_names_absent_from_snapshot": 14,
+    "last_first_parent_change_blobs_and_modes_matched": 2197,
+    "raw_payloads_copied_to_handoff": 0,
+    "remote_blob_paths_modes_sizes_and_object_ids_matched": 2197,
+    "remote_recursive_tree_truncated": false
+  },
+  "indices": {
+    "coverage.tsv": "f2bbb277cd72008fd2415a3ae6bea2dffc1447d900634d83d2a19319ebdc0a11",
+    "ledgers-and-exceptions.tsv": "032e536d8a9972f91b294a359b4b41f16fd5dc98a221d39a2d3c143b1359aa34",
+    "tests-and-fixtures.tsv": "9c33bd457afdb58138402ea0dde09f04feb898871bdf7b86ea507870bb13393a",
+    "tracked-files.tsv": "02a61e81fd8fee5e90fa661e327c3a457abdf99fe5b5c2a6be92a3436885c59b"
+  },
+  "ledger_and_exception_index_files": 130,
+  "local_evidence_commit": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+  "local_evidence_tree": "47e47c0bef6410f3e02005aee70819f4ef2eb886",
+  "pull_request": {
+    "baseRefName": "main",
+    "headRefName": "feat/v1.1.0-scientific-analysis-upgrade",
+    "headRefOid": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+    "number": 17,
+    "state": "OPEN",
+    "url": "https://github.com/jily327/crispresso-pe-pipeline/pull/17"
+  },
+  "remote_commit": {
+    "sha": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+    "tree": "47e47c0bef6410f3e02005aee70819f4ef2eb886"
+  },
+  "remote_pull_head_ref": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+  "test_and_fixture_index_files": 226,
+  "test_support_files": 109,
+  "tested_source": "2630ec0344580dd02dedcba903bd9a58176804d5",
+  "unique_blobs": 1804,
+  "validation_files": 1880
+}
