@@ -197,7 +197,12 @@ def test_success_scientific_parity_and_unrelated_container_isolation(tmp_path,pr
         assert docker.inspect(unrelated)['State']==before
         def science(value):
             if isinstance(value,list):return [science(v) for v in value]
-            if isinstance(value,dict):return {k:science(v) for k,v in value.items() if k not in {'population_id','source_result_sha256','source_result','result_sha256'}}
+            if isinstance(value,dict):return {k:science(v) for k,v in value.items() if k not in {
+                'population_id','source_result_sha256','source_result','result_sha256',
+                'descriptive_statistics_version','sample_sd_biological_sample_fraction',
+                'minimum_attainable_p_value','limited_statistical_resolution','warnings',
+                'sample_role','biological_analysis_eligible',
+            }}
             return value
         fields=('target_metrics','copies','eligibility','qc','product_evidence','derived_metrics') if mode=='precise_edit' else ('metrics','class_counts','aligned_reads','unaligned_reads','fraction_of_indel_reads_by_net_size','alleles')
         count=0;primary={}

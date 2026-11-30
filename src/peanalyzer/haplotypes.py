@@ -298,7 +298,17 @@ def measure_sample(sample, panel, trims, is_control):
             if full:
                 state_fc, copy_fc = full
                 if copy_fc is not None and len(panel.sites) > 1:
-                    copy_fc = marker_copy((left, right), panel, qualities=mate_quals)
+                    if not panel.markers:
+                        copy_fc = None
+                    else:
+                        t_len = len(next(t for t, ids in panel.templates.items() if any(c == copy_fc for c, _ in ids)))
+                        for m_start, region in zip(panel.marker_starts, panel.markers):
+                            varying = [m_start + idx for idx in range(MARKER_LENGTH) if len({m[idx] for m in region.values()}) > 1]
+                            if any((pos < len(left) and mate_quals[0][pos] < 33 + MIN_PHRED)
+                                   or (pos >= t_len - len(right) and mate_quals[1][pos - (t_len - len(right))] < 33 + MIN_PHRED)
+                                   for pos in varying):
+                                copy_fc = None
+                                break
                 full_hits.append((state_fc, copy_fc))
             for site, motifs in panel.single_contexts.items():
                 call1 = single_site_call(left, mate_quals[0], motifs)
