@@ -88,3 +88,15 @@ Entries are appended in chronological order, including failed attempts and rejec
   - Both pass in isolation on the same code (17/17). Neither test was modified. The frozen-source run below is the
     only full run used as evidence.
 - Focused related suites on the current code: 820 passed, 1 skipped (requires CRISPResso).
+
+## 2026-11-30 Source freeze and fresh evidence
+- Source frozen at `661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43`; no `src/` or `tests/` change after it.
+- Full default suite once: 2,317 tests, 2,190 passed, 127 skipped (all genuine-backend/Docker opt-in; inventory in
+  `skipped-tests.json`), 0 failed, 0 errors, 19 min. The JUnit file is retained locally; only its SHA-256 is
+  published (it records the container hostname).
+- `package_code_sha256` = `0b6b006378b7700376066eb86e00ca8a7389168c2539982781ae64c5e36df088` (method:
+  `peanalyzer.workflow.software_identity()`), equal in the clean build worktree and the test checkout. Wheel and
+  sdist built with `pyproject-build --no-isolation`; 122/122 non-dist-info wheel entries byte-identical to source.
+  Wheel reproducibility across builds was not tested.
+- Frontend after freeze: Vitest 66/66, `tsc --noEmit` exit 0.
+- The evidence commit that follows changes only `docs/validation/remediation-r3/`.

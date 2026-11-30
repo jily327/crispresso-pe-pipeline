@@ -1,0 +1,174 @@
+{
+  "contract": "source-bound-evidence-v1",
+  "statement": "Development evidence for this branch only. Not a release qualification.",
+  "branch": "fix/v1.1.0-r3-native-isolation",
+  "tested_revision": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43",
+  "base_revision": "abbae9a5fd8a31333e15eb2ad9eb3e1034db0cb1",
+  "package_code_sha256": "0b6b006378b7700376066eb86e00ca8a7389168c2539982781ae64c5e36df088",
+  "package_code_sha256_method": "peanalyzer.workflow.software_identity()",
+  "package": {
+    "built_from": "clean git worktree of the tested revision (pyproject-build --no-isolation)",
+    "files": {
+      "crispresso_pe_pipeline-1.1.0-py3-none-any.whl": {
+        "bytes": 432550,
+        "sha256": "bb3c98145c5cf7387f48b1be60364d17e9a1bb843db96cd52e2d0b523331090d"
+      },
+      "crispresso_pe_pipeline-1.1.0.tar.gz": {
+        "bytes": 3547005,
+        "sha256": "a9fdcb7b89b93852e45ac725ad22f8105f72c7843da99c69e7445c48e3f0acf4"
+      }
+    },
+    "wheel_entries_compared_to_source": 122,
+    "wheel_entries_differing": 0
+  },
+  "environment": {
+    "os": "Linux container",
+    "python": "3.12.3",
+    "node": "v22.23.4",
+    "docker_daemon": "UNAVAILABLE",
+    "crispresso": "UNAVAILABLE",
+    "chromium_e2e": "NOT RUN"
+  },
+  "fresh": [
+    {
+      "freshness": "FRESH",
+      "revision": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43",
+      "package_code_sha256": "0b6b006378b7700376066eb86e00ca8a7389168c2539982781ae64c5e36df088",
+      "claim": "Default Python suite, run once after source freeze",
+      "executed_at": "2026-11-30T07:57:21Z",
+      "ended_at": "2026-11-30T08:16:34Z",
+      "command": "python -m pytest -q -p no:cacheprovider --tb=short --junitxml=full.xml tests",
+      "scope": "tests/ (default selection)",
+      "inputs": {
+        "source_tree": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43"
+      },
+      "outputs": {
+        "junit_sha256": "9abd2d1041cebb324d52fdad793480bef947bb115c18d49a47b6b2cb1c7fa720"
+      },
+      "result": {
+        "tests": 2317,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 127,
+        "passed": 2190
+      },
+      "skip_inventory": "skipped-tests.json"
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43",
+      "package_code_sha256": "0b6b006378b7700376066eb86e00ca8a7389168c2539982781ae64c5e36df088",
+      "claim": "Frontend Vitest and TypeScript check (frontend source unchanged on this branch)",
+      "executed_at": "2026-11-30T08:16:59Z",
+      "command": "npm ci; npm test; npx --no-install tsc --noEmit",
+      "scope": "frontend/",
+      "result": {
+        "vitest_files": 10,
+        "vitest_tests_passed": 66,
+        "tsc_exit": 0
+      },
+      "outputs": {
+        "log_sha256": "e7307ce946303f044f2f52248f26442477e0159074fc4b325f3a10709187e84f"
+      }
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43",
+      "package_code_sha256": "0b6b006378b7700376066eb86e00ca8a7389168c2539982781ae64c5e36df088",
+      "claim": "Normal-path byte identity vs abbae9a on one fixed archive fixture",
+      "executed_at": "2026-11-30 (pre-freeze working tree; production source identical to the tested revision)",
+      "scope": "collect_metrics + native_runs + measurement exports (archive fixture)",
+      "outputs": {
+        "before": "evidence/normal_path_fixed_abbae9a5.json",
+        "after": "evidence/normal_path_fixed_new.json"
+      },
+      "result": "IDENTICAL (git_dirty masked)"
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43",
+      "package_code_sha256": "0b6b006378b7700376066eb86e00ca8a7389168c2539982781ae64c5e36df088",
+      "claim": "R3-02/R3-04 audit probe before/after",
+      "executed_at": "2026-11-30 (pre-freeze working tree; production source identical to the tested revision)",
+      "outputs": {
+        "evidence": "evidence/r3-02_r3-04_audit_probe_old_vs_new.txt"
+      },
+      "result": "see README \u00a74"
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43",
+      "package_code_sha256": "0b6b006378b7700376066eb86e00ca8a7389168c2539982781ae64c5e36df088",
+      "claim": "R3-01 regression test discriminates 20479cf from 1b8f50d/abbae9a",
+      "executed_at": "2026-11-30 (pre-freeze working tree; production source identical to the tested revision)",
+      "outputs": {
+        "evidence": "evidence/r3-01_cross_revision.txt"
+      },
+      "result": "fails at 20479cf (2), passes at abbae9a and here"
+    }
+  ],
+  "historical": [
+    {
+      "freshness": "HISTORICAL",
+      "claim": "37/37 Chromium E2E PASS (viewer 20, run 6, recovery 8, practical 3)",
+      "revision": "20479cfa1735fe4e4b3228826302fa541c7c3dfd",
+      "package_code_sha256": "2d4031738ca9e0e2b5bfccecb7027532cc0f07b1b78cd8390563ac00ff69de5e",
+      "source": "../remediation-r2/browser-summary.json",
+      "qualifies_this_revision": false,
+      "note": "Predates 1b8f50d and this branch; preserved unchanged and not attached to this revision."
+    },
+    {
+      "freshness": "HISTORICAL",
+      "claim": "20 standalone CRISPResso 2.3.4 replays, 1,240 matched integers",
+      "revision": "1b8f50d3fc535d60ec9bf15d4b3256c3d1afa952 (asserted; receipts carry no per-entry revision)",
+      "source": "../remediation-r2/native-parity.json",
+      "qualifies_this_revision": false,
+      "note": "Collected with the pre-R3-03 collector; raw artifacts not published (R3-05)."
+    },
+    {
+      "freshness": "HISTORICAL",
+      "claim": "Round 2 default suite 2,130 passed / 127 skipped",
+      "revision": "1b8f50d3fc535d60ec9bf15d4b3256c3d1afa952",
+      "source": "../remediation-r2/qualification.json",
+      "qualifies_this_revision": false
+    }
+  ],
+  "reverified": [],
+  "pending": [
+    {
+      "freshness": "PENDING",
+      "claim": "Genuine CRISPResso 2.3.4 managed workflows on the final integrated revision (opt-in integration suites)",
+      "reason": "No Docker daemon in this environment"
+    },
+    {
+      "freshness": "PENDING",
+      "claim": "Fresh standalone replays collected with the hardened collector and a declared expected inventory",
+      "reason": "No Docker daemon; no managed workspaces"
+    },
+    {
+      "freshness": "PENDING",
+      "claim": "Chromium E2E (37 cases) on the final integrated revision",
+      "reason": "Requires genuine-backend fixtures"
+    },
+    {
+      "freshness": "PENDING",
+      "claim": "Docker runtime integration tests",
+      "reason": "No Docker daemon"
+    },
+    {
+      "freshness": "PENDING",
+      "claim": "Real experimental FASTQs (EPSPS, ALSW, ALSP P193S, NbPDS)",
+      "reason": "Private data not available; not published"
+    },
+    {
+      "freshness": "PENDING",
+      "claim": "Windows/WSL/Docker Desktop deployment",
+      "reason": "Not available"
+    },
+    {
+      "freshness": "PENDING",
+      "claim": "Standard profile on genuine backend output end to end",
+      "reason": "Covered offline only (committed CRISPResso archive)"
+    }
+  ]
+}

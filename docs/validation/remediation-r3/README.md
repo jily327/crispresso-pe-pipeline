@@ -161,7 +161,7 @@ The parity evidence published in Round 2 was produced by the old collector. It h
 
 ## 8. Tests and skip inventory
 
-The numbers are in [`qualification.json`](qualification.json) under `fresh` (full suite run once after the source freeze). The skip inventory is in [`skipped-tests.json`](skipped-tests.json): Docker, real-backend, Chromium and other opt-in tests skip here because no Docker daemon, CRISPResso executable or browser fixtures are available. No assertion in an existing test was modified or weakened. The five new test files add 60 tests.
+Full default suite, run once after the source was frozen at `661d1b9`: **2,317 tests, 2,190 passed, 127 skipped, 0 failed, 0 errors**. For comparison, Round 2 had 2,257 tests: 2,130 passed and 127 skipped, so the skip count is unchanged. Frontend: Vitest 66/66 and `tsc --noEmit` exit 0; the frontend source is unchanged. The package was built from a clean worktree: `package_code_sha256` `0b6b0063…df088`, and 122/122 wheel entries are byte-identical to source. All of this is in [`qualification.json`](qualification.json) under `fresh`. The skip inventory is in [`skipped-tests.json`](skipped-tests.json): Docker, real-backend, Chromium and other opt-in tests skip here because no Docker daemon, CRISPResso executable or browser fixtures are available. No assertion in an existing test was modified or weakened. The five new test files add 60 tests.
 
 ## 9. Ledger
 
