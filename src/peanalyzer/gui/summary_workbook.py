@@ -169,6 +169,7 @@ def _write_pe_summary(workbook, root, view, plan, sample_order):
         ('Verified source snapshot', view.snapshot_id),
         ('Metric sources', '\n'.join(sorted({o.source.name + ' SHA-256 ' + o.source.sha256 for o in observations.values()}))),
         ('Control and technical samples', 'Non-biological controls (PCR/no-template blanks and technical replicates) are excluded from Summary and reported in Control and technical QC.'),
+        ('Analysis profile', getattr(view, 'analysis_profile', 'advanced')),
     ]:
         row = definitions.max_row + 1 if definitions.cell(1, 1).value is not None else 1
         literal(definitions.cell(row, 1), name)

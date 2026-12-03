@@ -181,6 +181,8 @@ def options_from_plan(plan, *, crispresso=None, runtime_digest=None):
         runtime_digest=runtime_digest or plan.backend_identity.runtime_digest,title=plan.normalized_options['title'])
     prep=plan.normalized_options['preparation']
     options.update(analysis_r1_trim_5p=prep['r1_analysis_trim_5p'],analysis_r2_trim_5p=prep['r2_analysis_trim_5p'])
+    if 'analysis_profile' in plan.normalized_options:
+        options['analysis_profile']=plan.normalized_options['analysis_profile']
     if plan.mode=='run':options.update(r1=Path(plan.inputs['r1'].source_path),r2=Path(plan.inputs['r2'].source_path))
     else:options['demux_root']=Path(plan.normalized_options['external_demux'])
     return options

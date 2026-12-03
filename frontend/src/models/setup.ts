@@ -9,6 +9,7 @@ export interface DraftContent {
   demux: string | null;
   samples: Array<DraftSample>;
   analysis_mode: "precise_edit" | "indel_nuclease" | null;
+  analysis_profile: "standard" | "advanced" | null;
   targets: Array<PETargetDraft | NucleaseTargetDraft>;
   library_profile: "qi_hitom_v1" | "custom";
   min_analyzable_reads: string;
@@ -86,6 +87,7 @@ export interface PlanPreview {
   executable: false;
   analysis_name: string;
   analysis_mode: "precise_edit" | "indel_nuclease";
+  analysis_profile: "standard" | "advanced";
   source_mode: "run" | "analyze";
   sample_count: string;
   sample_ids: Array<string>;

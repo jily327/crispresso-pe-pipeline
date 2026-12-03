@@ -223,8 +223,9 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
         s=StageManifest.model_validate(read(ref.path))
         stages.append(Stage(stage_id=stage_id,label=('Single-copy identity check' if len(plan.targets)==1 else 'Copy marker assessment') if mode=='indel_nuclease' and s.node.stage_kind=='routing' else s.node.stage_kind,
             status=s.status,history='reused' if stage_id in manifest.session.reused_stages else 'executed',signature=s.stage_signature_sha256,started_at=s.started_at,ended_at=s.ended_at))
+    analysis_profile = plan.normalized_options.get('analysis_profile', 'advanced')
     provenance = fields(dict(viewer_version=__version__,source_software=manifest.software_identity.model_dump(),
-        analysis_mode=mode,observed_CRISPResso_version=plan.backend_identity.version,declared_qualified_runtime=plan.backend_identity.runtime_digest,
+        analysis_mode=mode,analysis_profile=analysis_profile,observed_CRISPResso_version=plan.backend_identity.version,declared_qualified_runtime=plan.backend_identity.runtime_digest,
         observed_executable=plan.backend_identity.executable,observed_executable_sha256=plan.backend_identity.executable_sha256,
         runtime_provenance='Image identity unverified; the qualified digest is a declaration, not attestation. Executable hash may identify a wrapper only.',
         sample_role_policy=stats.provenance.invocation_parameters.get('biological_role_policy') or 'PRE_POLICY_ARCHIVE',
@@ -237,7 +238,7 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
             if isinstance(filename, str) and Path(filename).name == filename and filename.endswith('.html'):
                 parent = Path(source.name).parent
                 native = native or any((base/filename).as_posix() in sources for base in (parent,parent.parent))
-    return WorkspaceView(workspace_id=workspace_id,label=title,snapshot_id=snapshot_id,mode=mode,targets=plan.expected_targets,
+    return WorkspaceView(workspace_id=workspace_id,label=title,snapshot_id=snapshot_id,mode=mode,analysis_profile=analysis_profile,targets=plan.expected_targets,
         contracts=sorted(contracts),pre_policy_archive=not has_role_policy,
         observations=sorted(observations,key=lambda o:(o.sample_id,o.series_id,o.observation_id)),groups=groups,contrasts=contrasts,
         minimum_biological_replicates=stats.provenance.invocation_parameters.get('minimum_biological_replicates'),

@@ -128,8 +128,18 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
                 inputs[role] = input_record(external / record.path, role, snapshot=False)
         if any(Path(i.source_path).is_relative_to(root) for i in inputs.values()):
             raise WorkflowError('EXTERNAL_INPUT_PROTECTION', 'input files cannot be inside the workflow workspace')
-        if analysis_profile == 'standard' and any(t.analysis_mode != 'precise_edit' for t in target_rows):
-            raise WorkflowError('INVALID_OPTIONS', 'the standard analysis profile applies to precise_edit targets only')
+        if analysis_profile == 'standard':
+            for t_name in expected_targets:
+                group = [t for t in target_rows if t.target_name == t_name]
+                if group[0].analysis_mode == 'indel_nuclease':
+                    if len(group) > 1:
+                        raise WorkflowError('INVALID_OPTIONS',
+                            f'Target {t_name}: multi-copy indel_nuclease panels require the advanced analysis profile for flanking-marker reconciliation')
+                else:
+                    from peanalyzer.pe_reference import native_reference
+                    if any(native_reference(t).error is not None for t in group):
+                        raise WorkflowError('INVALID_OPTIONS',
+                            f'Target {t_name}: native prime-editing reference construction is not supported across all copies (e.g. pegRNA extension copy polymorphism); select the advanced analysis profile')
         trims = PreparationConfig(r1_analysis_trim_5p=analysis_r1_trim_5p, r2_analysis_trim_5p=analysis_r2_trim_5p)
         if (analysis_r1_trim_5p is None) != (analysis_r2_trim_5p is None):
             raise WorkflowError('INVALID_OPTIONS', 'supply both analysis trim sizes')
@@ -200,7 +210,7 @@ def inputs_for(plan, node):
 PROFILE_GATE = dict(contract='analysis-profile-v1', analysis_profile='standard',
                     reason_codes=['ADVANCED_ANALYSIS_NOT_REQUESTED'],
                     not_executed=['copy_routing', 'copy_core', 'extension_alleles', 'raw_pair_reconstruction',
-                                  'population_observability', 'intended_sites'])
+                                  'population_observability', 'raw_pair_intended_sites'])
 
 
 def standard_profile(plan):
@@ -336,22 +346,28 @@ def validate_stage(plan, node, status, *, output_override=None):
             from peanalyzer.sample_qc import validate_qc
             validate_qc(plan, node, result, output)
         site_targets = targets_for(plan, node)
-        profile = (result.anchor_evidence.get('analysis_profile', 'advanced')
-                   if site_targets[0].analysis_mode == 'precise_edit' else None)
-        if profile is not None and profile != plan.normalized_options.get('analysis_profile', 'advanced'):
+        expected_profile = plan.normalized_options.get('analysis_profile', 'advanced')
+        if site_targets[0].analysis_mode == 'precise_edit':
+            profile = result.anchor_evidence.get('analysis_profile', 'advanced')
+        elif getattr(result, 'metric_contract_version', None) == 'indel-nuclease-v1':
+            profile = result.provenance.execution.get('analysis_profile', 'advanced')
+        elif getattr(result, 'metric_contract_version', None) == 'indel-nuclease-multicopy-v1':
+            profile = 'advanced'
+        else:
+            profile = expected_profile
+        if profile != expected_profile:
             raise WorkflowError('METRICS_PROFILE_MISMATCH', node.stage_id)
         if ('orientation_contract' in plan.normalized_options['routing_policy_identity']
                 and site_targets[0].analysis_mode == 'precise_edit' and result.qc.prepared_input_reads):
             from peanalyzer.workflow_sites import two_substitutions, verify_workflow_sites
             site_failed = 'intended_sites' in result.anchor_evidence.get('supplementary_failures', {})
-            if profile == 'standard' or site_failed:
-                # Not requested, or an isolated recorded supplementary failure:
-                # no site document may be present or bound.
+            if site_failed or not two_substitutions(site_targets):
                 if (output / 'intended_sites.json').exists() or 'intended_sites.json' in result.provenance.artifacts:
                     raise WorkflowError('SITE_MEASUREMENT_STATE_MISMATCH', node.stage_id)
-            elif two_substitutions(site_targets):
+            else:
                 verify_workflow_sites(output, result, site_targets,
-                    require_canonical=plan.normalized_options.get('native_runs_contract') == 'native-runs-v1')
+                    require_canonical=plan.normalized_options.get('native_runs_contract') == 'native-runs-v1',
+                    expected_profile=profile)
         if plan.normalized_options.get('native_runs_contract') == 'native-runs-v1':
             from peanalyzer.backend.native_runs import verify_native_runs
             verify_native_runs(output, node.sample_id, node.target_name, site_targets,
@@ -467,7 +483,8 @@ def execute_stage(plan, node, completed, argv):
             if policies is not None:raise WorkflowError('PE_POLICIES_IN_NUCLEASE_MODE',node.stage_id)
             publish_metrics(plan,node,run_nuclease_metrics,analysis_root=root/'analysis',sample_id=node.sample_id,targets=targets_for(plan,node),
                 analysis_id='m7-'+digest([node.sample_id,node.target_name]),
-                runtime_digest=plan.backend_identity.runtime_digest)
+                runtime_digest=plan.backend_identity.runtime_digest,
+                **({'analysis_profile': 'standard'} if standard_profile(plan) else {}))
             return status,reasons
         publish_metrics(plan,node,run_metrics,analysis_root=root / 'analysis', sample_id=node.sample_id, targets=targets_for(plan,node),
             analysis_id='m7-' + digest([node.sample_id, node.target_name]),

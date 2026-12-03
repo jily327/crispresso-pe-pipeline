@@ -73,14 +73,12 @@ def site_observations(result, sample, result_path, manifest_directory, snapshots
     source = Path(relpath(path, manifest_directory)).as_posix()
     observed = []
     blocked = raw["status"] == "BLOCKED"
-    if raw["status"] not in ("ASSESSED", "NO_CALLABLE_SITE_PAIRS", "EMPTY_NEGATIVE_CONTROL", "EMPTY_SAMPLE", "BLOCKED"):
+    standard = raw.get("analysis_profile") == "standard"
+    if raw["status"] not in ("ASSESSED", "REPORTABLE", "NOT_ASSESSABLE", "NO_CALLABLE_SITE_PAIRS", "EMPTY_NEGATIVE_CONTROL", "EMPTY_SAMPLE", "BLOCKED"):
         raise AggregationError("Unknown two-site assessment status")
     if blocked and not raw.get("reason_codes"):
         raise AggregationError("Blocked two-site assessment requires a reason")
     if not blocked:
-        from peanalyzer.haplotypes import FLANK, MARKER_LENGTH, MIN_PHRED
-        if (raw["site_min_phred"], raw["copy_marker_length"], raw["site_flank_length"]) != (MIN_PHRED, MARKER_LENGTH, FLANK):
-            raise AggregationError("Two-site assay parameters differ from the declared method")
         evidence = result.product_evidence.get("target")
         if not evidence:
             raise AggregationError("Two-site source requires authenticated target definitions")
@@ -90,8 +88,15 @@ def site_observations(result, sample, result_path, manifest_directory, snapshots
         if (sha256(canonical(copies).encode()) != raw["reference_panel_sha256"]
                 or coordinates != raw["site_coordinates_0based"] or any(len(v) != 2 for v in coordinates.values())):
             raise AggregationError("Two-site reference panel or original coordinates differ from M4 evidence")
-        signature = canonical({k: raw[k] for k in ("site_coordinates_0based", "copy_marker_starts_0based",
-            "reference_panel_sha256", "site_min_phred", "copy_marker_length", "site_flank_length","analysis_trim_5p")})
+        if standard:
+            signature = canonical({k: raw[k] for k in ("analysis_profile", "site_coordinates_0based",
+                                                       "reference_panel_sha256", "analysis_trim_5p")})
+        else:
+            from peanalyzer.haplotypes import FLANK, MARKER_LENGTH, MIN_PHRED
+            if (raw["site_min_phred"], raw["copy_marker_length"], raw["site_flank_length"]) != (MIN_PHRED, MARKER_LENGTH, FLANK):
+                raise AggregationError("Two-site assay parameters differ from the declared method")
+            signature = canonical({k: raw[k] for k in ("site_coordinates_0based", "copy_marker_starts_0based",
+                "reference_panel_sha256", "site_min_phred", "copy_marker_length", "site_flank_length","analysis_trim_5p")})
         if methods_by_target.setdefault(result.target_id, signature) != signature:
             raise AggregationError("Two-site assay or reference panel differs across biological samples")
     base = subset(sample, BiologicalSample).model_dump()
@@ -100,6 +105,18 @@ def site_observations(result, sample, result_path, manifest_directory, snapshots
     for method in METHODS:
         backend = method == "core_alleles"
         if backend and not raw.get("backend"):
+            continue
+        if standard and not backend:
+            for copy in [None, *sorted(result.copies)]:
+                for outcome in OUTCOMES:
+                    observed.append(Observation(**base, sample_id=result.sample_id, target_name=result.target_id,
+                        metric_name=f"intended_sites.{method}.{outcome}", copy_name=copy, routing_conditioned=copy is not None,
+                        population_scope="target_all_prepared" if copy is None else "confident_copy",
+                        population_id=sha256(canonical([checksum, method, copy]).encode()),
+                        policy_id=None, policy_definition=None, status="NOT_ASSESSABLE",
+                        numerator=None, denominator=None, fraction=None,
+                        reason_codes=["ADVANCED_ANALYSIS_NOT_REQUESTED"],
+                        analysis_id=result.analysis_id, metric_contract_version=CONTRACT, source_result=source))
             continue
         group = None if blocked else raw["backend" if backend else method]
         if backend and group is not None:

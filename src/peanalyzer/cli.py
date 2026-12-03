@@ -84,8 +84,8 @@ def main(argv: list[str] | None = None) -> int:
         workflow.add_argument("--analysis-r1-trim-5p", type=int)
         workflow.add_argument("--analysis-r2-trim-5p", type=int)
         workflow.add_argument("--analysis-profile", choices=["advanced", "standard"], default="advanced",
-                              help="standard: CRISPResso-native target measurement only (precise_edit); "
-                                   "advanced (default): standard plus raw-pair, copy-routing and site analyses")
+                              help="standard: CRISPResso2-based native and allele-table analysis (supported precise_edit and single-reference indel_nuclease); "
+                                   "advanced (default for CLI): standard plus raw-pair verification, copy routing and multi-copy reconciliation")
         workflow.add_argument("--resume", action="store_true")
         workflow.add_argument("--force", action="append", default=[], choices=["demux", "analysis", "routing", "metrics", "statistics", "report", "all"])
     args = parser.parse_args(argv)

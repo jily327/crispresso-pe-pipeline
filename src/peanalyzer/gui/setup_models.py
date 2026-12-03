@@ -69,6 +69,7 @@ class DraftContent(Model):
     demux: str | None = None
     samples: list[DraftSample] = Field(default_factory=list)
     analysis_mode: Literal['precise_edit', 'indel_nuclease'] | None = None
+    analysis_profile: Literal['standard', 'advanced'] | None = None
     targets: list[PETargetDraft | NucleaseTargetDraft] = Field(default_factory=list)
     library_profile: Literal['qi_hitom_v1', 'custom'] = 'qi_hitom_v1'
     min_analyzable_reads: str = '100'
@@ -119,6 +120,7 @@ class PlanPreview(Model):
     executable: Literal[False] = False
     analysis_name: str
     analysis_mode: Literal['precise_edit', 'indel_nuclease']
+    analysis_profile: Literal['standard', 'advanced'] = 'advanced'
     source_mode: Literal['run', 'analyze']
     sample_count: str
     sample_ids: list[str]

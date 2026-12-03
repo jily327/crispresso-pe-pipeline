@@ -56,10 +56,13 @@ def site_panels(raw, source, sample, target, *, canonical_record=None, replay_le
     selective_reasons = ([] if replay_legacy else
                          sorted(r for r in (exact or {}).get('reason_codes', ()) if r in SELECTIVE_OBSERVABILITY_REASONS))
     copy_gates = {} if replay_legacy else raw.get('copy_eligibility', {})
-    panels = [panel(sample, target, 'Two-site read-pair assessment', 'Combined target', status, source,
-                    reasons=raw.get('reason_codes', ()),
-                    definition='Forward mate is relative to the supplied WT amplicon. Counts describe observed read pairs.',
-                    evidence={k: raw[k] for k in ('input_pairs', 'declared_negative_control', 'site_orientation',
+    standard = raw.get('analysis_profile') == 'standard'
+    panels = [panel(sample, target, 'Two-site read-pair assessment', 'Combined target',
+                    'NOT_ASSESSABLE' if standard and status != 'BLOCKED' else status, source,
+                    reasons=['ADVANCED_ANALYSIS_NOT_REQUESTED'] if standard and status != 'BLOCKED' else raw.get('reason_codes', ()),
+                    definition=('Standard profile runs CRISPResso aligned-allele site calling only; independent paired-Q30 and full-template raw-pair pipelines require Advanced.'
+                                if standard else 'Forward mate is relative to the supplied WT amplicon. Counts describe observed read pairs.'),
+                    evidence={k: raw[k] for k in ('analysis_profile', 'input_pairs', 'declared_negative_control', 'site_orientation',
                               'site_exclusions', 'full_template_exclusions', 'site_coordinates_0based', 'analysis_trim_5p',
                               'copy_marker_starts_0based', 'site_flank_length', 'site_min_phred', 'backend_input_order',
                               'diagnostic', 'reference_panel_sha256') if k in raw})]

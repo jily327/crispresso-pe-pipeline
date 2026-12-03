@@ -59,3 +59,20 @@ test('zero-pair raw pool blocks Review with an input error',async({page})=>{
   await expect(page.getByLabel('Pool R1')).toHaveAttribute('aria-invalid','true');
   await expect(page.getByRole('region',{name:'Validated plan preview'})).toHaveCount(0);
 });
+test('Standard profile is default and unsupported multi-copy nuclease requires explicit switch to Advanced',async({page})=>{
+  await start(page,'nuclease');await page.getByLabel(/Quantification window coordinates/).fill('0-0');
+  await page.getByRole('button',{name:'Add copy',exact:true}).click();
+  await page.locator('[id="targets.1.target_name"]').fill('T1');
+  await page.locator('[id="targets.1.copy_name"]').fill('copy2');
+  await page.locator('[id="targets.1.wt_sequence"]').fill(fields().targets[0].wt_sequence);
+  await page.locator('[id="targets.1.quantification_window_coordinates"]').fill('0-0');
+  await configuration(page);
+  await page.getByRole('button',{name:'Validate & Review'}).click();
+  await expect(page.locator('#analysis_profile')).toBeFocused();
+  await expect(page.getByRole('radio',{name:/Standard — CRISPResso2-based analysis/})).toBeChecked();
+  await expect(page.getByText(/Standard profile supports single-reference Indel \/ Nuclease/).first()).toBeVisible();
+  await expect(page.getByRole('region',{name:'Validated plan preview'})).toHaveCount(0);
+  await page.getByRole('radio',{name:/Advanced — CRISPResso2 plus independent verification/}).check();
+  await review(page);
+  await expect(page.getByText('Advanced — CRISPResso2 plus independent verification')).toBeVisible();
+});

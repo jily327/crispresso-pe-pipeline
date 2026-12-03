@@ -107,10 +107,15 @@ def make_document(output, result):
                            status='REPORTABLE' if counts['denominator'] else 'NOT_ASSESSABLE',
                            reasons=[] if counts['denominator'] else ['NO_ALIGNED_READS'])
     evidence = getattr(result, 'anchor_evidence', None) or {}
+    nuclease_exec = getattr(getattr(result, 'provenance', None), 'execution', None) or {}
+    is_standard = evidence.get('analysis_profile') == 'standard' or nuclease_exec.get('analysis_profile') == 'standard'
     if evidence.get('analysis_profile') == 'standard':
-        add(QC,'Analysis profile','Standard CRISPResso-native profile: raw-pair reconstruction, observability, copy routing, '
-            'copy Core, extension and two-site analyses were not requested or executed.','all_prepared_pairs',
+        add(QC,'Analysis profile','Standard CRISPResso2-based profile: raw-pair reconstruction, observability, copy routing, '
+            'copy Core, extension and raw-pair two-site pipelines were not requested or executed.','all_prepared_pairs',
             status='NOT_REQUESTED',reasons=['ADVANCED_ANALYSIS_NOT_REQUESTED'],observation='standard')
+    elif nuclease_exec.get('analysis_profile') == 'standard':
+        add(QC,'Analysis profile','Standard CRISPResso2-based profile: authoritative single-reference CRISPResso2 2.3.4 variant calling.',
+            'single_copy_identity',status='PASS',reasons=[],observation='standard')
     for computation, failure in sorted(evidence.get('supplementary_failures', {}).items()):
         parts = computation.split('/')
         add(QC,'Supplementary measurement unavailable','An optional PEAnalyzer computation failed and was isolated; '
@@ -141,32 +146,56 @@ def make_document(output, result):
                         rec.population_scope,copy=rec.copy_id,count=getattr(rec.products,field),status=rec.status,reasons=rec.reason_codes)
         backend_merge_reasons = sorted(result.anchor_evidence.get('observability',{}).get('target',{}).get('backend_reason_counts',{}))
         anchors = result.anchor_evidence.get('backend_metrics',{})
+        supp_failures = evidence.get('supplementary_failures', {})
         for copy,anchor in anchors.items():
             eh = anchor.get('exact_haplotype')
             run = next((r for r in native['runs'] if r.get('id') in (f'comparator/{copy}', f'anchors/{copy}')), None)
-            if eh and len(result.copies) == 1:
-                if backend_merge_reasons:
+            if len(result.copies) == 1:
+                if eh is None and f'anchors/{copy}/exact_haplotypes' in supp_failures:
                     add(DERIVED,'CRISPResso allele exact intended PE fraction',
                         'Full-amplicon exact intended PE divided by exact WT plus exact intended PE in CRISPResso aligned alleles.',
-                        'all_prepared_pairs', ref=copy, observation=f"Raw allele counts: {eh['numerator']} / {eh['denominator']}",
-                        value=(None,None,None), status='BLOCKED', reasons=backend_merge_reasons, run=run)
-                else:
-                    d_eh = eh['denominator']
-                    add(DERIVED,'CRISPResso allele exact intended PE fraction',
-                        'Full-amplicon exact intended PE divided by exact WT plus exact intended PE in CRISPResso aligned alleles.',
-                        'all_prepared_pairs', ref=copy, value=ratio(eh['numerator'], d_eh),
-                        status='REPORTABLE' if d_eh else 'NOT_ASSESSABLE',
-                        reasons=[] if d_eh else ['ZERO_EXACT_DENOMINATOR'], run=run)
-                    aligned_n = eh.get('aligned_reads', 0)
-                    add(DERIVED,'CRISPResso allele exact intended PE among aligned reads',
-                        'Full-amplicon exact intended PE divided by all CRISPResso aligned reads.',
-                        'all_prepared_pairs', ref=copy, value=ratio(eh['numerator'], aligned_n),
-                        status='REPORTABLE' if aligned_n else 'NOT_ASSESSABLE',
-                        reasons=[] if aligned_n else ['NO_ALIGNED_READS'], run=run)
+                        'all_prepared_pairs', ref=copy, value=(None,None,None), status='BLOCKED',
+                        reasons=['ALLELE_EXACT_INTERPRETATION_FAILED'], run=run)
+                elif eh:
+                    if backend_merge_reasons:
+                        add(DERIVED,'CRISPResso allele exact intended PE fraction',
+                            'Full-amplicon exact intended PE divided by exact WT plus exact intended PE in CRISPResso aligned alleles.',
+                            'all_prepared_pairs', ref=copy, observation=f"Raw allele counts: {eh['numerator']} / {eh['denominator']}",
+                            value=(None,None,None), status='BLOCKED', reasons=backend_merge_reasons, run=run)
+                    else:
+                        d_eh = eh['denominator']
+                        add(DERIVED,'CRISPResso allele exact intended PE fraction',
+                            'Full-amplicon exact intended PE divided by exact WT plus exact intended PE in CRISPResso aligned alleles.',
+                            'all_prepared_pairs', ref=copy, value=ratio(eh['numerator'], d_eh),
+                            status='REPORTABLE' if d_eh else 'NOT_ASSESSABLE',
+                            reasons=[] if d_eh else ['ZERO_EXACT_DENOMINATOR'], run=run)
+                        aligned_n = eh.get('aligned_reads', 0)
+                        add(DERIVED,'CRISPResso allele exact intended PE among aligned reads',
+                            'Full-amplicon exact intended PE divided by all CRISPResso aligned reads.',
+                            'all_prepared_pairs', ref=copy, value=ratio(eh['numerator'], aligned_n),
+                            status='REPORTABLE' if aligned_n else 'NOT_ASSESSABLE',
+                            reasons=[] if aligned_n else ['NO_ALIGNED_READS'], run=run)
             insertion = anchor.get('insertion_products')
             if insertion:
                 for name,n in insertion['counts'].items():
                     add(DERIVED,'Insertion product · '+name,insertion['method'],insertion['scope'],ref=copy,count=n,run=run)
+            elif is_standard and run and run.get('extraction_status') == 'PASS' and 'info' in run.get('paths', {}):
+                from peanalyzer.backend.metrics import allele_table_categories
+                try:
+                    categories = allele_table_categories(owned(output, run['paths']['info']))
+                except Exception as exc:  # noqa: BLE001 - supplementary allele summary isolated from native exports
+                    add(QC,'Supplementary measurement unavailable',
+                        'Optional allele-table product summary failed and was isolated; native CRISPResso counts are unaffected.',
+                        'all_prepared_pairs', copy=copy, status='NOT_ASSESSABLE',
+                        reasons=['ALLELE_PRODUCT_INTERPRETATION_FAILED'],
+                        observation=f"anchors/{copy}/allele_product_summary: {type(exc).__name__}", run=run)
+                else:
+                    scope_note = ('all_prepared_pairs' if len(result.copies) == 1
+                                  else f'Alignment to {copy} anchor (all_prepared_pairs; unrouted)')
+                    for cat_name, cat_count in categories.items():
+                        add(DERIVED,'Allele table · '+cat_name,
+                            'PEAnalyzer full-allele category derived from CRISPResso2 detailed allele table (not a native CRISPResso class).',
+                            scope_note, ref=copy, count=cat_count, run=run)
         for scope, policies in result.derived_metrics.items():
             for policy,rec in policies.items():
                 add(INDEPENDENT,'Family tolerance · '+policy,'PE-family products divided by WT-family plus PE-family products under the named policy.',

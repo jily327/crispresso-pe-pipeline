@@ -270,6 +270,7 @@ class WorkspaceView(Model):
     verified: Literal[True] = True
     snapshot_id: str
     mode: Literal['precise_edit', 'indel_nuclease']
+    analysis_profile: Literal['standard', 'advanced'] = 'advanced'
     targets: list[str]
     contracts: list[str]
     pre_policy_archive: bool = False

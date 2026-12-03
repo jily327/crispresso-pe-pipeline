@@ -291,6 +291,8 @@ def render_html(spec, source_hash, figures):
              _table('Presentation inventory', [spec['inventory']], list(spec['inventory'])),
               '<h2>Measurement definitions</h2><p>Target measurements describe the target population; copy measurements describe qualified, routing-conditioned copy populations. Native PE follows CRISPResso native classification; precise PE uses exact WT/PE product definitions. Family metrics preserve their named policy and normalized definition. Biological samples are the units of inference. POOLED READ-WEIGHTED DESCRIPTIVE FRACTION is descriptive only.</p>',
               *(['<p><strong>PRE_POLICY_ARCHIVE:</strong> This historical statistics result predates explicit sample-role biological eligibility (' + escape(BIOLOGICAL_ROLE_POLICY) + '); stored summaries and contrasts are rendered read-only as recorded.</p>'] if spec.get('pre_policy_archive') else []),
+              *(['<p><strong>Analysis profile — Standard (CRISPResso2-based analysis):</strong> Native CRISPResso2 reference quantification and allele-table interpretations were executed; optional independent raw-pair and copy-routing pipelines were not requested (ADVANCED_ANALYSIS_NOT_REQUESTED).</p>']
+                if any('ADVANCED_ANALYSIS_NOT_REQUESTED' in o.get('reason_codes', ()) for o in spec.get('observations', ())) else []),
               '<h2>Biological sample summaries</h2>']
     summary_rows = [dict(target=g['target_name'], metric=metric_label(g), condition=condition_label(g['condition']),
                          mean=percentage(g['mean_biological_sample_fraction']),

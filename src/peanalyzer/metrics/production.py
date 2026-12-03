@@ -162,9 +162,14 @@ def load_backend(root, target, inputs, lineage_key, lineage_hash, runtime_digest
             raise
         supplementary['aligned_products'] = supplementary_failure(exc, 'aligned_products')
         return metrics, None
+    eh = metrics.get('exact_haplotype')
+    if eh is None:
+        if supplementary is None:
+            raise GateError('BACKEND_PRODUCT_RECONCILIATION_FAILED')
+        return metrics, None
     if (products.classification_input_reads != metrics['native']['aligned_reads']
-            or products.exact_pe != metrics['exact_haplotype']['numerator']
-            or products.exact_wt + products.exact_pe != metrics['exact_haplotype']['denominator']):
+            or products.exact_pe != eh['numerator']
+            or products.exact_wt + products.exact_pe != eh['denominator']):
         if supplementary is None:
             raise GateError('BACKEND_PRODUCT_RECONCILIATION_FAILED')
         supplementary['aligned_product_reconciliation'] = dict(
@@ -172,8 +177,8 @@ def load_backend(root, target, inputs, lineage_key, lineage_hash, runtime_digest
             products=dict(classification_input_reads=products.classification_input_reads,
                           exact_pe=products.exact_pe, exact_wt=products.exact_wt),
             native=dict(aligned_reads=metrics['native']['aligned_reads'],
-                        exact_numerator=metrics['exact_haplotype']['numerator'],
-                        exact_denominator=metrics['exact_haplotype']['denominator']))
+                        exact_numerator=eh['numerator'],
+                        exact_denominator=eh['denominator']))
         return metrics, None
     return metrics, products
 
@@ -477,7 +482,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         attrs = parsed['native'] if parsed else None
         windows = window_reasons(parsed, target) if parsed else []
         product_failures = sorted({f['reason_code'] for k, f in copy_supplementary.items()
-                                   if k in ('aligned_products', 'aligned_product_reconciliation')})
+                                   if k in ('aligned_products', 'aligned_product_reconciliation', 'exact_haplotypes')})
         for computation, failure in copy_supplementary.items():
             supplementary_failures[f'copies/{copy}/{computation}'] = failure
         native = metric(copy + '_crispresso_native_pe', 'native', 'confident_copy', pop_id, size,
@@ -535,8 +540,9 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
     Routing must already exist. Unsupported/missing copies stay explicit in the
     result. Execution failures never create a numeric zero. No resume/overwrite.
     The standard profile executes only the native all-read comparator anchors
-    (and, for multi-copy targets, the conventional WT-reference panel); copy
-    Core, extension and two-site supplementary analyses are not executed.
+    (and, for multi-copy targets, the conventional WT-reference panel, or for
+    two-substitution targets, the CRISPResso aligned-site run); copy Core,
+    extension and raw-pair two-site analyses are not executed.
     """
     if analysis_profile not in PROFILES:
         raise ValueError('analysis_profile must be advanced or standard')
@@ -603,14 +609,19 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
     if tolerance_policies:
         result.derived_metrics={key:reaggregate(evidence,tolerance_policies) for key,evidence in result.product_evidence.items()}
     (output/'execution_failures.json').write_text(json.dumps(failures, indent=2)+'\n')
-    from peanalyzer.workflow_sites import write_workflow_sites
+    from peanalyzer.workflow_sites import two_substitutions, write_aligned_workflow_sites, write_workflow_sites
     from peanalyzer.metrics.models import Artifact
-    if analysis_profile == 'advanced':
+    if analysis_profile == 'advanced' or two_substitutions(targets):
         before = {path.name for path in output.iterdir()}
         try:
-            write_workflow_sites(analysis_root=analysis_root, sample_id=sample_id, targets=targets, output=output,
-                                 core=core, runtime_digest=runtime_digest,
-                                 canonical_record=result.target_metrics.total_precise_pe, m4_result=result)
+            if analysis_profile == 'advanced':
+                write_workflow_sites(analysis_root=analysis_root, sample_id=sample_id, targets=targets, output=output,
+                                     core=core, runtime_digest=runtime_digest,
+                                     canonical_record=result.target_metrics.total_precise_pe, m4_result=result)
+            else:
+                write_aligned_workflow_sites(analysis_root=analysis_root, sample_id=sample_id, targets=targets,
+                                             output=output, core=core, runtime_digest=runtime_digest,
+                                             canonical_record=result.target_metrics.total_precise_pe, m4_result=result)
         except Exception as exc:  # noqa: BLE001 - supplementary two-site analysis (R3-02)
             # Remove only this call's unbound partial site documents; a completed
             # native core_sites execution directory is retained as evidence.

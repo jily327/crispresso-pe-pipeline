@@ -22,8 +22,8 @@ const catalogGroups = [
   },
 ];
 
-export function MeasurementCatalog({rows,runs,onDownload}: {
-  rows:MeasurementRow[]; runs:NativeRunView[]; onDownload:(source:Source)=>void;
+export function MeasurementCatalog({rows,runs,onDownload,standardProfile=false}: {
+  rows:MeasurementRow[]; runs:NativeRunView[]; onDownload:(source:Source)=>void; standardProfile?:boolean;
 }) {
   if (!rows.length) return null;
   return <section aria-label="Scientific measurement sources">{catalogGroups.map((group,i)=>{
@@ -34,7 +34,7 @@ export function MeasurementCatalog({rows,runs,onDownload}: {
         <details><summary>Inputs, references, effective windows and command</summary><Fields values={run.evidence}/></details>
         <div className="pager">{run.files.map(f=><button type="button" key={f.role} disabled={!f.source.downloadable} onClick={()=>onDownload(f.source)}>{f.role} · {f.source.name.split('/').at(-1)}</button>)}</div>
       </article>)}
-      {items.length ? <details open={group.openByDefault}><summary>{items.length} stored measurements and observations</summary>
+      {items.length ? <details open={group.openByDefault || (standardProfile && i===1)}><summary>{items.length} stored measurements and observations</summary>
         <Table caption={group.heading} headers={['Measurement','Population / reference','Count / observation','Numerator / denominator','Fraction','Eligibility and evidence']}>{items.map((m,index)=>
           <tr key={index}><th scope="row">{m.measurement}<small>{m.definition}</small>{group.sources.length>1&&<small>{m.measurement_source}</small>}</th><td>{m.population}<small>{[m.copy_name,m.reference,m.native_execution_id].filter(Boolean).join(' · ')}</small></td>
           <td>{absent(m.integer_count ?? m.observation)}</td><td>{m.numerator===null&&m.denominator===null?'—':absent(m.numerator)+' / '+absent(m.denominator)}</td><td>{m.fraction===null?'—':m.fraction}</td><td><Status value={m.eligibility}/><small>{m.reasons.join(' · ')}</small><small>{m.source_artifact} · {m.source_sha256}</small></td></tr>)}</Table>

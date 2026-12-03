@@ -27,6 +27,8 @@ for(const mode of ['pe','nuclease'])test(`${mode}: actual browser file inputs + 
   await page.getByLabel('Editor',{exact:true}).fill(fields.samples[0].editor); // imported rows remain editable
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
   await page.getByRole('button',{name:'2. Mode'}).click();await page.getByRole('radio',{name:mode==='pe'?/Precise Edit/:/Indel \/ Nuclease/}).check();
+  await expect(page.getByRole('radio',{name:/Standard — CRISPResso2-based analysis/})).toBeChecked();
+  if(mode==='pe')await page.getByRole('radio',{name:/Advanced — CRISPResso2 plus independent verification/}).check();
   await page.getByRole('button',{name:'3. Target'}).click();
   for(let i=0;i<fields.targets.length;i++){
     if(i)await page.getByRole('button',{name:'Add copy',exact:true}).click();const row=fields.targets[i];

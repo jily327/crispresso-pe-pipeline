@@ -78,13 +78,18 @@ def parse_nuclease_child(root,target,expected_pairs):
         class_counts=counts,metrics=metrics,fraction_of_indel_reads_by_net_size=sizes,alleles=alleles)
 
 
-def run_nuclease_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core, runtime_digest):
+def run_nuclease_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core, runtime_digest,
+                         analysis_profile='advanced'):
     """Publish only a complete metric; leave failed native artifacts in a private attempt."""
     from peanalyzer.nuclease.multicopy import check_panel
     from peanalyzer.workflow_publication import rename_exclusive
 
+    if analysis_profile not in ('advanced', 'standard'):
+        raise ValueError('analysis_profile must be advanced or standard')
     if not targets:
         raise ValueError('NUCLEASE_TARGET_REQUIRED')
+    if analysis_profile == 'standard' and len(targets) > 1:
+        raise ValueError('standard profile supports single-reference indel_nuclease only; multi-copy panels require advanced')
     if core.version != '2.3.4' or runtime_digest != RUNTIME_DIGEST:
         raise ValueError('UNQUALIFIED_BACKEND_RUNTIME')
     targets = [NucleaseTarget.model_validate(target.model_dump()) for target in targets]
@@ -97,7 +102,8 @@ def run_nuclease_metrics(*, analysis_root, sample_id, targets, analysis_id, outp
     stage = Path(tempfile.mkdtemp(prefix='.'+output.name+'.incomplete-', dir=output.parent))
     try:
         if len(targets) == 1:
-            result = _single_reference(stage, verified, sample_id, targets[0], analysis_id, core, runtime_digest)
+            result = _single_reference(stage, verified, sample_id, targets[0], analysis_id, core, runtime_digest,
+                                       analysis_profile=analysis_profile)
         else:
             result = _multiple_references(stage, verified, sample_id, targets, analysis_id, core, runtime_digest)
         (stage/'result.json').write_text(result.model_dump_json(indent=2)+'\n')
@@ -119,7 +125,8 @@ def run_multicopy_metrics(*, analysis_root, sample_id, targets, analysis_id, out
                                 analysis_id=analysis_id, output=output, core=core, runtime_digest=runtime_digest)
 
 
-def _single_reference(stage, verified, sample_id, target, analysis_id, core, runtime_digest):
+def _single_reference(stage, verified, sample_id, target, analysis_id, core, runtime_digest, *,
+                      analysis_profile='advanced'):
     sample=verified.manifest['samples'][sample_id]
     for mate in (1,2):
         entry=sample['files'][f'r{mate}'];dest=stage/f'input_R{mate}.fastq.gz'
@@ -132,7 +139,8 @@ def _single_reference(stage, verified, sample_id, target, analysis_id, core, run
         '--keep_intermediate']
     execution=dict(analysis_mode='indel_nuclease',identity_mechanism='single_copy_identity',
         scientific_identity=target.scientific_identity,argv=argv,cwd=str(stage),software=software_provenance(),
-        runtime_digest=runtime_digest,version_probe=core.probe,started_at=utc_now(),status='running')
+        runtime_digest=runtime_digest,version_probe=core.probe,started_at=utc_now(),status='running',
+        **({'analysis_profile': 'standard'} if analysis_profile == 'standard' else {}))
     atomic_json(stage/'execution.json', execution)
     with (stage/'stdout.txt').open('w') as out,(stage/'stderr.txt').open('w') as err:
         result=subprocess.run(argv,cwd=stage,stdout=out,stderr=err,check=False)

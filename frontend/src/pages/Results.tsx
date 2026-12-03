@@ -18,19 +18,23 @@ function Nuclease({ detail }: { detail: NucleaseDetail }) {
     {!detail.bins.length && <p>No indel-containing reads for this distribution.</p>}</>;
 }
 export function Overview(p: Props) {
-  const primary = p.view.mode === 'precise_edit' ? 'total_precise_pe' : 'indel_fraction';
+  const isStandardPE = p.view.mode === 'precise_edit' && p.view.analysis_profile === 'standard';
+  const primary = p.view.mode === 'precise_edit' ? (isStandardPE ? 'target_crispresso_native_pe' : 'total_precise_pe') : 'indel_fraction';
   const primaryRows = p.view.observations.filter(o => !o.routing_conditioned && o.copy_name === null);
   const mainSeries = new Set(primaryRows.filter(o => o.metric_name === primary).map(o => o.series_id));
-  const rows = primaryRows.filter(o => o.sample_id === p.sample && (o.metric_name === primary || o.metric_name === 'target_crispresso_native_pe'))
+  const candidateRows = primaryRows.filter(o => o.sample_id === p.sample && (o.metric_name === primary || o.metric_name === 'target_crispresso_native_pe'))
     .sort((a, b) => (a.metric_name === 'target_crispresso_native_pe' ? -1 : b.metric_name === 'target_crispresso_native_pe' ? 1 : 0));
+  const nativeValid = candidateRows.some(o => o.metric_name === 'target_crispresso_native_pe' && o.status === 'REPORTABLE');
+  const rows = isStandardPE && nativeValid ? candidateRows.filter(o => o.metric_name === 'target_crispresso_native_pe') : candidateRows;
   const detail = p.view.nuclease.find(n => n.sample_id === p.sample);
   const roleSuffix = rows[0]?.sample_role && rows[0].sample_role !== 'experimental' ? ` (${rows[0].sample_role})` : '';
   return <><div className="section-heading"><h2>Overview</h2><p>Stored biological outcomes · equal-weight biological replicates</p></div>
     {p.view.pre_policy_archive && <p className="callout">Pre-policy historical archive (PRE_POLICY_ARCHIVE): stored summaries and contrasts predate explicit sample-role filtering and are displayed read-only as recorded.</p>}
-    <MeasurementCatalog rows={(p.view.measurement_rows||[]).filter(v=>v.sample_id===p.sample)} runs={(p.view.native_runs||[]).filter(v=>v.sample_id===p.sample)} onDownload={p.onDownload}/>
+    {p.view.analysis_profile === 'standard' && <p className="callout">Standard — CRISPResso2-based analysis: original native CRISPResso2 2.3.4 metrics, reports, allele archives, standalone reproduction commands and allele-table interpretations are shown below.{isStandardPE ? ' Optional raw-pair whole-product verification (Exact intended PE) and copy routing were not requested (ADVANCED_ANALYSIS_NOT_REQUESTED).' : ''}</p>}
+    <MeasurementCatalog rows={(p.view.measurement_rows||[]).filter(v=>v.sample_id===p.sample)} runs={(p.view.native_runs||[]).filter(v=>v.sample_id===p.sample)} onDownload={p.onDownload} standardProfile={p.view.analysis_profile==='standard'}/>
     <Groups groups={p.view.groups.filter(g => mainSeries.has(g.series_id))}/>
     <h3>Selected biological sample · {rows[0]?.sample_name}{roleSuffix}</h3><div className="metric-grid">{rows.map(o => <MetricCard key={o.observation_id} row={o} onDownload={p.onDownload}/>)}</div>
-    {p.view.mode === 'precise_edit' && <p className="callout">Exact intended PE and the CRISPResso Prime-edited reference fraction describe different populations and denominators. Neither metric is a lower bound for the other.</p>}
+    {p.view.mode === 'precise_edit' && !isStandardPE && <p className="callout">Exact intended PE and the CRISPResso Prime-edited reference fraction describe different populations and denominators. Neither metric is a lower bound for the other.</p>}
     {detail && <Nuclease detail={detail}/>}
     <ScientificResults panels={(p.view.scientific_panels||[]).filter(v=>v.sample_id===p.sample)} onDownload={p.onDownload}/></>;
 }
@@ -41,6 +45,7 @@ function Alleles(p: Props) {
 }
 function PrimaryPESamples(p:Props & {query:string;status:string}) {
   // Join stored observations by biological sample and target. Never derive a fraction.
+  const isStandard = p.view.analysis_profile === 'standard';
   const allPrimary=p.view.observations.filter(o=>!o.routing_conditioned&&o.copy_name===null&&['total_precise_pe','target_crispresso_native_pe'].includes(o.metric_name));
   const primary=allPrimary.filter(o=>o.biological_eligible!==false);
   const qcControls=allPrimary.filter(o=>o.biological_eligible===false);
@@ -52,16 +57,26 @@ function PrimaryPESamples(p:Props & {query:string;status:string}) {
     return values.map(o=><div key={o.observation_id}><strong>{absent(o.percentage)}</strong><p>{absent(o.numerator)} / {absent(o.denominator)}</p><Status value={o.status}/><p>{o.reasons.join(' · ')}</p>
       <details><summary>Definition and population</summary><p>{o.definition}</p><p>Numerator: {o.numerator_label}</p><p>Denominator: {o.denominator_label}</p><p>Population: {o.population_scope} · {o.population_id}</p><SourceLink source={o.source} onDownload={p.onDownload}/></details></div>);
   }
-  return <section aria-label="Primary biological metrics"><h3>Primary biological metrics</h3><p>Both stored PE fractions are shown together. Their numerators and denominators differ; neither is a lower bound for the other.</p>
-    <Table caption="Primary PE metrics across biological samples" headers={['Sample / target','Editor / treatment','Dpi / biological replicate','Exact intended PE','CRISPResso Prime-edited reference fraction']}>{keys.map(key=>{
+  const skipRawPair = isStandard && allPrimary.some(o => o.metric_name === 'target_crispresso_native_pe') &&
+    allPrimary.filter(o => o.metric_name === 'total_precise_pe').every(o => o.reasons.includes('ADVANCED_ANALYSIS_NOT_REQUESTED'));
+  const colHeaders = skipRawPair
+    ? ['CRISPResso Prime-edited reference fraction']
+    : isStandard
+      ? ['CRISPResso Prime-edited reference fraction','Exact intended PE']
+      : ['Exact intended PE','CRISPResso Prime-edited reference fraction'];
+  const metricOrder = skipRawPair
+    ? ['target_crispresso_native_pe']
+    : isStandard ? ['target_crispresso_native_pe','total_precise_pe'] : ['total_precise_pe','target_crispresso_native_pe'];
+  return <section aria-label="Primary biological metrics"><h3>Primary biological metrics</h3><p>{isStandard ? 'Standard profile reports the native CRISPResso Prime-edited reference fraction; raw-pair Exact intended PE was not requested (ADVANCED_ANALYSIS_NOT_REQUESTED).' : 'Both stored PE fractions are shown together. Their numerators and denominators differ; neither is a lower bound for the other.'}</p>
+    <Table caption="Primary PE metrics across biological samples" headers={['Sample / target','Editor / treatment','Dpi / biological replicate',...colHeaders]}>{keys.map(key=>{
       const [sample,target]=JSON.parse(key);const rows=primary.filter(o=>o.sample_id===sample&&o.target===target);const o=rows[0];
       if(!`${o.sample_name} ${o.sample_id} ${o.editor} ${o.treatment}`.toLowerCase().includes(p.query.toLowerCase())||(p.status!=='all'&&!rows.some(r=>r.status===p.status)))return null;
-      return <tr key={key}><th scope="row">{o.sample_name}<small>{o.sample_id} · {target}{o.sample_role&&o.sample_role!=='experimental'?` · ${o.sample_role}`:''}</small></th><td>{o.editor} / {o.treatment}</td><td>{o.dpi} / {o.biological_replicate}</td><td>{cell(rows.filter(r=>r.metric_name==='total_precise_pe'))}</td><td>{cell(rows.filter(r=>r.metric_name==='target_crispresso_native_pe'))}</td></tr>
+      return <tr key={key}><th scope="row">{o.sample_name}<small>{o.sample_id} · {target}{o.sample_role&&o.sample_role!=='experimental'?` · ${o.sample_role}`:''}</small></th><td>{o.editor} / {o.treatment}</td><td>{o.dpi} / {o.biological_replicate}</td>{metricOrder.map(m=><td key={m}>{cell(rows.filter(r=>r.metric_name===m))}</td>)}</tr>
     })}</Table>
-    {qcKeys.length>0 && <Table caption="Non-biological control and technical QC samples (excluded from biological inference)" headers={['Sample / target','Sample role','Exact intended PE','CRISPResso Prime-edited reference fraction']}>{qcKeys.map(key=>{
+    {qcKeys.length>0 && <Table caption="Non-biological control and technical QC samples (excluded from biological inference)" headers={['Sample / target','Sample role',...colHeaders]}>{qcKeys.map(key=>{
       const [sample,target]=JSON.parse(key);const rows=qcControls.filter(o=>o.sample_id===sample&&o.target===target);const o=rows[0];
       if(!`${o.sample_name} ${o.sample_id} ${o.sample_role}`.toLowerCase().includes(p.query.toLowerCase())||(p.status!=='all'&&!rows.some(r=>r.status===p.status)))return null;
-      return <tr key={key}><th scope="row">{o.sample_name}<small>{o.sample_id} · {target}</small></th><td>{o.sample_role} (QC only)</td><td>{cell(rows.filter(r=>r.metric_name==='total_precise_pe'))}</td><td>{cell(rows.filter(r=>r.metric_name==='target_crispresso_native_pe'))}</td></tr>
+      return <tr key={key}><th scope="row">{o.sample_name}<small>{o.sample_id} · {target}</small></th><td>{o.sample_role} (QC only)</td>{metricOrder.map(m=><td key={m}>{cell(rows.filter(r=>r.metric_name===m))}</td>)}</tr>
     })}</Table>}
   </section>;
 }

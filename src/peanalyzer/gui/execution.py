@@ -103,7 +103,8 @@ def materialize(spec,refs):
         config=library/'config.json',barcodes=library/'barcodes.csv',output=root,
         crispresso=spec.runtime.crispresso,runtime_digest=spec.runtime.runtime_digest,
         title=spec.content.analysis_name,analysis_r1_trim_5p=science['preparation']['r1_analysis_trim_5p'],
-        analysis_r2_trim_5p=science['preparation']['r2_analysis_trim_5p'])
+        analysis_r2_trim_5p=science['preparation']['r2_analysis_trim_5p'],
+        **({'analysis_profile':'standard'} if science.get('analysis_profile')=='standard' else {}))
     if science['source_mode']=='run':options.update(r1=refs.resolve(spec.content.r1,'fastq'),r2=refs.resolve(spec.content.r2,'fastq'))
     else:options['demux_root']=refs.resolve(spec.content.demux,'demux')
     return options
@@ -115,8 +116,9 @@ def bind_plan(spec,plan):
     actual=dict(mode=plan.targets[0].analysis_mode,source_mode=plan.mode,samples=plan.samples,
         targets=[scientific_target(t) for t in plan.targets],demux_config=options['demux_config'],
         preparation=options['preparation'],statistics=options['statistics_mode'],
-        routing_policy=options['routing_policy_identity'] if science['mode']=='precise_edit' else ('single_copy_identity' if len(plan.targets)==1 else 'conservative_flanking_markers_v1'))
-    if any(actual[key]!=science[key] for key in actual):
+        routing_policy=options['routing_policy_identity'] if science['mode']=='precise_edit' else ('single_copy_identity' if len(plan.targets)==1 else 'conservative_flanking_markers_v1'),
+        **({'analysis_profile':options['analysis_profile']} if 'analysis_profile' in options else {}))
+    if set(actual)!=set(science)-{'inputs','backend','catalog_sha256'} or any(actual[key]!=science[key] for key in actual):
         raise WorkflowError('SCIENTIFIC_IDENTITY_CHANGED','M7 normalization differs from the accepted setup compiler.')
     if plan.output!=spec.output:raise WorkflowError('OUTPUT_CHANGED','M7 output differs from the accepted destination.')
     hashes=metadata_hashes(spec.compiled['files'])

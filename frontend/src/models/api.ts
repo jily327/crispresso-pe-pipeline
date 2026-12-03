@@ -281,6 +281,7 @@ export interface WorkspaceView {
   verified: true;
   snapshot_id: string;
   mode: "precise_edit" | "indel_nuclease";
+  analysis_profile: "standard" | "advanced";
   targets: Array<string>;
   contracts: Array<string>;
   pre_policy_archive: boolean;

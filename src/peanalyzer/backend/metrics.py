@@ -168,16 +168,20 @@ def parse_child(root: Path, *, routed_pairs: int, one_input_record_per_pair: boo
                     or not seq or not set(seq) <= set('ACGT')):
                 return ''
             return seq
-        exact=exact_haplotypes([(_full_seq(r), integer(r['#Reads'])) for r in alleles],
-                               {refs['Reference']['sequence']},{refs['Prime-edited']['sequence']})
-        exact.update(attrs)
-        exact['backend_unaligned_excluded_reads']=unaligned
-        exact['backend_preprocessing_count_delta']=input_reads-stats['N_TOT_READS']
-        exact['aligned_product_excluded_reads']=exact['excluded_reads']
-        exact['backend_input_excluded_reads']=input_reads-exact['denominator'] if input_reads>=stats['N_TOT_READS'] else None
+        supplementary_failures={}
+        try:
+            exact=exact_haplotypes([(_full_seq(r), integer(r['#Reads'])) for r in alleles],
+                                   {refs['Reference']['sequence']},{refs['Prime-edited']['sequence']})
+            exact.update(attrs)
+            exact['backend_unaligned_excluded_reads']=unaligned
+            exact['backend_preprocessing_count_delta']=input_reads-stats['N_TOT_READS']
+            exact['aligned_product_excluded_reads']=exact['excluded_reads']
+            exact['backend_input_excluded_reads']=input_reads-exact['denominator'] if input_reads>=stats['N_TOT_READS'] else None
+        except Exception as exc:  # noqa: BLE001 - allele interpretation fault isolated from native counts
+            exact=None
+            supplementary_failures['exact_haplotypes']=supplementary_failure(exc,'exact_haplotypes')
         # Supplementary allele interpretation (R3-02): a failure here says nothing
         # about the reconciled native counts above, so it is recorded and isolated.
-        supplementary_failures={}
         try:
             insertions=insertion_products(refs['Reference']['sequence'],refs['Prime-edited']['sequence'],refs,alleles)
         except Exception as exc:  # noqa: BLE001 - any interpretation fault is isolated, never silent
@@ -195,6 +199,8 @@ def parse_child(root: Path, *, routed_pairs: int, one_input_record_per_pair: boo
 
 
 SUPPLEMENTARY_FAILURE_CODES = {
+    'exact_haplotypes': 'ALLELE_EXACT_INTERPRETATION_FAILED',
+    'allele_product_summary': 'ALLELE_PRODUCT_INTERPRETATION_FAILED',
     'insertion_products': 'ALLELE_INSERTION_INTERPRETATION_FAILED',
     'aligned_products': 'ALIGNED_PRODUCT_INTERPRETATION_FAILED',
     'aligned_product_reconciliation': 'BACKEND_PRODUCT_RECONCILIATION_FAILED',
@@ -212,6 +218,59 @@ def supplementary_failure(exc, computation=None) -> dict:
     if computation is not None:
         row = dict(reason_code=SUPPLEMENTARY_FAILURE_CODES[computation], **row)
     return row
+
+
+def allele_table_categories(info_path: Path) -> dict:
+    """Summarize full-allele outcomes from a verified CRISPResso2 detailed allele archive."""
+    info = read_json(Path(info_path))
+    running, refs = info['running_info'], info['results']['refs']
+    totals = info['results']['alignment_stats']['counts_total']
+    wt = refs['Reference']['sequence']
+    pe = refs['Prime-edited']['sequence']
+    sub_sites = [i for i, (a, b) in enumerate(zip(wt, pe)) if a != b] if len(wt) == len(pe) and wt != pe else None
+    counts = Counter()
+    root = Path(info_path).parent
+    with zipfile.ZipFile(child_file(root, running['allele_frequency_table_zip_filename'])) as archive:
+        with archive.open(running['allele_frequency_table_filename']) as handle:
+            for row in csv.DictReader(io.TextIOWrapper(handle), delimiter='\t'):
+                n = integer(row['#Reads'])
+                name, query, aligned_ref = row['Reference_Name'], row['Aligned_Sequence'], row.get('Reference_Sequence', '')
+                seq = query.replace('-', '')
+                full = (name in totals and name in refs and len(aligned_ref) == len(query)
+                        and aligned_ref.replace('-', '') == refs[name]['sequence']
+                        and not query.startswith('-') and not query.endswith('-')
+                        and not aligned_ref.startswith('-') and not aligned_ref.endswith('-')
+                        and bool(seq) and set(seq) <= set('ACGT'))
+                if not full:
+                    counts['unresolved_or_excluded'] += n
+                elif seq == wt == pe:
+                    counts['unresolved_or_excluded'] += n
+                elif seq == wt:
+                    counts['exact_wt'] += n
+                elif seq == pe:
+                    counts['exact_intended_product'] += n
+                elif sub_sites is not None and len(seq) == len(wt):
+                    matched = sum(seq[i] == pe[i] for i in sub_sites)
+                    extra = sum(seq[i] != wt[i] for i in range(len(wt)) if i not in sub_sites)
+                    non_wt_pe = any(seq[i] not in (wt[i], pe[i]) for i in sub_sites)
+                    if matched == len(sub_sites) and extra > 0:
+                        counts['complete_intended_with_additional_modification'] += n
+                    elif 0 < matched < len(sub_sites) and not non_wt_pe and extra == 0:
+                        counts['partial_intended_substitution'] += n
+                    elif 0 < matched < len(sub_sites):
+                        counts['partial_intended_with_additional_modification'] += n
+                    else:
+                        counts['additional_modification_only'] += n
+                elif sub_sites is not None:
+                    counts['additional_modification_only'] += n
+                else:
+                    counts['additional_or_partial_modification'] += n
+    ordered = ('exact_wt', 'exact_intended_product') + (
+        (('partial_intended_substitution', 'partial_intended_with_additional_modification') if len(sub_sites) >= 2 else ())
+        + ('complete_intended_with_additional_modification', 'additional_modification_only', 'unresolved_or_excluded')
+        if sub_sites is not None else ('additional_or_partial_modification', 'unresolved_or_excluded')
+    )
+    return {k: counts[k] for k in ordered}
 
 
 def exact_haplotypes(sequences, wt: set[str], pe: set[str]) -> dict:
