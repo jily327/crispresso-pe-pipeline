@@ -82,6 +82,7 @@ def test_genuine_gui_failure_repeated_cancel_and_verified_recovery(tmp_path,monk
     original=m11b_helpers.fixture
     monkeypatch.setattr(m11b_helpers,'fixture',lambda root,**kw:original(root,**{**kw,'reads':200}))
     app,client,content,_,out=application(tmp_path/'gui',runtime=RuntimeSettings(crispresso=wrapper()))
+    content.analysis_profile='advanced'
     records=[];preserved=[];observations=[]
     try:
         response=client.post('/api/v1/jobs',json=reviewed(client,content));assert response.status_code==200,response.text

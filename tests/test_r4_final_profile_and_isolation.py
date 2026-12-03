@@ -684,3 +684,41 @@ def test_gui_setup_standard_and_advanced_profiles_and_recovery(tmp_path, monkeyp
     wb = openpyxl.load_workbook(wb_path, data_only=True)
     defs = {row[0]: row[1] for row in wb['Definitions'].iter_rows(min_row=2, values_only=True) if row[0]}
     assert defs['Analysis profile'] == 'standard'
+
+
+def test_standard_indel_pe_never_invokes_routing_trials(archive, monkeypatch):
+    """Indel PE targets under Standard profile must never invoke routing.route_pair via geometry or evaluate_anchors."""
+    import peanalyzer.routing as routing_mod
+    from peanalyzer.backend.comparator import evaluate_anchors
+    from peanalyzer.schemas import reverse_complement
+
+    class NotCalled(BaseException):
+        pass
+
+    monkeypatch.setattr(routing_mod, 'route_pair', lambda *a, **k: (_ for _ in ()).throw(NotCalled('route_pair called')))
+
+    base = panel()[0]
+    wt = base.wt_sequence
+    ins = 'GTGAGCGGCTGGCGGCTGTTCAAGAAGATTAGC'
+    pe_seq = wt[:122] + ins + wt[122:]
+    ext = reverse_complement(pe_seq[105:122 + len(ins) + 12])
+    target = base.model_copy(update={
+        'target_name': 'T_INS',
+        'prime_edited_sequence': pe_seq,
+        'pegRNA_extension': ext,
+    })
+
+    res, called = trace_peanalyzer_calls(lambda: collect(
+        archive,
+        targets=[target],
+        analysis_profile='standard',
+        routing_root=None,
+        copy_roots=None,
+        comparator_root=None,
+    ))
+    assert res.anchor_evidence['analysis_profile'] == 'standard'
+    assert not (called & FORBIDDEN_STANDARD_CALLS)
+    anchor_eval = evaluate_anchors([target], {})
+    assert anchor_eval['metric'] == 'target_crispresso_native_pe'
+
+

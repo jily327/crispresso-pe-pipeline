@@ -262,7 +262,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
     if runtime_digest != RUNTIME_DIGEST:
         runtime_reasons.append('MISSING_REQUIRED_PROVENANCE' if not runtime_digest else 'UNQUALIFIED_BACKEND_RUNTIME')
     try:
-        report = geometry(targets)
+        report = geometry(targets, reference_only=not advanced)
     except (ValueError, KeyError) as exc:
         report = dict(status='BLOCKED', reasons=[dict(code='TARGET_CONFIGURATION_INVALID')])
         global_reasons.append('TARGET_CONFIGURATION_INVALID')

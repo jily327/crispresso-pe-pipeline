@@ -33,6 +33,7 @@ def full_science(root):
 def test_real_gui_direct_parity_and_independent_viewer(mode,tmp_path):
     root=Path(os.environ.get('M11B_RESULTS_DIR',tmp_path/'m11b'))/mode
     app,c,content,options,out=application(root,mode)
+    content.analysis_profile='advanced'
     request=reviewed(c,content)
     response=c.post('/api/v1/jobs',json=request);assert response.status_code==200,response.text
     job=wait_for(c,response.json()['job_id'],timeout=180)
@@ -48,7 +49,7 @@ def test_real_gui_direct_parity_and_independent_viewer(mode,tmp_path):
     for item in job['input_metadata']:
         role=item['name'].split('.')[0]
         assert plan['inputs'][role]['sha256']==item['value']
-    direct=dict(options,output=out/'direct',title=content.analysis_name,crispresso=spec.runtime.crispresso)
+    direct=dict(options,output=out/'direct',title=content.analysis_name,crispresso=spec.runtime.crispresso,analysis_profile=content.analysis_profile)
     # Equivalent concrete metadata uses canonical M7 source files captured by the
     # accepted job; original raw FASTQs are identical. No GUI worker on this side.
     for role in ('samples','targets','config','barcodes'):direct[role]=Path(plan['inputs'][role]['source_path'])
@@ -106,6 +107,7 @@ def test_real_analyze_archive_and_warning_preservation(tmp_path):
     from peanalyzer.gui.setup_models import PETargetDraft
     root=Path(os.environ.get('M11B_RESULTS_DIR',tmp_path/'m11b'))/'archive-warning'
     app,c,content,options,out=application(root)
+    content.analysis_profile='advanced'
     targets=next(ts for d,ts in indel_designs() if d['id']=='deletion_1_seed11')
     content.targets=[PETargetDraft.model_validate({k:'' if v is None else v for k,v in t.model_dump().items() if k in PETargetDraft.model_fields}) for t in targets]
     rows=[t.model_dump() for t in targets];write_csv(options['targets'],list(rows[0]),rows)

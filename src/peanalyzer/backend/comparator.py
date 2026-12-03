@@ -25,7 +25,7 @@ COMPARISON_FIELDS=('backend_input_reads','reads_after_preprocessing','preprocess
 
 
 def evaluate_anchors(targets, metrics):
-    report=geometry(targets)
+    report=geometry(targets, reference_only=True)
     reasons=[]
     copies={t.copy_name for t in targets}
     if set(metrics)!=copies or not copies:

@@ -24,9 +24,11 @@ def test_real_scientific_completion_survives_partial_export_write(tmp_path,monke
         root=out/'analysis'
         assert verify_workflow_output(root).status=='COMPLETED'
         view=client.get('/api/v1/workspaces/'+job['workspace_id'])
-        assert view.status_code==200 and view.json()['verified']
+        assert view.status_code==200 and view.json()['verified'] and view.json()['analysis_profile']=='standard'
+        native=next(o for o in view.json()['observations'] if o['metric_name']=='target_crispresso_native_pe')
+        assert (native['numerator'],native['denominator'])==('2','24')
         exact=next(o for o in view.json()['observations'] if o['metric_name']=='total_precise_pe')
-        assert (exact['numerator'],exact['denominator'])==('2','24')
+        assert exact['status']=='BLOCKED' and 'ADVANCED_ANALYSIS_NOT_REQUESTED' in exact['reasons']
         export=client.get('/api/v1/workspaces/'+job['workspace_id']+'/export').json()
         assert export['state']=='MISSING' and 'Optional Excel export' in export['warning']
         assert not (root/FILENAME).exists() and not list(root.glob('.peanalyzer-summary-*'))
