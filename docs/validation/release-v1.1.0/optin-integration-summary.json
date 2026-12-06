@@ -1,0 +1,269 @@
+{
+  "tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+  "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+  "suites_executed": 13,
+  "total_passed": 62,
+  "total_skipped": 0,
+  "total_failures": 0,
+  "total_errors": 0,
+  "suites": [
+    {
+      "suite": "claude_runtime",
+      "files": [
+        "tests/test_claude_runtime_integration.py"
+      ],
+      "env_flags": {
+        "PEANALYZER_DOCKER_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T03:43:09Z",
+      "ended_at": "2026-12-06T03:44:10Z",
+      "elapsed_seconds": 61.51,
+      "returncode": 0,
+      "passed": 7,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "7ef0f5c87fb8d622ddf27b05caa5070e5554f72b51d584a55cd0b0308663275a"
+    },
+    {
+      "suite": "docker_runtime_containment",
+      "files": [
+        "tests/test_docker_runtime_integration.py"
+      ],
+      "k_filter": "not test_success_scientific_parity",
+      "env_flags": {
+        "PEANALYZER_DOCKER_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T03:54:30Z",
+      "ended_at": "2026-12-06T04:01:15Z",
+      "elapsed_seconds": 404.34,
+      "returncode": 0,
+      "passed": 6,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "a8738502ca20673c136cf8cae16a11c5ff69657862b6456f00f04a628c785e63"
+    },
+    {
+      "suite": "docker_runtime_parity_nuc",
+      "files": [
+        "tests/test_docker_runtime_integration.py"
+      ],
+      "k_filter": "test_success_scientific_parity and indel_nuclease",
+      "env_flags": {
+        "PEANALYZER_DOCKER_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T16:17:26Z",
+      "ended_at": "2026-12-06T16:19:42Z",
+      "elapsed_seconds": 136.18,
+      "returncode": 0,
+      "passed": 1,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "b9838a1b7bd8b9f081cc3859993511364fb8c4211a79a174133c26d3ce41a1e2"
+    },
+    {
+      "suite": "intended_sites",
+      "files": [
+        "tests/test_intended_sites_workflow.py"
+      ],
+      "k_filter": null,
+      "env_flags": {
+        "M7_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T16:19:42Z",
+      "ended_at": "2026-12-06T16:26:36Z",
+      "elapsed_seconds": 413.72,
+      "returncode": 0,
+      "passed": 1,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "fe0ab802132cc12d187b773ffd3af2f7e93ba73e4e3fbc7ed86c42324c383447"
+    },
+    {
+      "suite": "m11a1_integration",
+      "files": [
+        "tests/test_m11a1_integration.py"
+      ],
+      "k_filter": null,
+      "env_flags": {
+        "M11A1_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T16:27:09Z",
+      "ended_at": "2026-12-06T16:29:00Z",
+      "elapsed_seconds": 110.64,
+      "returncode": 0,
+      "passed": 1,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "87f26d0ae5e8bbcc6224981c7291b39e3a9d98d47e72442cdb827fe7b378b3c2"
+    },
+    {
+      "suite": "nuclease_failure_retention",
+      "files": [
+        "tests/test_nuclease_failure_retention.py"
+      ],
+      "k_filter": null,
+      "env_flags": {
+        "M8_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T16:29:11Z",
+      "ended_at": "2026-12-06T16:31:58Z",
+      "elapsed_seconds": 167.52,
+      "returncode": 0,
+      "passed": 4,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "f366665e3043cba6a87d570baf5cfd107f4eb5e090f80dd45e383ec69b498516"
+    },
+    {
+      "suite": "multicopy_nuclease",
+      "files": [
+        "tests/test_multicopy_nuclease.py"
+      ],
+      "k_filter": null,
+      "env_flags": {
+        "M8_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T16:31:58Z",
+      "ended_at": "2026-12-06T16:35:32Z",
+      "elapsed_seconds": 214.25,
+      "returncode": 0,
+      "passed": 10,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "7a11cae5c14e0c759ad57eaf1b25f096d1d010409395009e88404e3e8c243f43"
+    },
+    {
+      "suite": "nuclease_remediation",
+      "files": [
+        "tests/test_nuclease_remediation.py"
+      ],
+      "k_filter": null,
+      "env_flags": {
+        "M8_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T16:35:46Z",
+      "ended_at": "2026-12-06T16:43:21Z",
+      "elapsed_seconds": 454.73,
+      "returncode": 0,
+      "passed": 11,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "01a05b4a3077160fe0b486da06b2e1c31de4c06cf369bf1c19921d5bd74d9389"
+    },
+    {
+      "suite": "m8_m81_integration",
+      "files": [
+        "tests/test_m8_integration.py",
+        "tests/test_m81_integration.py"
+      ],
+      "k_filter": null,
+      "env_flags": {
+        "M8_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T16:43:43Z",
+      "ended_at": "2026-12-06T16:52:22Z",
+      "elapsed_seconds": 519.78,
+      "returncode": 0,
+      "passed": 16,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "50703d381cb89309838ad94c6a6ff5bf39bad201a6c2beea18c9a7669c5c8cb3"
+    },
+    {
+      "suite": "m11b_nuc_and_archive",
+      "files": [
+        "tests/test_m11b_integration.py"
+      ],
+      "k_filter": "not precise_edit",
+      "env_flags": {
+        "M11B_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T16:56:22Z",
+      "ended_at": "2026-12-06T16:59:30Z",
+      "elapsed_seconds": 188.2,
+      "returncode": 0,
+      "passed": 2,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "b35a56b97a237c95f498e078e933796a8cf4f9b9e2884635756ebc3fa9bde9ae"
+    },
+    {
+      "suite": "practical_integration",
+      "files": [
+        "tests/test_practical_integration.py"
+      ],
+      "k_filter": "not precise_edit",
+      "env_flags": {
+        "M11B_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T17:33:44Z",
+      "ended_at": "2026-12-06T17:34:57Z",
+      "elapsed_seconds": 72.87,
+      "returncode": 0,
+      "passed": 1,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "018edfb84bd524dcefc262f407637b012c7e0dace28bf512079d85cd3060cc1b"
+    },
+    {
+      "suite": "m11c_nuc",
+      "files": [
+        "tests/test_m11c_integration.py"
+      ],
+      "k_filter": "indel_nuclease",
+      "env_flags": {
+        "M11C_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T17:41:56Z",
+      "ended_at": "2026-12-06T17:44:00Z",
+      "elapsed_seconds": 124.44,
+      "returncode": 0,
+      "passed": 1,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "5337d4f9bcf259529b97d6f34be6de03fb0f0e33614aad181b20cac9bcacf5f8"
+    },
+    {
+      "suite": "m11c_ambig",
+      "files": [
+        "tests/test_m11c_integration.py"
+      ],
+      "k_filter": "ambiguous_pe",
+      "env_flags": {
+        "M11C_INTEGRATION": "1"
+      },
+      "started_at": "2026-12-06T17:44:11Z",
+      "ended_at": "2026-12-06T17:50:47Z",
+      "elapsed_seconds": 396.27,
+      "returncode": 0,
+      "passed": 1,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "junit_sha256": "12c37db642ad38be84b8c28233353c2130a29a3f69cc8a78322ef09573e15aca"
+    }
+  ],
+  "viewer_real_backend_fixtures": {
+    "tests": [
+      "test_gui_integration.py::test_real_verified_workspace_viewer[precise_edit]",
+      "test_gui_integration.py::test_real_verified_workspace_viewer[indel_nuclease]"
+    ],
+    "passed": 2,
+    "failures": 0,
+    "precise_edit_manifest_sha256": "f981db3cb4f351045836a1fe6b35fdbc0c7d7665980a2705bb7c5a57ac6ff593",
+    "indel_nuclease_manifest_sha256": "d1b32da9c70e390c1a715a9f8ed35cc7fc76bce2d7f24c0ddf367f12306d6674",
+    "nuclease_junit_sha256": "2143312f5ad17591401423f2537db82b905e2c10f1e3d2744ce8bdc86ef6de9e"
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "viewer": {
+    "status": "PASS",
+    "tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+    "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+    "wheel_sha256": "edda8757379f5773f28a1d95d3aacf55e233f5788ccf28c0ed41983652d6e3dc",
+    "chromium": "Google Chrome for Testing 159.0.8154.6",
+    "backend_image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+    "stats": {
+      "startTime": "2026-12-06T03:13:46.022Z",
+      "duration": 193898.49599999998,
+      "expected": 21,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "e2e_harness_revision": "771d9b0cb2ee4230a160121a9b2cd7ba9fb9672e",
+    "e2e_harness_note": "Runtime imported the frozen wheel (22de8006) unchanged; frontend/e2e/setup.spec.ts was aligned in 771d9b0 with zero diff to src/, frontend/src/, or tests/.",
+    "read_only_audit": {
+      "full_verifier_calls": 13,
+      "scientific_executor_calls": 0,
+      "read_only_routing_replay_calls": 176,
+      "workspace_and_input_bytes_and_mtimes_unchanged": true,
+      "setup_inputs_and_proposed_output_unchanged": true,
+      "workspaces": [
+        "$QUAL_ROOT/viewer-fixtures/precise_edit/workflow",
+        "$QUAL_ROOT/viewer-fixtures/indel_nuclease/workflow"
+      ],
+      "guarded_functions": "See gui_helpers.forbid_execution"
+    }
+  },
+  "run": {
+    "status": "PASS",
+    "tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+    "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+    "wheel_sha256": "edda8757379f5773f28a1d95d3aacf55e233f5788ccf28c0ed41983652d6e3dc",
+    "chromium": "Google Chrome for Testing 159.0.8154.6",
+    "backend_image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+    "stats": {
+      "startTime": "2026-12-06T02:59:18.233Z",
+      "duration": 192206.449,
+      "expected": 6,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "recovery": {
+    "status": "PASS",
+    "tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+    "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+    "wheel_sha256": "edda8757379f5773f28a1d95d3aacf55e233f5788ccf28c0ed41983652d6e3dc",
+    "chromium": "Google Chrome for Testing 159.0.8154.6",
+    "backend_image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+    "stats": {
+      "startTime": "2026-12-06T03:39:19.964Z",
+      "duration": 196281.82200000001,
+      "expected": 8,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  },
+  "practical": {
+    "status": "PASS",
+    "tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+    "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+    "wheel_sha256": "edda8757379f5773f28a1d95d3aacf55e233f5788ccf28c0ed41983652d6e3dc",
+    "chromium": "Google Chrome for Testing 159.0.8154.6",
+    "backend_image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+    "stats": {
+      "startTime": "2026-12-06T03:02:48.136Z",
+      "duration": 245619.547,
+      "expected": 3,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    }
+  }
+}

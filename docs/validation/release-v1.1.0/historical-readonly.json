@@ -1,0 +1,482 @@
+{
+  "executed_at": "2026-12-03T07:24:48Z",
+  "ended_at": "2026-12-03T07:25:07Z",
+  "tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+  "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+  "workspaces_checked": 10,
+  "all_passed": true,
+  "records": [
+    {
+      "case": "v1.0.1_pe",
+      "manifest_sha256": "cfc2cf4760d19d3e3065de7b638964a3023d4f89a8f6a00361a7a6fd637ac683",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": null,
+        "git_dirty": null,
+        "package_code_sha256": "0f76e731b7e0f80047a0f23dc8b592a1cd3f0270950d4ab716a9725bf5962e16",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "T1"
+      ],
+      "sample_count": 2,
+      "modes": [
+        "precise_edit"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 333,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "a61dfb8c879b5b6a723c7ef97709dba34f2b2740ad6b8066388113b860298037",
+      "after_sha256": "a61dfb8c879b5b6a723c7ef97709dba34f2b2740ad6b8066388113b860298037",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    },
+    {
+      "case": "v1.0.1_nuclease",
+      "manifest_sha256": "731b617e64b5f267ba374b1588dd4565930a55238b4dbf66d5e072b9091bf4a6",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": null,
+        "git_dirty": null,
+        "package_code_sha256": "0f76e731b7e0f80047a0f23dc8b592a1cd3f0270950d4ab716a9725bf5962e16",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "T1"
+      ],
+      "sample_count": 2,
+      "modes": [
+        "indel_nuclease"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 103,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "3bdee4fb37e4fb242179a3a3ff765fd4fc54f50c6b4beb4ec023e285a0f8c7d2",
+      "after_sha256": "3bdee4fb37e4fb242179a3a3ff765fd4fc54f50c6b4beb4ec023e285a0f8c7d2",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    },
+    {
+      "case": "rc1_8e9bf2e_pe",
+      "manifest_sha256": "d00b16fbcb22fdece5e618c7bd862399092d92ac78e93741869475ffe72a9a1b",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+        "git_dirty": false,
+        "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "T1"
+      ],
+      "sample_count": 2,
+      "modes": [
+        "precise_edit"
+      ],
+      "projected_analysis_profile": null,
+      "total_distinct_files": 1125,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "d40d21fc31d72c034c925a97163f215b0059ae42036db8e0e4f7027faff8238d",
+      "after_sha256": "d40d21fc31d72c034c925a97163f215b0059ae42036db8e0e4f7027faff8238d",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "SUPERSEDED_PRE_R2_EXPORT_CONTRACT",
+      "verify_status": "FAILED",
+      "outcome_matches_contract": true,
+      "errors": [
+        "WorkflowError: MEASUREMENT_EXPORT_MISMATCH: measurements.json"
+      ]
+    },
+    {
+      "case": "rc1_8e9bf2e_nuclease",
+      "manifest_sha256": "0db74aa8681ea6bc7307f510b74c40ca31b76c20b9e409b270087c82b29c7c74",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+        "git_dirty": false,
+        "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "T1"
+      ],
+      "sample_count": 2,
+      "modes": [
+        "indel_nuclease"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 179,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "fce800c506c7d3e3e987f2b52e757e91db145ae72787924f8191ddd6149c2fa3",
+      "after_sha256": "fce800c506c7d3e3e987f2b52e757e91db145ae72787924f8191ddd6149c2fa3",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    },
+    {
+      "case": "r2_f01_adv01",
+      "manifest_sha256": "3c7b5ab49704d04197cba3526f6abcbd8bec4079350f3e48201db4b07f55991c",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": null,
+        "git_dirty": null,
+        "package_code_sha256": "2d4031738ca9e0e2b5bfccecb7027532cc0f07b1b78cd8390563ac00ff69de5e",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "T1"
+      ],
+      "sample_count": 1,
+      "modes": [
+        "precise_edit"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 339,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "522d6e8fcf78e0c093d2a23420a67bf95f53fdbeb8dc2887bd5aa1c98829be07",
+      "after_sha256": "522d6e8fcf78e0c093d2a23420a67bf95f53fdbeb8dc2887bd5aa1c98829be07",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    },
+    {
+      "case": "r2_hibit_microhomology",
+      "manifest_sha256": "5dc6a83250c5234d2b213805940c3a4ec88f3eda8a826c10727187063218c875",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": null,
+        "git_dirty": null,
+        "package_code_sha256": "2d4031738ca9e0e2b5bfccecb7027532cc0f07b1b78cd8390563ac00ff69de5e",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "HiBiT"
+      ],
+      "sample_count": 1,
+      "modes": [
+        "precise_edit"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 156,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "0f2df2b27c2b0aef74ddf89288e3ab435ab77b22e556358bd0398810101322b7",
+      "after_sha256": "0f2df2b27c2b0aef74ddf89288e3ab435ab77b22e556358bd0398810101322b7",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    },
+    {
+      "case": "r2_alsp_ext_poly",
+      "manifest_sha256": "fe015d2f27670a8028e69eb1a0988c6e271227108fdc6336ec46487340f3731d",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": null,
+        "git_dirty": null,
+        "package_code_sha256": "2d4031738ca9e0e2b5bfccecb7027532cc0f07b1b78cd8390563ac00ff69de5e",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "ALSP"
+      ],
+      "sample_count": 1,
+      "modes": [
+        "precise_edit"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 415,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "cc4a404d808b1e75310e31d038bc8aec07ff2b595bb8005124d48acaa9a6f84a",
+      "after_sha256": "cc4a404d808b1e75310e31d038bc8aec07ff2b595bb8005124d48acaa9a6f84a",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    },
+    {
+      "case": "r2_nuclease_single_controls",
+      "manifest_sha256": "74dd4742e550777534de76b6ae476eb6d741fc8d68d5bbd78c43563cc86ad149",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": null,
+        "git_dirty": null,
+        "package_code_sha256": "2d4031738ca9e0e2b5bfccecb7027532cc0f07b1b78cd8390563ac00ff69de5e",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "NUC1"
+      ],
+      "sample_count": 5,
+      "modes": [
+        "indel_nuclease"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 389,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "d4d9ef4ffdd7952fb9d28b82a20275d927e2d740ea93a7fbc16461d12fc83027",
+      "after_sha256": "d4d9ef4ffdd7952fb9d28b82a20275d927e2d740ea93a7fbc16461d12fc83027",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    },
+    {
+      "case": "r2_nuclease_multicopy_adv02",
+      "manifest_sha256": "9715bdf22fb39ed01dfe670ed4add077e0d59049ef1f0b053a42da8ecd3281e0",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": null,
+        "git_dirty": null,
+        "package_code_sha256": "2d4031738ca9e0e2b5bfccecb7027532cc0f07b1b78cd8390563ac00ff69de5e",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "MCNUC"
+      ],
+      "sample_count": 1,
+      "modes": [
+        "indel_nuclease"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 263,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "c79373481464fafa84078d65c34e4116998a4d09afacc0065eb45b6b9bf44897",
+      "after_sha256": "c79373481464fafa84078d65c34e4116998a4d09afacc0065eb45b6b9bf44897",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    },
+    {
+      "case": "r2_two_site_g01_1b8f50d",
+      "manifest_sha256": "7d49454378a43da05c90a7dd21e597648bb8b7c36f8a520b92b963796ad2a573",
+      "workspace": "workflow",
+      "producer": {
+        "dependencies": {
+          "PyYAML": "6.0.3",
+          "contourpy": "1.4.0",
+          "cycler": "0.12.1",
+          "fonttools": "4.67.0",
+          "kiwisolver": "1.5.1",
+          "matplotlib": "3.11.2",
+          "numpy": "2.5.4",
+          "packaging": "26.3",
+          "pillow": "13.0.0",
+          "pydantic": "2.14.1",
+          "pydantic_core": "2.50.1",
+          "pyparsing": "3.3.3",
+          "python-dateutil": "2.9.0.post0"
+        },
+        "git_commit": null,
+        "git_dirty": null,
+        "package_code_sha256": "2ef27a7b1ed89609257ebdf9843ad0b0f9c75495a4e9794f0f48611cacdfc9ff",
+        "pipeline_version": "1.1.0",
+        "python_version": "3.12.16"
+      },
+      "reader_tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "reader_package_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "targets": [
+        "T2S"
+      ],
+      "sample_count": 1,
+      "modes": [
+        "precise_edit"
+      ],
+      "projected_analysis_profile": "advanced",
+      "total_distinct_files": 467,
+      "distinct_declared_inputs": 0,
+      "before_sha256": "c2e43a145bc35daa190ea220e7d18400981c77ecfbb027e0bb5b7f0cd40cc7f3",
+      "after_sha256": "c2e43a145bc35daa190ea220e7d18400981c77ecfbb027e0bb5b7f0cd40cc7f3",
+      "byte_identities_unchanged": true,
+      "mtimes_unchanged": true,
+      "expected_status": "COMPLETED",
+      "verify_status": "COMPLETED",
+      "outcome_matches_contract": true,
+      "errors": []
+    }
+  ]
+}

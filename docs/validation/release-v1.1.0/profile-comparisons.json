@@ -1,0 +1,230 @@
+{
+  "pe_insertion_hibit": {
+    "s01": {
+      "native_status": "BLOCKED",
+      "native_numerator": null,
+      "native_denominator": null,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 8,
+      "adv_exact_denominator": 18,
+      "insertion_products_copy1": {
+        "exact_WT": 10,
+        "exact_intended_insertion": 8,
+        "partial_intended_insert": 0,
+        "alternate_same_length_insert": 0,
+        "intended_insert_with_flank_substitutions": 2,
+        "tandem_intended_insert": 0,
+        "unexpected_longer_product": 2,
+        "other_observed_product": 0,
+        "unresolved_aligned": 3
+      }
+    },
+    "s02": {
+      "native_status": "BLOCKED",
+      "native_numerator": null,
+      "native_denominator": null,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 6,
+      "adv_exact_denominator": 18,
+      "insertion_products_copy1": {
+        "exact_WT": 12,
+        "exact_intended_insertion": 6,
+        "partial_intended_insert": 0,
+        "alternate_same_length_insert": 0,
+        "intended_insert_with_flank_substitutions": 0,
+        "tandem_intended_insert": 0,
+        "unexpected_longer_product": 0,
+        "other_observed_product": 0,
+        "unresolved_aligned": 2
+      }
+    },
+    "s03": {
+      "native_status": "BLOCKED",
+      "native_numerator": null,
+      "native_denominator": null,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 0,
+      "adv_exact_denominator": 15,
+      "insertion_products_copy1": {
+        "exact_WT": 15,
+        "exact_intended_insertion": 0,
+        "partial_intended_insert": 0,
+        "alternate_same_length_insert": 0,
+        "intended_insert_with_flank_substitutions": 0,
+        "tandem_intended_insert": 0,
+        "unexpected_longer_product": 0,
+        "other_observed_product": 0,
+        "unresolved_aligned": 0
+      }
+    },
+    "s04": {
+      "native_status": "NOT_ASSESSABLE",
+      "native_numerator": null,
+      "native_denominator": null,
+      "adv_exact_status": "NOT_ASSESSABLE",
+      "adv_exact_numerator": null,
+      "adv_exact_denominator": null
+    }
+  },
+  "pe_single_fwd": {
+    "s01": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 12,
+      "native_denominator": 20,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 12,
+      "adv_exact_denominator": 20
+    },
+    "s02": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 6,
+      "native_denominator": 20,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 6,
+      "adv_exact_denominator": 20
+    },
+    "s03": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 0,
+      "native_denominator": 16,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 0,
+      "adv_exact_denominator": 16
+    },
+    "s04": {
+      "native_status": "NOT_ASSESSABLE",
+      "native_numerator": null,
+      "native_denominator": null,
+      "adv_exact_status": "NOT_ASSESSABLE",
+      "adv_exact_numerator": null,
+      "adv_exact_denominator": null
+    }
+  },
+  "pe_single_rev": {
+    "s01": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 9,
+      "native_denominator": 20,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 9,
+      "adv_exact_denominator": 20
+    },
+    "s02": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 5,
+      "native_denominator": 20,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 5,
+      "adv_exact_denominator": 20
+    },
+    "s03": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 0,
+      "native_denominator": 14,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 0,
+      "adv_exact_denominator": 14
+    }
+  },
+  "pe_multicopy_f01": {
+    "s01": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 13,
+      "native_denominator": 25,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 13,
+      "adv_exact_denominator": 25
+    },
+    "s02": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 8,
+      "native_denominator": 25,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 8,
+      "adv_exact_denominator": 25
+    }
+  },
+  "pe_two_site": {
+    "s01": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 11,
+      "native_denominator": 28,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 9,
+      "adv_exact_denominator": 21,
+      "core_sites_double_edit": {
+        "numerator": 11,
+        "denominator": 28,
+        "exact_fraction": "11/28",
+        "fraction": 0.39285714285714285
+      }
+    },
+    "s02": {
+      "native_status": "REPORTABLE",
+      "native_numerator": 7,
+      "native_denominator": 23,
+      "adv_exact_status": "REPORTABLE",
+      "adv_exact_numerator": 7,
+      "adv_exact_denominator": 23,
+      "core_sites_double_edit": {
+        "numerator": 7,
+        "denominator": 23,
+        "exact_fraction": "7/23",
+        "fraction": 0.30434782608695654
+      }
+    }
+  },
+  "pe_alsp_standard_preflight_rejection": {
+    "code": "INVALID_OPTIONS",
+    "message": "INVALID_OPTIONS: Target T_ALSP_SYN: native prime-editing reference construction is not supported across all copies (e.g. pegRNA extension copy polymorphism); select the advanced analysis profile"
+  },
+  "nuclease_multicopy_standard_preflight_rejection": {
+    "code": "INVALID_OPTIONS",
+    "message": "INVALID_OPTIONS: Target T_NUC_MC: multi-copy indel_nuclease panels require the advanced analysis profile for flanking-marker reconciliation"
+  },
+  "nuclease_single_tigr_w2": {
+    "s01": {
+      "status": "REPORTABLE",
+      "indel_numerator": 10,
+      "indel_denominator": 22,
+      "class_counts": {
+        "unmodified": 10,
+        "substitution_only": 2,
+        "indel_only": 10,
+        "indel_plus_substitution": 0,
+        "ambiguous": 0,
+        "discarded": 0
+      }
+    },
+    "s02": {
+      "status": "REPORTABLE",
+      "indel_numerator": 8,
+      "indel_denominator": 20,
+      "class_counts": {
+        "unmodified": 12,
+        "substitution_only": 0,
+        "indel_only": 8,
+        "indel_plus_substitution": 0,
+        "ambiguous": 0,
+        "discarded": 0
+      }
+    },
+    "s03": {
+      "status": "REPORTABLE",
+      "indel_numerator": 0,
+      "indel_denominator": 16,
+      "class_counts": {
+        "unmodified": 16,
+        "substitution_only": 0,
+        "indel_only": 0,
+        "indel_plus_substitution": 0,
+        "ambiguous": 0,
+        "discarded": 0
+      }
+    },
+    "s04": {
+      "status": "NOT_ASSESSABLE",
+      "contract": "empty-nuclease-control-v1"
+    }
+  }
+}
