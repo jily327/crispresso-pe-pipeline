@@ -5,8 +5,8 @@ import { SetupWizard, TargetAnnotations, Review } from '../pages/SetupWizard';
 import type { DraftView, DraftValidation, PlanPreview } from '../models/setup';
 const calls=vi.hoisted(()=>({api:vi.fn()}));
 vi.mock('../api/client',()=>({api:calls.api,ViewerFailure:class extends Error{}}));
-const empty:DraftView={draft_id:'opaque',revision:0,validation:null,content:{analysis_name:'',input_mode:'run',r1:null,r2:null,demux:null,samples:[],analysis_mode:null,targets:[],library_profile:'qi_hitom_v1',trim_r1:'',trim_r2:'',output_root:null,workspace_name:''}};
-const preview:PlanPreview={preview_contract:'analysis-plan-preview-v1',executable:false,analysis_name:'Backend study',analysis_mode:'indel_nuclease',source_mode:'run',sample_count:'7',sample_ids:['backend-sample'],samples:[{name:'biological design',value:'Authoritative metadata'}],inputs:[],target_name:'backend-target',copy_count:'1',targets:[{target_name:'backend-target',copy_name:'single',wt_sequence:'ACGT',intended_sequence:null,annotation:[{name:'selected_window',value:'"W1"'},{name:'coordinates',value:'"31-32_39-40"'}],scientific_configuration:[{name:'ignore_substitutions',value:'false'}],configuration_notes:['Current insertion semantics require both anchors.']}],configuration:[],stages:[],output_proposal:null,scientific_identity_sha256:'scientific-digest',plan_identity_sha256:'plan-digest',backend_identity:[],deferred:['Scientific execution']};
+const empty:DraftView={draft_id:'opaque',revision:0,validation:null,content:{analysis_name:'',input_mode:'run',r1:null,r2:null,demux:null,samples:[],analysis_mode:null,analysis_profile:null,targets:[],library_profile:'qi_hitom_v1',trim_r1:'',trim_r2:'',min_analyzable_reads:'1000',output_root:null,workspace_name:''}};
+const preview:PlanPreview={preview_contract:'analysis-plan-preview-v1',executable:false,analysis_name:'Backend study',analysis_mode:'indel_nuclease',analysis_profile:'advanced',source_mode:'run',sample_count:'7',sample_ids:['backend-sample'],samples:[{name:'biological design',value:'Authoritative metadata'}],inputs:[],target_name:'backend-target',copy_count:'1',targets:[{target_name:'backend-target',copy_name:'single',wt_sequence:'ACGT',intended_sequence:null,annotation:[{name:'selected_window',value:'"W1"'},{name:'coordinates',value:'"31-32_39-40"'}],scientific_configuration:[{name:'ignore_substitutions',value:'false'}],configuration_notes:['Current insertion semantics require both anchors.']}],configuration:[],stages:[],output_proposal:null,scientific_identity_sha256:'scientific-digest',plan_identity_sha256:'plan-digest',backend_identity:[],deferred:['Scientific execution']};
 let current:DraftView;
 beforeEach(()=>{current=structuredClone(empty);calls.api.mockReset();vi.spyOn(window,'confirm').mockReturnValue(true);calls.api.mockImplementation(async(path:string,body?:any,method?:string)=>{
   if(path==='setup/capabilities')return {files:[],scientific_execution:false};
@@ -41,4 +41,45 @@ it.each(['biological_replicate','block_id'])('focuses backend sample %s errors w
   expect(screen.getByLabelText('Filter sample names')).toHaveValue('');
   expect(screen.queryByRole('region',{name:'Validated plan preview'})).not.toBeInTheDocument();
   expect(calls.api.mock.calls.some(([p])=>p.includes('/preview?'))).toBe(false);
+});
+
+it('keeps other nuclease copies when changing a window or target profile',async()=>{
+  const user=await ready();
+  await mode(user,'Indel / Nuclease');
+  await user.type(screen.getByLabelText('Copy name'),'copyOne');
+  await user.click(screen.getByRole('button',{name:'Add copy'}));
+  const second=within(screen.getByRole('group',{name:'Target copy 2'}));
+  await user.type(second.getByLabelText('Copy name'),'copyTwo');
+  await user.selectOptions(second.getByLabelText('Target profile'),'tigr_tas_v1');
+  await user.selectOptions(second.getByLabelText('Selected window'),'W3');
+  expect(screen.getByDisplayValue('copyOne')).toBeVisible();
+  expect(second.getByLabelText('Copy name')).toHaveValue('copyTwo');
+  expect(second.getByLabelText('Selected window')).toHaveValue('W3');
+});
+
+it('defaults newly selected modes to Standard profile and blocks unsupported Standard targets without silent switching',async()=>{
+  const user=await ready();
+  await user.click(screen.getByRole('button',{name:'2. Mode'}));
+  await user.click(screen.getByRole('radio',{name:/Precise Edit/}));
+  const standardRadio=screen.getByRole('radio',{name:/Standard — CRISPResso2-based analysis/});
+  const advancedRadio=screen.getByRole('radio',{name:/Advanced — CRISPResso2 plus independent verification/});
+  expect(standardRadio).toBeChecked();
+  expect(advancedRadio).not.toBeChecked();
+  const normal=calls.api.getMockImplementation()!;
+  calls.api.mockImplementation((path,...args)=>{
+    if(path.endsWith('/validate')&&current.content.analysis_profile!=='advanced'){
+      return Promise.resolve({revision:current.revision,draft_digest:'unsupported',status:'INVALID',preview:null,targets:[],issues:[{severity:'ERROR',step:'mode',field:'analysis_profile',code:'STANDARD_PROFILE_UNSUPPORTED',message:'Standard profile does not support RTT copy polymorphism; switch to Advanced.',detail:null}]});
+    }
+    return normal(path,...args);
+  });
+  await user.click(screen.getByRole('button',{name:'4. Configuration'}));
+  await user.click(screen.getByRole('button',{name:'Validate & Review'}));
+  await waitFor(()=>expect(document.getElementById('analysis_profile')).toHaveFocus());
+  expect(screen.getByRole('radio',{name:/Standard — CRISPResso2-based analysis/})).toBeChecked();
+  expect(screen.getAllByText(/Standard profile does not support RTT copy polymorphism/).length).toBeGreaterThan(0);
+  expect(screen.queryByRole('region',{name:'Validated plan preview'})).not.toBeInTheDocument();
+  await user.click(screen.getByRole('radio',{name:/Advanced — CRISPResso2 plus independent verification/}));
+  await user.click(screen.getByRole('button',{name:'5. Review'}));
+  await screen.findByRole('region',{name:'Validated plan preview'});
+  expect(screen.getByText('Advanced — CRISPResso2 plus independent verification')).toBeVisible();
 });

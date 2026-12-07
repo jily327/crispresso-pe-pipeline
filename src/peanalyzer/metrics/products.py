@@ -17,6 +17,7 @@ SELECTIVE_OBSERVABILITY_REASONS = frozenset({
     'COPY_DEPENDENT_PRODUCT_OBSERVABILITY',
     'STATE_DEPENDENT_PRODUCT_OBSERVABILITY',
     'STATE_DEPENDENT_PRODUCT_LENGTH_ASSESSABILITY',
+    'STATE_DEPENDENT_READTHROUGH_OBSERVABILITY',
 })
 
 
@@ -73,12 +74,15 @@ def aligned_products(child, target):
     with zipfile.ZipFile(child_file(child, running['allele_frequency_table_zip_filename'])) as archive:
         with archive.open(running['allele_frequency_table_filename']) as handle:
             for row in csv.DictReader(io.TextIOWrapper(handle), delimiter='\t'):
-                seq = row['Aligned_Sequence'].replace('-', '')
+                query, aligned_ref = row['Aligned_Sequence'], row['Reference_Sequence']
+                seq = query.replace('-', '')
                 name = row['Reference_Name']
-                full = (name in refs and row['Reference_Sequence'].replace('-', '') == refs[name]['sequence']
-                        and not row['Aligned_Sequence'].startswith('-')
-                        and not row['Aligned_Sequence'].endswith('-') and set(seq) <= set('ACGT'))
-                if name.startswith(('AMBIGUOUS_', 'DISCARDED_')):
+                full = (name in refs and len(aligned_ref) == len(query)
+                        and aligned_ref.replace('-', '') == refs[name]['sequence']
+                        and not query.startswith('-') and not query.endswith('-')
+                        and not aligned_ref.startswith('-') and not aligned_ref.endswith('-')
+                        and bool(seq) and set(seq) <= set('ACGT'))
+                if name.startswith(('AMBIGUOUS_', 'DISCARDED_')) or not full:
                     label = 'unresolved_unassessable'
                 elif seq == wt == pe:
                     label = 'contradictory_state'
@@ -86,8 +90,6 @@ def aligned_products(child, target):
                     label = 'exact_wt'
                 elif seq == pe:
                     label = 'exact_pe'
-                elif not full:
-                    label = 'unresolved_unassessable'
                 elif (substitution_design and len(wt) == len(pe) == len(seq) and wt != pe
                       and all(seq[i] == pe[i] for i in range(len(pe)) if wt[i] != pe[i])
                       and any(seq[i] != pe[i] for i in range(len(pe)) if wt[i] == pe[i])):

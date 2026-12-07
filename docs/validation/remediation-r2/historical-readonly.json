@@ -1,0 +1,125 @@
+[
+  {
+    "manifest_sha256": "cfc2cf4760d19d3e3065de7b638964a3023d4f89a8f6a00361a7a6fd637ac683",
+    "workspace": "workflow",
+    "producer": {
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.67.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pydantic": "2.14.1",
+        "pydantic_core": "2.50.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0"
+      },
+      "git_commit": null,
+      "git_dirty": null,
+      "package_code_sha256": "0f76e731b7e0f80047a0f23dc8b592a1cd3f0270950d4ab716a9725bf5962e16",
+      "pipeline_version": "1.1.0",
+      "python_version": "3.12.16"
+    },
+    "reader_package_sha256": "2ef27a7b1ed89609257ebdf9843ad0b0f9c75495a4e9794f0f48611cacdfc9ff",
+    "targets": [
+      "T1"
+    ],
+    "sample_count": 2,
+    "modes": [
+      "precise_edit"
+    ],
+    "total_distinct_files": 338,
+    "distinct_declared_inputs": 5,
+    "before_sha256": "1fd78ea5555c143ea48953c44effbb1f5463648dbb5e6286d29ef35941e1334c",
+    "after_sha256": "1fd78ea5555c143ea48953c44effbb1f5463648dbb5e6286d29ef35941e1334c",
+    "byte_identities_unchanged": true,
+    "verify_status": "COMPLETED",
+    "errors": []
+  },
+  {
+    "manifest_sha256": "731b617e64b5f267ba374b1588dd4565930a55238b4dbf66d5e072b9091bf4a6",
+    "workspace": "workflow",
+    "producer": {
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.67.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pydantic": "2.14.1",
+        "pydantic_core": "2.50.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0"
+      },
+      "git_commit": null,
+      "git_dirty": null,
+      "package_code_sha256": "0f76e731b7e0f80047a0f23dc8b592a1cd3f0270950d4ab716a9725bf5962e16",
+      "pipeline_version": "1.1.0",
+      "python_version": "3.12.16"
+    },
+    "reader_package_sha256": "2ef27a7b1ed89609257ebdf9843ad0b0f9c75495a4e9794f0f48611cacdfc9ff",
+    "targets": [
+      "T1"
+    ],
+    "sample_count": 2,
+    "modes": [
+      "indel_nuclease"
+    ],
+    "total_distinct_files": 108,
+    "distinct_declared_inputs": 5,
+    "before_sha256": "5991e5808c79012f0eb9496bafc4a99bae5d0f7bcd72c2707572575d5627aa38",
+    "after_sha256": "5991e5808c79012f0eb9496bafc4a99bae5d0f7bcd72c2707572575d5627aa38",
+    "byte_identities_unchanged": true,
+    "verify_status": "COMPLETED",
+    "errors": []
+  },
+  {
+    "manifest_sha256": "0db74aa8681ea6bc7307f510b74c40ca31b76c20b9e409b270087c82b29c7c74",
+    "workspace": "workflow",
+    "producer": {
+      "dependencies": {
+        "PyYAML": "6.0.3",
+        "contourpy": "1.4.0",
+        "cycler": "0.12.1",
+        "fonttools": "4.67.0",
+        "kiwisolver": "1.5.1",
+        "matplotlib": "3.11.2",
+        "numpy": "2.5.4",
+        "packaging": "26.3",
+        "pillow": "13.0.0",
+        "pydantic": "2.14.1",
+        "pydantic_core": "2.50.1",
+        "pyparsing": "3.3.3",
+        "python-dateutil": "2.9.0.post0"
+      },
+      "git_commit": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+      "git_dirty": false,
+      "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+      "pipeline_version": "1.1.0",
+      "python_version": "3.12.16"
+    },
+    "reader_package_sha256": "2ef27a7b1ed89609257ebdf9843ad0b0f9c75495a4e9794f0f48611cacdfc9ff",
+    "targets": [
+      "T1"
+    ],
+    "sample_count": 2,
+    "modes": [
+      "indel_nuclease"
+    ],
+    "total_distinct_files": 184,
+    "distinct_declared_inputs": 5,
+    "before_sha256": "3f6b181007812c6cc5e4314da26f14acfd55cea875f900cecee2e3cce5da9f3d",
+    "after_sha256": "3f6b181007812c6cc5e4314da26f14acfd55cea875f900cecee2e3cce5da9f3d",
+    "byte_identities_unchanged": true,
+    "verify_status": "COMPLETED",
+    "errors": []
+  }
+]

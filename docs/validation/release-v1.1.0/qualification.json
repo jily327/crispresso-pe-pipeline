@@ -1,0 +1,204 @@
+{
+  "contract": "source-bound-evidence-v1",
+  "statement": "Final Linux + genuine CRISPResso 2.3.4 + Chromium release-candidate qualification for feat/v1.1.0-final-release-qualification. Private experimental FASTQs and Windows/WSL hardware deployment remain explicitly PENDING.",
+  "branch": "feat/v1.1.0-final-release-qualification",
+  "tested_revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+  "base_revision": "d8a04b12d310de97ce5958c7438bb03f46f7df6c",
+  "lineage": {
+    "historical_main_v1_0_1": "25ce3a990ccef9e2daa8937f0c09023498ef4cb5",
+    "pr17_pre_r2_head": "8e9bf2e7e10752318f84dc8e64530b704ebe665b",
+    "round2_production": "1b8f50d3fc535d60ec9bf15d4b3256c3d1afa952",
+    "round2_publication": "abbae9a5fd8a31333e15eb2ad9eb3e1034db0cb1",
+    "round3_production": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43",
+    "round3_publication": "d8a04b12d310de97ce5958c7438bb03f46f7df6c",
+    "final_frozen_production": "22de8006bca658887bf7654d0bf9b931dc5c0770"
+  },
+  "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+  "package_code_sha256_method": "peanalyzer.workflow.software_identity()",
+  "package": {
+    "built_from": "clean detached git worktree of tested_revision (python -m build --no-isolation)",
+    "files": {
+      "crispresso_pe_pipeline-1.1.0-py3-none-any.whl": {
+        "bytes": 436813,
+        "sha256": "edda8757379f5773f28a1d95d3aacf55e233f5788ccf28c0ed41983652d6e3dc"
+      },
+      "crispresso_pe_pipeline-1.1.0.tar.gz": {
+        "bytes": 3564694,
+        "sha256": "961093f813f1ec01a5ddfab8e5ae9aa5cc6842aef82c1072f16ab1c482d706b4"
+      }
+    },
+    "wheel_entries_compared_to_source_and_install": 122,
+    "wheel_entries_differing": 0,
+    "viewer_build_manifest": {
+      "file": "build-identity.json",
+      "bytes": 2995,
+      "sha256": "0a64f50266ad529a1cd1a91cde8a1fb4dc77413df3ce5cba7f41890b98ee497e"
+    }
+  },
+  "environment": {
+    "os": "Ubuntu 24.04 Linux x86_64 qualification VM",
+    "python": "Python 3.12.16",
+    "node": "v22.23.5",
+    "chromium": "Google Chrome for Testing 159.0.8154.6",
+    "docker_daemon": "VERIFIED (unix:///var/run/docker.sock)",
+    "crispresso": "CRISPResso 2.3.4",
+    "runtime_image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c"
+  },
+  "fresh": [
+    {
+      "freshness": "FRESH",
+      "revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "claim": "Full default Python suite against clean installed wheel",
+      "executed_at": "2026-12-03T08:46:28Z",
+      "ended_at": "2026-12-03T09:15:02Z",
+      "scope": "100 test files in tests/ (default selection)",
+      "outputs": {
+        "combined_junit_sha256": "02087e636d6c99acca37a6486996ca7b6efea227da9f4ed9fa7505370cd5f831",
+        "skip_inventory": "skipped-tests.json"
+      },
+      "result": {
+        "test_files": 100,
+        "tests": 2330,
+        "passed": 2203,
+        "skipped": 127,
+        "failures": 0,
+        "errors": 0
+      }
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "claim": "Frontend Vitest, TypeScript (tsc --noEmit), and viewer_build.py asset identity verification",
+      "scope": "frontend/ + viewer_build.py",
+      "outputs": {
+        "log_sha256": "e0c64c5497187e8520fad032db970fcc873e34c92ab8893d7c27ad580e58b360"
+      },
+      "result": {
+        "vitest_files": 10,
+        "vitest_tests_passed": 68,
+        "tsc_exit": 0,
+        "viewer_build_exit": 0
+      }
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "claim": "15 genuine CRISPResso 2.3.4 managed workflows (7 Standard + 8 Advanced across PE and Nuclease) plus 75 fresh standalone Docker replays validated by hardened collect_parity.py --expected-inventory",
+      "outputs": {
+        "expected_inventory": "expected-inventory.json",
+        "native_parity": "native-parity.json",
+        "integer_parity_tsv": "integer-parity.tsv",
+        "direct_parity_xlsx": "direct-parity.xlsx",
+        "direct_parity_html": "direct-parity.html",
+        "execution_receipts": "execution-receipts.json",
+        "profile_comparisons": "profile-comparisons.json",
+        "callgraph_trace": "callgraph-trace.json"
+      },
+      "result": {
+        "managed_workflows": 15,
+        "standard_workflows_traced": 7,
+        "forbidden_standard_calls": 0,
+        "fresh_standalone_replays": 75,
+        "reused_replays": 0,
+        "matched_integer_fields": 5351,
+        "matched_allele_identities": 250,
+        "integer_differences": 0,
+        "allele_differences": 0,
+        "collector_status": "PASS"
+      }
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "claim": "Opt-in genuine CRISPResso 2.3.4 & Docker runtime integration suites against installed wheel",
+      "outputs": {
+        "summary": "optin-integration-summary.json"
+      },
+      "result": {
+        "suites_executed": 13,
+        "tests_passed": 64,
+        "failures": 0,
+        "errors": 0
+      }
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "claim": "38/38 fresh Chromium E2E tests across viewer (21), run (6), recovery (8), and practical (3) against installed wheel",
+      "outputs": {
+        "summary": "browser-summary.json"
+      },
+      "result": {
+        "viewer": 21,
+        "run": 6,
+        "recovery": 8,
+        "practical": 3,
+        "total_passed": 38,
+        "flaky": 0,
+        "unexpected": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "freshness": "FRESH",
+      "revision": "22de8006bca658887bf7654d0bf9b931dc5c0770",
+      "package_code_sha256": "bcdbbd084a3ea8a0ea923cbb9f57df398a9e5244c7e64de4526b89501bb609b1",
+      "claim": "Read-only backward compatibility & zero-mutation check across 10 historical workspaces (v1.0.1, 8e9bf2e, 20479cfa, 1b8f50d)",
+      "outputs": {
+        "summary": "historical-readonly.json"
+      },
+      "result": {
+        "workspaces_checked": 10,
+        "all_passed": true,
+        "byte_and_mtime_mutations": 0
+      }
+    }
+  ],
+  "historical": [
+    {
+      "freshness": "HISTORICAL",
+      "claim": "Round 2 37/37 Chromium E2E PASS on pre-1b8f50d candidate",
+      "revision": "20479cfa1735fe4e4b3228826302fa541c7c3dfd",
+      "package_code_sha256": "2d4031738ca9e0e2b5bfccecb7027532cc0f07b1b78cd8390563ac00ff69de5e",
+      "source": "../remediation-r2/browser-summary.json",
+      "qualifies_this_revision": false,
+      "note": "Preserved unchanged as historical Round 2 record; superseded by fresh 38/38 E2E qualification above."
+    },
+    {
+      "freshness": "HISTORICAL",
+      "claim": "Round 2 20 standalone replays (16 from 20479cfa + 4 two_site_g01 from 1b8f50d3)",
+      "revision": "20479cfa1735fe4e4b3228826302fa541c7c3dfd / 1b8f50d3fc535d60ec9bf15d4b3256c3d1afa952",
+      "source": "../remediation-r2/native-parity.json",
+      "qualifies_this_revision": false,
+      "note": "Preserved unchanged as historical Round 2 record; superseded by 75/75 fresh replays collected with --expected-inventory."
+    },
+    {
+      "freshness": "HISTORICAL",
+      "claim": "Round 3 offline fault-isolation and collector adversarial suite (2,190 passed / 127 skipped)",
+      "revision": "661d1b9fb9f0abddf7b57e82ecc1e255c6e4ee43",
+      "package_code_sha256": "0b6b006378b7700376066eb86e00ca8a7389168c2539982781ae64c5e36df088",
+      "source": "../remediation-r3/qualification.json",
+      "qualifies_this_revision": false,
+      "note": "Preserved unchanged; all Round 3 tests also ran fresh in the 2,203-passed default suite above."
+    }
+  ],
+  "pending": [
+    {
+      "freshness": "PENDING",
+      "status": "NOT VERIFIED",
+      "claim": "End-to-end execution on private experimental laboratory FASTQ datasets (EPSPS, ALSW, ALSP P193S, NbPDS Pool1/Pool2)",
+      "reason": "Original private experimental FASTQ datasets are not present in the isolated cloud qualification VM."
+    },
+    {
+      "freshness": "PENDING",
+      "status": "NOT VERIFIED",
+      "claim": "Physical Windows 11 + WSL2 + Docker Desktop host deployment and PowerShell browser auto-open smoke check",
+      "reason": "Cloud qualification ran on native Linux Ubuntu 24.04; physical Windows/WSL2 host verification must be run on the target workstation using the documented runbook."
+    }
+  ]
+}

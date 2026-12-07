@@ -1,0 +1,34 @@
+{
+  "advanced": {
+    "peanalyzer.analysis_verify.verify_analysis_output": 2,
+    "peanalyzer.backend.comparator.evaluate_anchors": 1,
+    "peanalyzer.backend.core.verify_routing_output": 1,
+    "peanalyzer.backend.insertion_products.insertion_products": 4,
+    "peanalyzer.backend.metrics.exact_haplotypes": 4,
+    "peanalyzer.backend.metrics.parse_child": 4,
+    "peanalyzer.geometry.geometry": 3,
+    "peanalyzer.metrics.family.aligned_evidence": 2,
+    "peanalyzer.metrics.family.prepared_evidence": 1,
+    "peanalyzer.metrics.production.load_backend": 4,
+    "peanalyzer.metrics.products.aligned_products": 4,
+    "peanalyzer.metrics.products.prepared_products": 1,
+    "peanalyzer.observability.assess_pair": 250,
+    "peanalyzer.observability.backend_merge_reason_counts": 3,
+    "peanalyzer.observability.oriented_pair": 450,
+    "peanalyzer.observability.population_observability": 3,
+    "peanalyzer.observability.reconstruct_product": 12,
+    "peanalyzer.pe_reference.native_reference": 16,
+    "peanalyzer.routing_eligibility.copy_routing_eligibility": 1
+  },
+  "standard": {
+    "peanalyzer.analysis_verify.verify_analysis_output": 1,
+    "peanalyzer.backend.comparator.evaluate_anchors": 1,
+    "peanalyzer.backend.insertion_products.insertion_products": 2,
+    "peanalyzer.backend.metrics.exact_haplotypes": 2,
+    "peanalyzer.backend.metrics.parse_child": 2,
+    "peanalyzer.geometry.geometry": 2,
+    "peanalyzer.metrics.production.load_backend": 2,
+    "peanalyzer.observability.backend_merge_reason_counts": 1,
+    "peanalyzer.pe_reference.native_reference": 10
+  }
+}

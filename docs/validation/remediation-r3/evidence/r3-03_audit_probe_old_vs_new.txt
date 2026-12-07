@@ -1,0 +1,28 @@
+== old (records() without declared inventory; CLI as invoked by the audit probe)
+baseline                         ACCEPTED: run0=PASS/1int, run1=PASS/1int
+missing_receipt                  REJECTED: Missing direct parity receipts for completed managed runs in missing_receipt: ['run1']
+duplicate_receipt                REJECTED: Duplicate direct parity receipt
+unrelated_extra_receipt          REJECTED: Unbound direct parity receipt
+swapped_receipts_between_runs    ACCEPTED: run1=PASS/1int, run0=PASS/1int
+mismatch_claimed_PASS            REJECTED: Contradictory receipt
+mismatch_honest_FAIL             ACCEPTED: run0=FAIL/1int, run1=PASS/1int
+empty_integer_list_PASS          ACCEPTED: run0=PASS/0int, run1=PASS/1int
+direct_equals_managed_hash       ACCEPTED: run0=PASS/1int, run1=PASS/1int
+direct_hash_reused_across_runs   ACCEPTED: run0=PASS/1int, run1=PASS/1int
+failed_managed_run_unreplayed    ACCEPTED: run0=PASS/1int
+tampered_managed_info            REJECTED: Changed run sources for
+cli_failure_partial_outputs      exit=1 files_left=['integer-parity.tsv'] integer-parity.tsv data rows=2
+== new (records() without declared inventory; CLI as invoked by the audit probe)
+baseline                         REJECTED: Receipt identity differs from the managed execution for
+missing_receipt                  REJECTED: Receipt identity differs from the managed execution for
+duplicate_receipt                REJECTED: Receipt identity differs from the managed execution for
+unrelated_extra_receipt          REJECTED: Receipt identity differs from the managed execution for
+swapped_receipts_between_runs    REJECTED: Receipt identity differs from the managed execution for
+mismatch_claimed_PASS            REJECTED: Receipt identity differs from the managed execution for
+mismatch_honest_FAIL             REJECTED: Receipt identity differs from the managed execution for
+empty_integer_list_PASS          REJECTED: Receipt identity differs from the managed execution for
+direct_equals_managed_hash       REJECTED: Receipt identity differs from the managed execution for
+direct_hash_reused_across_runs   REJECTED: Receipt identity differs from the managed execution for
+failed_managed_run_unreplayed    REJECTED: Receipt identity differs from the managed execution for
+tampered_managed_info            REJECTED: Changed run sources for
+cli_failure_partial_outputs      exit=2 files_left=[] integer-parity.tsv data rows=None

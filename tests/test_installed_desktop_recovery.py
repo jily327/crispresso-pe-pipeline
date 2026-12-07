@@ -67,11 +67,11 @@ def test_installed_launcher_cancel_recover(tmp_path):
                 content = DraftContent(analysis_name='Installed recovery', r1=fastqs[0], r2=fastqs[1],
                     samples=[dict(r, paired=False) for r in csv.DictReader(options['samples'].open())],
                     targets=[{k:v for k,v in r.items() if k in PETargetDraft.model_fields} for r in csv.DictReader(options['targets'].open())],
-                    analysis_mode='precise_edit', library_profile='custom', trim_r1='8', trim_r2='8', output_root=root, workspace_name='analysis')
+                    analysis_mode='precise_edit', analysis_profile='advanced', library_profile='custom', trim_r1='8', trim_r2='8', output_root=root, workspace_name='analysis')
                 response = client.post('/api/v1/jobs', json=reviewed(client, content))
                 assert response.status_code==200, response.text
                 key = response.json()['job_id']
-                workspace = home/'PEAnalyzer-analyses/v1.0.1/analysis'
+                workspace = home/'PEAnalyzer-analyses/v1.1.0/analysis'
                 for attempt in range(2):
                     record = until(lambda: active_record(ancestor=proc.pid), timeout=240); records.append(record)
                     pause_after_nonempty(record)

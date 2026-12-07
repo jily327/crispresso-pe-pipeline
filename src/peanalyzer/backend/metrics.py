@@ -7,6 +7,7 @@ from collections import Counter
 from fractions import Fraction
 from pathlib import Path
 
+from peanalyzer.backend.insertion_products import insertion_products
 from peanalyzer.demux_verify import read_json
 from peanalyzer.schemas import reverse_complement
 
@@ -157,21 +158,119 @@ def parse_child(root: Path, *, routed_pairs: int, one_input_record_per_pair: boo
         attrs.update(partition)
         native.update(partition)
         refs=data['results']['refs']
-        exact=exact_haplotypes([(r['Aligned_Sequence'].replace('-','') if r['Reference_Name'] in totals else '',integer(r['#Reads'])) for r in alleles],
-                               {refs['Reference']['sequence']},{refs['Prime-edited']['sequence']})
-        exact.update(attrs)
-        exact['backend_unaligned_excluded_reads']=unaligned
-        exact['backend_preprocessing_count_delta']=input_reads-stats['N_TOT_READS']
-        exact['aligned_product_excluded_reads']=exact['excluded_reads']
-        exact['backend_input_excluded_reads']=input_reads-exact['denominator'] if input_reads>=stats['N_TOT_READS'] else None
+        def _full_seq(r):
+            name, query, aligned_ref = r['Reference_Name'], r['Aligned_Sequence'], r.get('Reference_Sequence', '')
+            seq = query.replace('-', '')
+            if (name not in totals or name not in refs or len(aligned_ref) != len(query)
+                    or aligned_ref.replace('-', '') != refs[name]['sequence']
+                    or query.startswith('-') or query.endswith('-')
+                    or aligned_ref.startswith('-') or aligned_ref.endswith('-')
+                    or not seq or not set(seq) <= set('ACGT')):
+                return ''
+            return seq
+        supplementary_failures={}
+        try:
+            exact=exact_haplotypes([(_full_seq(r), integer(r['#Reads'])) for r in alleles],
+                                   {refs['Reference']['sequence']},{refs['Prime-edited']['sequence']})
+            exact.update(attrs)
+            exact['backend_unaligned_excluded_reads']=unaligned
+            exact['backend_preprocessing_count_delta']=input_reads-stats['N_TOT_READS']
+            exact['aligned_product_excluded_reads']=exact['excluded_reads']
+            exact['backend_input_excluded_reads']=input_reads-exact['denominator'] if input_reads>=stats['N_TOT_READS'] else None
+        except Exception as exc:  # noqa: BLE001 - allele interpretation fault isolated from native counts
+            exact=None
+            supplementary_failures['exact_haplotypes']=supplementary_failure(exc,'exact_haplotypes')
+        # Supplementary allele interpretation (R3-02): a failure here says nothing
+        # about the reconciled native counts above, so it is recorded and isolated.
+        try:
+            insertions=insertion_products(refs['Reference']['sequence'],refs['Prime-edited']['sequence'],refs,alleles)
+        except Exception as exc:  # noqa: BLE001 - any interpretation fault is isolated, never silent
+            insertions=None
+            supplementary_failures['insertion_products']=supplementary_failure(exc,'insertion_products')
         return dict(alignment_counters=stats,mapping_statistics=mapping,routed_pairs=routed_pairs,
                     authoritative_reference_quantification_window=refs['Reference'].get('include_idxs'),
                     contract=dict(one_input_record_per_pair=one_input_record_per_pair,preprocessing_preserves_records=preprocessing_preserves_records),
-                    native=native,exact_haplotype=exact)
+                    native=native,exact_haplotype=exact, **({'insertion_products':insertions} if insertions else {}),
+                    **({'supplementary_failures':supplementary_failures} if supplementary_failures else {}))
     except MetricContractError:
         raise
     except (OSError,KeyError,TypeError,ValueError,zipfile.BadZipFile) as exc:
         raise MetricContractError(str(exc), backend_failure_code(exc)) from exc
+
+
+SUPPLEMENTARY_FAILURE_CODES = {
+    'exact_haplotypes': 'ALLELE_EXACT_INTERPRETATION_FAILED',
+    'allele_product_summary': 'ALLELE_PRODUCT_INTERPRETATION_FAILED',
+    'insertion_products': 'ALLELE_INSERTION_INTERPRETATION_FAILED',
+    'aligned_products': 'ALIGNED_PRODUCT_INTERPRETATION_FAILED',
+    'aligned_product_reconciliation': 'BACKEND_PRODUCT_RECONCILIATION_FAILED',
+    'prepared_products': 'RAW_PAIR_CLASSIFICATION_FAILED',
+    'prepared_evidence': 'RAW_PAIR_PRODUCT_EVIDENCE_FAILED',
+    'aligned_evidence': 'ALIGNED_PRODUCT_EVIDENCE_FAILED',
+    'population_observability': 'OBSERVABILITY_ANALYSIS_FAILED',
+    'intended_sites': 'SITE_ANALYSIS_FAILED',
+}
+
+
+def supplementary_failure(exc, computation=None) -> dict:
+    """Stable record of an isolated supplementary failure; detail is diagnostic only."""
+    row = dict(error_type=type(exc).__name__, detail=str(exc)[:500])
+    if computation is not None:
+        row = dict(reason_code=SUPPLEMENTARY_FAILURE_CODES[computation], **row)
+    return row
+
+
+def allele_table_categories(info_path: Path) -> dict:
+    """Summarize full-allele outcomes from a verified CRISPResso2 detailed allele archive."""
+    info = read_json(Path(info_path))
+    running, refs = info['running_info'], info['results']['refs']
+    totals = info['results']['alignment_stats']['counts_total']
+    wt = refs['Reference']['sequence']
+    pe = refs['Prime-edited']['sequence']
+    sub_sites = [i for i, (a, b) in enumerate(zip(wt, pe)) if a != b] if len(wt) == len(pe) and wt != pe else None
+    counts = Counter()
+    root = Path(info_path).parent
+    with zipfile.ZipFile(child_file(root, running['allele_frequency_table_zip_filename'])) as archive:
+        with archive.open(running['allele_frequency_table_filename']) as handle:
+            for row in csv.DictReader(io.TextIOWrapper(handle), delimiter='\t'):
+                n = integer(row['#Reads'])
+                name, query, aligned_ref = row['Reference_Name'], row['Aligned_Sequence'], row.get('Reference_Sequence', '')
+                seq = query.replace('-', '')
+                full = (name in totals and name in refs and len(aligned_ref) == len(query)
+                        and aligned_ref.replace('-', '') == refs[name]['sequence']
+                        and not query.startswith('-') and not query.endswith('-')
+                        and not aligned_ref.startswith('-') and not aligned_ref.endswith('-')
+                        and bool(seq) and set(seq) <= set('ACGT'))
+                if not full:
+                    counts['unresolved_or_excluded'] += n
+                elif seq == wt == pe:
+                    counts['unresolved_or_excluded'] += n
+                elif seq == wt:
+                    counts['exact_wt'] += n
+                elif seq == pe:
+                    counts['exact_intended_product'] += n
+                elif sub_sites is not None and len(seq) == len(wt):
+                    matched = sum(seq[i] == pe[i] for i in sub_sites)
+                    extra = sum(seq[i] != wt[i] for i in range(len(wt)) if i not in sub_sites)
+                    non_wt_pe = any(seq[i] not in (wt[i], pe[i]) for i in sub_sites)
+                    if matched == len(sub_sites) and extra > 0:
+                        counts['complete_intended_with_additional_modification'] += n
+                    elif 0 < matched < len(sub_sites) and not non_wt_pe and extra == 0:
+                        counts['partial_intended_substitution'] += n
+                    elif 0 < matched < len(sub_sites):
+                        counts['partial_intended_with_additional_modification'] += n
+                    else:
+                        counts['additional_modification_only'] += n
+                elif sub_sites is not None:
+                    counts['additional_modification_only'] += n
+                else:
+                    counts['additional_or_partial_modification'] += n
+    ordered = ('exact_wt', 'exact_intended_product') + (
+        (('partial_intended_substitution', 'partial_intended_with_additional_modification') if len(sub_sites) >= 2 else ())
+        + ('complete_intended_with_additional_modification', 'additional_modification_only', 'unresolved_or_excluded')
+        if sub_sites is not None else ('additional_or_partial_modification', 'unresolved_or_excluded')
+    )
+    return {k: counts[k] for k in ordered}
 
 
 def exact_haplotypes(sequences, wt: set[str], pe: set[str]) -> dict:

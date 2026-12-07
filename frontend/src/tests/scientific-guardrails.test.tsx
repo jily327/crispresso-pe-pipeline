@@ -6,8 +6,8 @@ import nucleaseRaw from './fixtures/nuclease.json';
 import { MetricCard } from '../components/Common';
 import { Overview, Statistics, Samples, Provenance } from '../pages/Results';
 // Historical fixtures retain their source values; supply additive presentation fields in memory.
-const pe={...peRaw,observations:peRaw.observations.map(o=>({...o,numerator_label:'Stored numerator',definition:'Stored definition'}))} as WorkspaceView;
-const nuclease={...nucleaseRaw,observations:nucleaseRaw.observations.map(o=>({...o,numerator_label:'Stored numerator',definition:'Stored definition'}))} as WorkspaceView;
+const pe={...peRaw,analysis_profile:'advanced',pre_policy_archive:false,scientific_panels:[],measurement_rows:[],native_runs:[],minimum_biological_replicates:null,contrasts:peRaw.contrasts.map(c=>({...c,minimum_p:null,limited_resolution:false,warnings:[]})),groups:peRaw.groups.map(g=>({...g,descriptive_statistics_version:null,sample_sd:null,sample_sd_percentage:null,pooled_read_fraction:null})),observations:peRaw.observations.map(o=>({...o,sample_role:"experimental",biological_eligible:true,numerator_label:'Stored numerator',definition:'Stored definition'}))} as WorkspaceView;
+const nuclease={...nucleaseRaw,analysis_profile:'advanced',pre_policy_archive:false,scientific_panels:[],measurement_rows:[],native_runs:[],minimum_biological_replicates:null,contrasts:nucleaseRaw.contrasts.map(c=>({...c,minimum_p:null,limited_resolution:false,warnings:[]})),groups:nucleaseRaw.groups.map(g=>({...g,descriptive_statistics_version:null,sample_sd:null,sample_sd_percentage:null,pooled_read_fraction:null})),observations:nucleaseRaw.observations.map(o=>({...o,sample_role:"experimental",biological_eligible:true,numerator_label:'Stored numerator',definition:'Stored definition'}))} as WorkspaceView;
 const primary=(v:WorkspaceView)=>v.observations.find(o=>o.metric_name===(v.mode==='precise_edit'?'total_precise_pe':'indel_fraction'))!;
 const props=(v:WorkspaceView)=>({view:v,sample:primary(v).sample_id,series:primary(v).series_id,onDownload:vi.fn(),onError:vi.fn()});
 
@@ -32,7 +32,15 @@ describe('frontend scientific ownership',()=>{
   it('displays stored effect, p, q and biological n unchanged',()=>{
     const v=structuredClone(pe);const c=v.contrasts[0];render(<Statistics {...props(v)} series={c.series_id}/>);
     expect(screen.getAllByText(String(c.p)).length).toBeGreaterThan(0);
-    expect(screen.getByText(`${c.used_a} / ${c.expected_a}; ${c.used_b} / ${c.expected_b}`)).toBeVisible();
+    expect(screen.getByText(`${c.used_a} / {c.expected_a}; ${c.used_b} / ${c.expected_b}`.replace('{c.expected_a}',c.expected_a))).toBeVisible();
+  });
+  it('surfaces pre-policy archive banner and limited permutation resolution warning without changing q',()=>{
+    const v=structuredClone(pe);v.pre_policy_archive=true;
+    const c=v.contrasts[0];c.minimum_p=1/3;c.limited_resolution=true;c.warnings=['LIMITED_PERMUTATION_RESOLUTION'];
+    render(<Statistics {...props(v)} series={c.series_id}/>);
+    expect(screen.getByText(/PRE_POLICY_ARCHIVE/)).toBeVisible();
+    expect(screen.getByText(/LIMITED_PERMUTATION_RESOLUTION/)).toBeVisible();
+    expect(screen.getByText(/Min attainable p:/)).toBeVisible();
   });
   it('preserves explicit descriptive-only state',()=>{
     const v={...pe,contrasts:[]};render(<Statistics {...props(v)}/>);

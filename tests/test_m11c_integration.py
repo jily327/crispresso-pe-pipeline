@@ -31,6 +31,7 @@ def confirm(c,v):
 def test_native_cancel_resume_force_and_clean_parity(tmp_path,monkeypatch,mode):
     root=Path(os.environ.get('M11C_RESULTS_DIR',tmp_path/'m11c'))/mode
     app,c,content,options,out=application(root,'indel_nuclease' if mode=='indel_nuclease' else 'precise_edit')
+    content.analysis_profile='advanced'
     if mode=='ambiguous_pe':
         from peanalyzer.remediation import indel_designs
         from peanalyzer.schemas import reverse_complement

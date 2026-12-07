@@ -8,7 +8,7 @@ const sample={sample_name:'leaf1',barcode_id:'4A',forward_barcode:'ACGT',reverse
 let saved:any;
 beforeEach(()=>{
   vi.clearAllMocks();calls.sampleTemplate.mockResolvedValue(undefined);vi.spyOn(window,'confirm').mockReturnValue(true);
-  saved={draft_id:'draft',revision:0,content:{analysis_name:'',input_mode:'run',r1:null,r2:null,demux:null,samples:[],analysis_mode:null,targets:[],library_profile:'qi_hitom_v1',trim_r1:'',trim_r2:'',output_root:null,workspace_name:''},validation:null};
+  saved={draft_id:'draft',revision:0,content:{analysis_name:'',input_mode:'run',r1:null,r2:null,demux:null,samples:[],analysis_mode:null,analysis_profile:null,targets:[],library_profile:'qi_hitom_v1',trim_r1:'',trim_r2:'',output_root:null,workspace_name:''},validation:null};
   calls.api.mockImplementation(async(path,body,method)=>{
     if(path==='setup/capabilities')return {files:[],run_available:false};
     if(path==='drafts')return structuredClone(saved);

@@ -33,7 +33,9 @@ for(const mode of ['pe','nuclease'])test(`${mode}: real Review → Run → verif
   for(const width of [1366,1920,683]){await page.setViewportSize({width,height:768});expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true)}
   expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
   await page.getByRole('button',{name:'Open Results',exact:true}).click();await expect(page.getByRole('tab',{name:'Overview',exact:true})).toBeVisible();
-  await expect(page.getByRole('heading',{name:mode==='pe'?'Exact intended PE':'Indel fraction',exact:true})).toBeVisible();
+  await expect(page.getByText('Standard — CRISPResso2-based analysis').first()).toBeVisible();
+  await expect(page.getByRole('heading',{name:mode==='pe'?'CRISPResso Prime-edited reference fraction':'Indel fraction',exact:true})).toBeVisible();
+  if(mode==='pe')await expect(page.getByRole('heading',{name:'Exact intended PE',exact:true})).toHaveCount(0);
 });
 test('stale Review refuses Run before science',async({page})=>{
   await setup(page,'pe','Stale review','stale');const file=path.join(root,'pe_R1.fastq.gz'),original=fs.readFileSync(file);

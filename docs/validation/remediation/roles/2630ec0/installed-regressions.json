@@ -1,0 +1,27 @@
+{
+  "tested_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+  "wheel_sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74",
+  "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+  "first_run": {
+    "tests": 19,
+    "failures": 6,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "96a4b133ce2362b8190d0a74d5634a597dbadf685f5ee5b36672c30b605809ad",
+    "cause": "Sandbox default account home was read-only. Six workflows could not initialize the recovery-key directory."
+  },
+  "installed_rerun": {
+    "tests": 19,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "6ec636d2342fe4e560664370e88925d4f29bccf65bcec554cdf239c29bc9e23d",
+    "home": "Established writable laboratory account home"
+  },
+  "test_files": [
+    "tests/test_control_roles.py",
+    "tests/test_empty_controls.py",
+    "tests/test_biological_excel.py",
+    "tests/test_m5.py::test_schemas_and_strict_output_contract"
+  ]
+}

@@ -1,10 +1,10 @@
 """Strict M5 biological observation, design and statistical result contracts."""
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, field_validator, model_serializer, model_validator
 
 from peanalyzer.metrics.models import Count, Scope, Status
-from peanalyzer.schemas import Identifier, Nonempty, NonnegativeInt
+from peanalyzer.schemas import BIOLOGICAL_ROLE_POLICY, Identifier, Nonempty, NonnegativeInt, SampleRole, biological_role
 
 Probability = Annotated[float, Field(ge=0, le=1, allow_inf_nan=False)]
 Effect = Annotated[float, Field(ge=-1, le=1, allow_inf_nan=False)]
@@ -36,10 +36,19 @@ class Condition(Model):
 
 
 class BiologicalSample(Condition):
+    sample_role: SampleRole = "experimental"
     sample_name: Identifier
     biological_replicate: Identifier
     block_id: Identifier | None
     paired: bool
+
+    @model_serializer(mode="wrap")
+    def serialize_sample(self, handler):
+        values = handler(self)
+        if self.sample_role == "experimental":
+            values.pop("sample_role", None)
+        return values
+
 
 
 class Selector(Model):
@@ -74,7 +83,7 @@ class Observation(Series, BiologicalSample):
     fraction: Probability | None
     reason_codes: list[Nonempty]
     analysis_id: Nonempty
-    metric_contract_version: Literal["m4-v1"]
+    metric_contract_version: Literal["m4-v1", "intended-sites-v1.1"]
     source_result: Nonempty
 
     @model_validator(mode="after")
@@ -154,6 +163,17 @@ class GroupSummary(Series):
         return self
 
 
+class BiologicalReplicateSummary(GroupSummary):
+    descriptive_statistics_version: Literal["biological-sample-sd-v1"]
+    sample_sd_biological_sample_fraction: Probability | None
+
+    @model_validator(mode="after")
+    def sd_availability(self):
+        if (self.sample_sd_biological_sample_fraction is None) != (self.reportable_count < 2):
+            raise ValueError("sample SD requires at least two reportable biological samples")
+        return self
+
+
 class Contrast(Selector):
     contrast_id: Identifier
     family_id: Identifier
@@ -213,6 +233,17 @@ class ContrastResult(Contrast, Series):
     permutation_space_size: Count | None
     permutation_count: Count | None
     extreme_count: Count | None
+    minimum_attainable_p_value: Probability | None = None
+    limited_statistical_resolution: bool = False
+    warnings: list[Nonempty] = Field(default_factory=list)
+
+    @model_serializer(mode="wrap")
+    def serialize_contrast(self, handler):
+        values = handler(self)
+        for key in ("minimum_attainable_p_value", "limited_statistical_resolution", "warnings"):
+            if key not in self.model_fields_set:
+                values.pop(key, None)
+        return values
 
     @model_validator(mode="after")
     def coherent(self):
@@ -236,9 +267,13 @@ class ContrastResult(Contrast, Series):
                 raise ValueError("reportable contrast requires exact enumeration, effect and valid p/q")
             if self.pairing_mode == "block" and len(self.complete_blocks) < 2:
                 raise ValueError("paired inference requires at least two complete blocks")
+            if self.minimum_attainable_p_value is not None:
+                if self.limited_statistical_resolution != (self.minimum_attainable_p_value > 0.05):
+                    raise ValueError("limited_statistical_resolution disagrees with minimum_attainable_p_value")
         elif (not self.reason_codes or any(v is not None for v in (
                 self.p_value, self.q_value, self.difference_in_biological_sample_fraction,
-                self.permutation_count, self.extreme_count))):
+                self.permutation_count, self.extreme_count, self.minimum_attainable_p_value))
+              or self.limited_statistical_resolution or self.warnings):
             raise ValueError("nonreportable contrast requires reasons and null inference")
         return self
 
@@ -262,7 +297,7 @@ class InputResult(Model):
 class Provenance(Model):
     package_version: Nonempty
     statistics_contract_version: Literal["m5-v1"] = "m5-v1"
-    source_metric_contract_versions: list[Literal["m4-v1"]]
+    source_metric_contract_versions: list[Literal["m4-v1", "intended-sites-v1.1"]]
     input_results: list[InputResult]
     samples_path: Nonempty
     manifest_path: Nonempty
@@ -280,13 +315,31 @@ class StatisticsResult(Model):
     input_manifest_hash: Hash
     sample_metadata_hash: Hash
     observations: list[Observation]
-    group_summaries: list[GroupSummary]
+    group_summaries: list[BiologicalReplicateSummary | GroupSummary]
     contrasts: list[ContrastResult]
     multiple_testing_families: list[MultipleTestingFamily]
     unused_metadata_sample_ids: list[Identifier]
 
     @model_validator(mode="after")
     def families(self):
+        if len({type(g) for g in self.group_summaries}) > 1:
+            raise ValueError("mixed descriptive statistics contracts")
+        if self.provenance.invocation_parameters.get("biological_role_policy") == BIOLOGICAL_ROLE_POLICY:
+            excluded = {o.sample_name for o in self.observations if not biological_role(o.sample_role)}
+            if any(excluded.intersection(g.expected_sample_ids) for g in self.group_summaries):
+                raise ValueError("QC-only sample included in biological summary")
+            if any(excluded.intersection(s.sample_name for s in c.expected_group_a + c.expected_group_b)
+                   for c in self.contrasts):
+                raise ValueError("QC-only sample included in biological contrast")
+        threshold = self.provenance.invocation_parameters.get("minimum_biological_replicates")
+        if threshold is not None:
+            if type(threshold) is not int or threshold < 2:
+                raise ValueError("invalid executed biological replicate threshold")
+            for comparison in self.contrasts:
+                if comparison.status == "REPORTABLE" and min(
+                    comparison.used_group_a_count, comparison.used_group_b_count
+                ) < threshold:
+                    raise ValueError("reportable contrast violates the executed replicate threshold")
         ids = [c.contrast_id for c in self.contrasts]
         families = [f.family_id for f in self.multiple_testing_families]
         if len(set(ids)) != len(ids) or len(set(families)) != len(families):

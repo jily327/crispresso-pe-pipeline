@@ -1,0 +1,379 @@
+{
+  "archived_dimer_readonly_reclassification": {
+    "archived_raw_FASTQ_uncompressed_sha256": {
+      "raw_R1.fastq.gz": "32a1001ca492bd80b42eb323293d331fd5b15dcc9b7f396b66b82c80499f116e",
+      "raw_R2.fastq.gz": "d2eb133f63d2ea59999d7b9ac5baab3ad8c925ab29c2a0aa0129d4b09d0ee258"
+    },
+    "canonical": {
+      "denominator": 10,
+      "numerator": 0
+    },
+    "installed_wheel_members_checked": 122,
+    "pair_decisions_sha256": "ad8a4b4f7fc32500a71615d15ccbdbe092b6daf4ba6685be39cda676e79b04f1",
+    "per_read_agreement": true,
+    "physical_truth": {
+      "WT": 10,
+      "intended": 0,
+      "tandem": 5
+    },
+    "preparation_FASTQ_compressed_sha256": {
+      "r1": "393b801235a534a0ae49d5450d535c3859ac3dd2ecbec67225b122fa9917568a",
+      "r2": "e0c42a2a88d5537593ff68aaeecd972121d3ca2d5678aecdbe84258b0e3c21f5"
+    },
+    "reads_compared": 15,
+    "reused_fixture_from_revision": "81c21c8b7dc536a6e2d1a22d446008407f625415",
+    "unchanged_scientific_modules_sha256": {
+      "peanalyzer/fastq.py": "aec342f796eaa33228313cf94ba55bd26b0494b10ac34c4b78d9de71aba41598",
+      "peanalyzer/geometry.py": "0e499df47dd3835d5ac9694da4d4ffed06dd794f94c37d03b26ea059ddfe1d73",
+      "peanalyzer/haplotypes.py": "5fd6bdbf1d7b1eaf10cbd85f04d582c268b833df19cec11f567a6f4fff7fe811",
+      "peanalyzer/metrics/family.py": "fddaf7232af6c04e36d74609b26d2d7b1cb5c05222ab2ea86834128c9fc49e0f",
+      "peanalyzer/metrics/products.py": "5778edab32b9792c55771e0f8defb0e394ce9f6a1d3383d0e88d4683d7bc7015",
+      "peanalyzer/observability.py": "afb608a6522fa8782efe6d8a105d7155363e532d5318428460b00bb1e5b95eb9"
+    },
+    "wheel_paths_changed_since_previous": {
+      "peanalyzer/backend/native_runs.py": [
+        "ac390f31c60997368c246420e8ae1e957aa8c63d8e71609662c2d159cfcbd564",
+        "d699e56f37ff89cf0fc3bfe46c643bcf6004c6d3ad07180fa6835221f60c440a"
+      ],
+      "peanalyzer/nuclease/backend.py": [
+        "ae491740b2f85bedf1715d453033196b88c25ddb07b478cae1aa88ec4f7b114f",
+        "b6dab1828bdae6ed38b455547e6126237cb25af5b707f021c4b958a48a4dc563"
+      ],
+      "peanalyzer/nuclease/native_panel.py": [
+        "41d848776f0312fea47df3fa2a68140df97b2eceb2045e2bdd190960411a27d1",
+        "813381defec327f2c660d0effdc85a3b94b4d453414a8e65f266c801386d0d3b"
+      ],
+      "peanalyzer/workflow_publication.py": [
+        "d1b0c91eb34b9f381d8e796071764b3cb78df362b21ea12566346e143d0f6ca5",
+        "278098fafcd00820aec643dfb747d55c8aa44cd72dd98e4e9b65d28723e02c7b"
+      ]
+    }
+  },
+  "new_dimer_workflow_and_direct_replays": {
+    "audited_before_correction": [
+      5,
+      15
+    ],
+    "copy_exact_reasons": [
+      "COMPETING_UNTRIMMED_PRODUCT"
+    ],
+    "copy_exact_status": "BLOCKED",
+    "expected_physical_counts": {
+      "WT": 10,
+      "intended": 0,
+      "tandem": 5
+    },
+    "full_native_replays": {
+      "comparator/copy1": {
+        "allele_abundance": 10,
+        "allele_identities": 1,
+        "alleles_equal": true,
+        "count_parity": true,
+        "differences": 0,
+        "direct_info_sha256": "4ca386eb3ca44c089752f05bba955d7dc14196acc345976388149061e0636879",
+        "effective_arguments_equal": true,
+        "input_sha256": [
+          "393b801235a534a0ae49d5450d535c3859ac3dd2ecbec67225b122fa9917568a",
+          "e0c42a2a88d5537593ff68aaeecd972121d3ca2d5678aecdbe84258b0e3c21f5"
+        ],
+        "integer_fields": 76,
+        "integer_table_sha256": "379c3a1713265c585da1777515f35621b26c36c4d5f651832f6391fe4bfc78b9",
+        "managed_info_sha256": "f7ab81b136502bf06a4f21f370b8620e2a4ba855d1541c5cb43586a34497342b",
+        "managed_native_counts": {
+          "aligned_reads": 10,
+          "ambiguous_aligned_reads": 0,
+          "backend_input_reads": 15,
+          "denominator": 10,
+          "discarded_aligned_reads": 0,
+          "numerator": 0,
+          "preprocessing_count_delta": 0,
+          "reads_after_preprocessing": 15,
+          "unaligned_reads": 5
+        },
+        "manual_output_sha256": "b34c6ec7b462ed992f19f76b0407c02c85f7b1f839913d2d92b5cfcb7ea53587",
+        "reference_order_sequences_and_windows_equal": true,
+        "runtime_image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+        "runtime_match": true,
+        "runtime_version": "CRISPResso 2.3.4",
+        "script_sha256": "0434d59f2b3fdf0b8adabaea3c16af999b54f70942f633ec82c500894b06b94c",
+        "status": "PASS"
+      },
+      "copies/copy1": {
+        "allele_abundance": 10,
+        "allele_identities": 1,
+        "alleles_equal": true,
+        "count_parity": true,
+        "differences": 0,
+        "direct_info_sha256": "72f5500e7f859e234f477a6267ae3d0dc24e50e57922df757cf63c28b0269ade",
+        "effective_arguments_equal": true,
+        "input_sha256": [
+          "5551c0d62662d344f32b9a66ca8d739cd0900784748bb2b78dadf8162a3905e3",
+          "d5272f27c2352d5571a63767fe3839cbb912d563e36e3fead9196693ffbf5c88"
+        ],
+        "integer_fields": 76,
+        "integer_table_sha256": "379c3a1713265c585da1777515f35621b26c36c4d5f651832f6391fe4bfc78b9",
+        "managed_info_sha256": "5873a861263989d4e2a7967731a725eaa7401fe35e36a5d9a4d1c62f7ea39092",
+        "managed_native_counts": {
+          "aligned_reads": 10,
+          "ambiguous_aligned_reads": 0,
+          "backend_input_reads": 15,
+          "denominator": 10,
+          "discarded_aligned_reads": 0,
+          "numerator": 0,
+          "preprocessing_count_delta": 0,
+          "reads_after_preprocessing": 15,
+          "unaligned_reads": 5
+        },
+        "manual_output_sha256": "6af4c77fc330017a3b0c7d3672837ad30458eed462831ac0eb7f591e6935fdf1",
+        "reference_order_sequences_and_windows_equal": true,
+        "runtime_image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+        "runtime_match": true,
+        "runtime_version": "CRISPResso 2.3.4",
+        "script_sha256": "ff14b5b322b9510cca1a9494e291c17bf58d0b632250f0399d06b17d68241ec9",
+        "status": "PASS"
+      }
+    },
+    "new_product_workflow": {
+      "exact": [
+        0,
+        10
+      ],
+      "excluded_competing_products": 5,
+      "family_excluded": 5,
+      "native_PE_reference": [
+        0,
+        10
+      ],
+      "native_unaligned": 5,
+      "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+      "raw_pairs": 15,
+      "workflow": "COMPLETED"
+    },
+    "observed_exact": [
+      0,
+      10
+    ],
+    "runtime_digest": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+    "source_result_sha256": "dc196e85437b0ab292265f5f6f760775acc1a53e0772ecca9819c3a4731fbe4c",
+    "target_exclusion_reasons": {
+      "COMPETING_UNTRIMMED_PRODUCT": 5
+    },
+    "wheel_package_members_verified": 122
+  },
+  "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+  "real_data": {
+    "ALSW": {
+      "counts": {
+        "ALSW_211bp": {
+          "exact_PE": 4923,
+          "exact_WT": 12488,
+          "not_assessable": 1,
+          "other_or_unassessable": 36484
+        },
+        "ALSW_253bp": {
+          "exact_PE": 4734,
+          "exact_WT": 12004,
+          "other_or_unassessable": 37158
+        }
+      },
+      "discrepancies": [],
+      "pair_by_panel_ledger": {
+        "decompressed_csv_sha256": "d6fd244105189a50cbbe054b033743aae15c20975d46de8e7fe7e27c0e8164ff",
+        "identical_to_previous": true,
+        "records": 107792
+      }
+    },
+    "EPSPS": {
+      "comparison_by_method": {
+        "canonical": {
+          "WT": 96,
+          "edited": 96,
+          "nonzero": 46,
+          "total": 192,
+          "zero": 146
+        },
+        "full_templates": {
+          "WT": 384,
+          "edited": 1152,
+          "nonzero": 170,
+          "total": 1536,
+          "unresolved": 384,
+          "zero": 1366
+        },
+        "marginal": {
+          "edited": 192,
+          "nonzero": 111,
+          "total": 384,
+          "zero": 273
+        },
+        "two_site_q30": {
+          "WT": 384,
+          "edited": 1152,
+          "nonzero": 228,
+          "total": 1536,
+          "unresolved": 384,
+          "zero": 1308
+        }
+      },
+      "dimension_counts": {
+        "WT_nonzero": 342,
+        "WT_total": 864,
+        "edited_nonzero": 127,
+        "edited_total": 2592,
+        "four_state_AB_nonzero": 12,
+        "four_state_AB_total": 768,
+        "unresolved_nonzero": 48,
+        "unresolved_total": 768
+      },
+      "discrepancies": [],
+      "independently_compared_cells": {
+        "WT": 864,
+        "edited": 2592,
+        "nonzero": 555,
+        "total": 3648,
+        "unresolved": 768,
+        "zero": 3093
+      },
+      "joint_retention": {
+        "AB": [
+          9,
+          9
+        ],
+        "A_only": [
+          11,
+          13
+        ],
+        "B_only": [
+          4,
+          4
+        ],
+        "WT": [
+          1018,
+          1957
+        ]
+      },
+      "oneA_canonical": {
+        "PE": 9,
+        "WT": 1957,
+        "excluded": 3598
+      },
+      "oneA_copy_counts": {
+        "full_templates": {
+          "chr01g": {
+            "AB": 2,
+            "A_only": 3,
+            "B_only": 3,
+            "WT": 1140
+          },
+          "chr17g": {
+            "AB": 7,
+            "A_only": 10,
+            "B_only": 1,
+            "WT": 817
+          },
+          "unresolved": {
+            "AB": 0,
+            "A_only": 0,
+            "B_only": 0,
+            "WT": 0
+          }
+        },
+        "two_site_q30": {
+          "chr01g": {
+            "AB": 6,
+            "A_only": 3,
+            "B_only": 4,
+            "WT": 901
+          },
+          "chr17g": {
+            "AB": 13,
+            "A_only": 14,
+            "B_only": 1,
+            "WT": 892
+          },
+          "unresolved": {
+            "AB": 0,
+            "A_only": 1,
+            "B_only": 2,
+            "WT": 197
+          }
+        }
+      },
+      "oneA_full": {
+        "AB": 9,
+        "A_only": 13,
+        "B_only": 4,
+        "WT": 1957
+      },
+      "oneA_joint": {
+        "AB": 19,
+        "A_only": 18,
+        "B_only": 7,
+        "WT": 1990
+      },
+      "oracle_sha256": "20870b5c62c6bcd9b7fc2ddc7aa2378d337a3f94f3f7f1e94deba0078b5ae3ca",
+      "positive_AB_bins": {
+        "1A": {
+          "both_indexes_recognized": true,
+          "full_AB": 9,
+          "joint_AB": 19,
+          "joint_assessable": 2034,
+          "raw_pairs": 5564
+        },
+        "1F": {
+          "both_indexes_recognized": true,
+          "full_AB": 1,
+          "joint_AB": 1,
+          "joint_assessable": 163,
+          "raw_pairs": 325
+        },
+        "3D": {
+          "both_indexes_recognized": true,
+          "full_AB": 0,
+          "joint_AB": 1,
+          "joint_assessable": 3297,
+          "raw_pairs": 8062
+        },
+        "?A": {
+          "both_indexes_recognized": false,
+          "full_AB": 0,
+          "joint_AB": 1,
+          "joint_assessable": 66,
+          "raw_pairs": 154
+        }
+      },
+      "raw_pairs": 118742,
+      "recognized_pairs": 114761,
+      "zero_control": {
+        "canonical_fraction": null,
+        "full_template_assessable": 0,
+        "input_pairs": 0,
+        "status": "EMPTY_NEGATIVE_CONTROL"
+      }
+    },
+    "original_inputs_at_completion": {
+      "ALSW_EPSPS_regression_reference_DNA.zip": {
+        "sha256": "514256941ba555457756bdff328bbc30ae7e87c1a5f0352acbdcf896bfc2109e",
+        "uploads_checked": 2
+      },
+      "ALSW_dif_knots_R1.fastq.gz": {
+        "sha256": "54e62251f5613cab4e3ef5cb774529dd3216afa496758ef986d25f00e92bf6e2",
+        "uploads_checked": 2
+      },
+      "ALSW_dif_knots_R2.fastq.gz": {
+        "sha256": "30d614186fbe73dc8df4c3ebd6483040be15b2194cdd29e797d9c34b98ff72ad",
+        "uploads_checked": 2
+      },
+      "EPSPS_1106_R1.fastq.gz": {
+        "sha256": "44fbdcf88ff89aa2d939561963220e3c2896ba3268b29e79cefb5c211239f873",
+        "uploads_checked": 2
+      },
+      "EPSPS_1106_R2.fastq.gz": {
+        "sha256": "0a8216b04f264385d8bf0ec82c5c82e41e4ff6b3544d925fc863063be8329f0a",
+        "uploads_checked": 2
+      }
+    }
+  },
+  "tested_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+  "wheel_sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74"
+}

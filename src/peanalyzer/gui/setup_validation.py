@@ -5,6 +5,7 @@ import io
 import json
 from pydantic import ValidationError
 from peanalyzer import __version__
+from peanalyzer.schemas import biological_role, pcr_control_role
 from peanalyzer.schemas import Config, Sample, Target, Identifier
 from peanalyzer.nuclease.targets import NucleaseTarget
 from peanalyzer.validation import load_samples, load_targets, _csv_value, metadata_warnings
@@ -31,7 +32,7 @@ class MemoryCSV:
     def __init__(self, rows, label):
         self.label = label
         stream = io.StringIO(newline='')
-        writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(stream, fieldnames=list(dict.fromkeys(key for row in rows for key in row)))
         writer.writeheader()
         writer.writerows([{k: str(v).lower() if isinstance(v, bool) else v for k,v in r.items()} for r in rows])
         self.text = stream.getvalue()
@@ -84,6 +85,15 @@ def compile_draft(content, revision, references, protected):
         try: Sample.model_validate({k:_csv_value(k,v) if isinstance(v,str) else v for k,v in row.model_dump().items()})
         except ValueError as exc:model_issues(exc,'samples',f'samples.{index}','sample_name')
     config=Config.model_validate({'schema_version':1,'demux':{'profile':content.library_profile}})
+    try:
+        if not content.min_analyzable_reads.isascii() or not content.min_analyzable_reads.isdecimal():
+            raise ValueError
+        minimum = int(content.min_analyzable_reads)
+        if minimum < 1:
+            raise ValueError
+        config.qc.min_analyzable_reads = minimum
+    except ValueError:
+        issue('configuration','min_analyzable_reads','INVALID_DEPTH','Enter a positive whole number for the advisory read-depth threshold.')
     catalog=load_catalog(bundled_catalog()) if content.library_profile=='qi_hitom_v1' else Catalog([],authoritative=False)
     if content.samples and not errors('samples'):
         try:
@@ -95,8 +105,6 @@ def compile_draft(content, revision, references, protected):
         issue('mode','analysis_mode','REQUIRED','Select Precise Edit or Indel / Nuclease.')
     if not content.targets:
         issue('target','targets','REQUIRED','Add a target definition.')
-    if content.analysis_mode=='indel_nuclease' and len(content.targets)!=1:
-        issue('target','targets','MULTICOPY_NUCLEASE_UNSUPPORTED','Nuclease setup requires exactly one copy.')
     for index,row in enumerate(content.targets):
         if row.analysis_mode!=content.analysis_mode:
             issue('target',f'targets.{index}','MODE_MISMATCH','Target fields must match the selected analysis mode.');continue
@@ -107,6 +115,7 @@ def compile_draft(content, revision, references, protected):
         except ValueError as exc:
             fallback='tigr_target_sequence' if row.analysis_mode=='indel_nuclease' and row.profile=='tigr_tas_v1' else 'quantification_window_coordinates' if row.analysis_mode=='indel_nuclease' else 'prime_edited_sequence'
             model_issues(exc,'target',f'targets.{index}',fallback)
+    effective_profile = content.analysis_profile or 'advanced'
     if content.targets and not errors('target'):
         try:
             csv_rows=[{k:'' if v is None else v for k,v in target_values(r).items()} for r in content.targets]
@@ -118,22 +127,67 @@ def compile_draft(content, revision, references, protected):
                 for reason in g['reasons']:
                     code=reason['code']
                     target_error=code in {'PE_GUIDE_REFERENCE_MISMATCH_UNSUPPORTED','PE_GUIDE_ORIENTATION_UNSUPPORTED','NONUNIQUE_SPACER_LOCATION','PE_EXTENSION_LOCATION_UNSUPPORTED'}
-                    message='Backend reference geometry: '+code
+                    explanations = {
+                        'PE_REFERENCE_REVERSE_COMPLEMENTED': 'The backend uses reverse-complemented WT and intended references. Experimental guide sequences retain their supplied orientation.',
+                        'PE_EXTENSION_COPY_POLYMORPHISM': 'A natural copy difference intersects the experimental extension. The expected natural copy sequence is preserved and native PE compatibility is restricted.',
+                        'INTENDED_EDIT_OUTSIDE_PREDICTED_WINDOW': 'An intended edit falls outside the predicted quantification window. The completed backend run records its effective positions.',
+                        'PE_EXTENSION_LOCATION_UNSUPPORTED': 'The complete experimental extension could not be placed uniquely on the intended reference.',
+                    }
+                    message = explanations.get(code, 'Backend reference geometry: ' + code)
+                    if reason.get('copy'):
+                        message = reason['copy'] + ' · ' + message
                     if code in {'NONUNIQUE_REFERENCE_ALIGNMENT','NONUNIQUE_EDIT_ALIGNMENT'}:
                         message+=' — Copy/native routing-related metric families may be unavailable; target-level metrics remain subject to execution validation.'
                     issue('target','targets',code,message,'ERROR' if target_error else 'WARNING',json.dumps(reason,sort_keys=True))
+                if effective_profile == 'standard':
+                    from peanalyzer.pe_reference import native_reference
+                    if any(r['code'] == 'PE_EXTENSION_COPY_POLYMORPHISM' for r in g['reasons']) or any(native_reference(t).error is not None for t in target_rows):
+                        issue('mode','analysis_profile','STANDARD_PROFILE_UNSUPPORTED',
+                              'This target cannot be evaluated by unrouted native prime-editing references across all copies (for example, natural copy polymorphism in the pegRNA extension). Select "Advanced — CRISPResso2 plus independent verification" to run copy-routed and extension-allele analysis.',
+                              'ERROR')
+                    else:
+                        if len(target_rows) > 1:
+                            issue('mode','analysis_profile','STANDARD_PROFILE_LIMITATION',
+                                  'Standard runs target-level native CRISPResso2 quantification and allele-table summaries only; per-copy biological routing and raw-pair verification are not executed (select Advanced if per-copy attribution is required).',
+                                  'WARNING')
+                        from peanalyzer.workflow_sites import two_substitutions
+                        if two_substitutions(target_rows):
+                            issue('mode','analysis_profile','STANDARD_PROFILE_TWO_SITE_SCOPE',
+                                  'Standard derives two-site outcomes from CRISPResso2 aligned allele tables; independent paired-Q30 and full-template raw-pair linkage require Advanced.',
+                                  'WARNING')
                 for t in target_rows:
+                    info = g['copies'][t.copy_name]
+                    if info.get('outside_predicted_window'):
+                        issue('target', 'targets', 'INTENDED_EDIT_OUTSIDE_PREDICTED_WINDOW',
+                              f"{t.copy_name} · Intended edits outside the predicted window are listed in reference annotations. The completed backend run records the effective positions.",
+                              'WARNING', json.dumps(info['outside_predicted_window'], sort_keys=True))
+                    ref = info.get('native_reference', {})
+                    notes = []
+                    if ref:
+                        notes.append(f"Spacer strand relative to supplied WT: {ref['orientation']}. Original to backend coordinate transform: {ref['coordinate_transform']}.")
+                        ext = ref['extension_match']
+                        notes.append(f"Experimental extension match: {ext['status']}.")
+                        for mismatch in ext.get('mismatches', []):
+                            notes.append(f"Extension index {mismatch['experimental_extension_index']}, expected {mismatch['expected']}, observed {mismatch['observed']} at original intended position {mismatch['original_pe_position']} (zero-based).")
                     target_previews.append(TargetPreview(target_name=t.target_name,copy_name=t.copy_name,wt_sequence=t.wt_sequence,intended_sequence=t.prime_edited_sequence,
-                        annotation=fields(g['copies'][t.copy_name]),scientific_configuration=fields(scientific_target(t))))
+                        annotation=fields(info),scientific_configuration=fields(scientific_target(t)),configuration_notes=notes))
             else:
-                t=target_rows[0]
-                target_previews.append(TargetPreview(target_name=t.target_name,copy_name=t.copy_name,wt_sequence=t.wt_sequence,intended_sequence=None,
-                    annotation=fields(t.window),scientific_configuration=fields(t.scientific_identity['backend_settings']),
-                    configuration_notes=['CRISPResso2 2.3.4 qualified backend requirement',
-                        'Substitutions retained; current insertion semantics require both anchors in the selected window.',
-                        'End exclusions 0/0; single WT reference.',
-                        'Ambiguous aligned population must be zero; discarded aligned population must be zero.',
-                        'All 58 resolved scientific fields are locked.']))
+                from peanalyzer.nuclease.multicopy import check_panel
+                from peanalyzer.gui.scientific_projection import window_name
+                check_panel(target_rows)
+                if effective_profile == 'standard' and len(target_rows) > 1:
+                    issue('mode','analysis_profile','STANDARD_PROFILE_UNSUPPORTED',
+                          'Multi-copy Indel / Nuclease panels require flanking-marker copy reconciliation, which is not executed in Standard. Select "Advanced — CRISPResso2 plus independent verification" to analyze multiple nuclease copies.',
+                          'ERROR')
+                for t in target_rows:
+                    notes = ['CRISPResso2 2.3.4 qualified backend requirement',
+                             'Substitutions retained; current insertion semantics require both anchors in the selected window.',
+                             'End exclusions 0/0; each backend run uses a single WT reference.',
+                             'Ambiguous aligned population must be zero; discarded aligned population must be zero.',
+                             'All 58 resolved scientific fields are locked.',
+                             f'{window_name(t.window)} · positions {t.window["coordinates"]} on the supplied copy.']
+                    target_previews.append(TargetPreview(target_name=t.target_name,copy_name=t.copy_name,wt_sequence=t.wt_sequence,intended_sequence=None,
+                        annotation=fields(t.window),scientific_configuration=fields(t.scientific_identity['backend_settings']), configuration_notes=notes))
         except (ValueError,KeyError) as exc:issue('target','targets','TARGET_VALIDATION',str(exc))
     trims=None
     preparation=None
@@ -160,7 +214,7 @@ def compile_draft(content, revision, references, protected):
                     if trims and any(len(r.sequence)<=n for r,n in zip(pair,trims)):raise ValueError('Read length must exceed configured analysis trim.')
                     pairs+=1
                 input_evidence['paired_records']=str(pairs)
-                if pairs==0:issue('samples','r1','EMPTY_INPUT','The paired FASTQ population is empty.')
+                if pairs==0 and any(not pcr_control_role(s.sample_role) for s in sample_rows):issue('samples','r1','EMPTY_INPUT','The paired FASTQ population is empty.')
         else:
             if content.r1 or content.r2:raise ValueError('Verified demux input cannot also select raw R1/R2.')
             if not content.demux:issue('samples','demux','REQUIRED','Select a verified demux archive.')
@@ -196,6 +250,8 @@ def compile_draft(content, revision, references, protected):
         indices={_csv_value('barcode_id',row.barcode_id):index for index,row in enumerate(content.samples)}
         for target_name in sorted({t.target_name for t in target_rows}):
             for sample in sample_rows:
+                if not biological_role(sample.sample_role):
+                    continue
                 key=(condition_key(sample),target_name,sample.biological_replicate)
                 replicates.setdefault(key,[]).append(sample)
         for (_,target_name,replicate),samples in replicates.items():
@@ -215,7 +271,9 @@ def compile_draft(content, revision, references, protected):
         normalized=dict(mode=content.analysis_mode,source_mode=content.input_mode,samples=[r.model_dump() for r in sample_rows],
             targets=[scientific_target(t) for t in target_rows],inputs=input_evidence,
             demux_config=config.model_dump(),preparation=dict(r1_analysis_trim_5p=trims[0],r2_analysis_trim_5p=trims[1]),
-            routing_policy=policy_identity(RoutingPolicy()) if content.analysis_mode=='precise_edit' else 'single_copy_identity',statistics='summarize',backend=backend)
+            routing_policy=policy_identity(RoutingPolicy()) if content.analysis_mode=='precise_edit' else ('single_copy_identity' if len(target_rows)==1 else 'conservative_flanking_markers_v1'),
+            statistics='summarize',backend=backend,
+            **({'analysis_profile':'standard'} if effective_profile=='standard' else {}))
         # The same validated compiler output feeds both Review and execution.
         # Full effective catalogs matter even when some barcodes are not samples.
         catalog_rows=[dict(direction=direction,barcode_id=key,sequence=value)
@@ -230,13 +288,22 @@ def compile_draft(content, revision, references, protected):
         science=digest(normalized)
         compiled=dict(science=normalized,files=files)
         nodes=dag(content.input_mode,[s.barcode_id for s in sample_rows],sorted({t.target_name for t in target_rows}))
-        stages=[PreviewStage(stage_id=n.stage_id,kind=n.stage_kind,label='Single-copy identity check' if content.analysis_mode=='indel_nuclease' and n.stage_kind=='routing' else n.stage_kind,dependencies=n.dependencies,output_path=n.output_path) for n in nodes]
-        preview=PlanPreview(analysis_name=content.analysis_name,analysis_mode=content.analysis_mode,source_mode=content.input_mode,
+        def stage_label(n):
+            if n.stage_kind=='routing':
+                if content.analysis_mode=='indel_nuclease':
+                    return 'Single-copy identity check' if len(target_rows)==1 else 'Copy marker assessment'
+                if effective_profile=='standard':
+                    return 'Profile gate (Standard — routing not requested)'
+            return n.stage_kind
+        stages=[PreviewStage(stage_id=n.stage_id,kind=n.stage_kind,label=stage_label(n),dependencies=n.dependencies,output_path=n.output_path) for n in nodes]
+        config_view = ({'analysis_profile':'standard'} if effective_profile=='standard' else {}) | {k:normalized[k] for k in ('demux_config','preparation','routing_policy','statistics')}
+        preview=PlanPreview(analysis_name=content.analysis_name,analysis_mode=content.analysis_mode,analysis_profile=effective_profile,source_mode=content.input_mode,
             sample_count=str(len(sample_rows)),sample_ids=[s.barcode_id for s in sample_rows],samples=fields({s.barcode_id:s.model_dump() for s in sample_rows}),
             inputs=fields(input_evidence),target_name=target_rows[0].target_name,copy_count=str(len(target_rows)),targets=target_previews,
-            configuration=fields({k:normalized[k] for k in ('demux_config','preparation','routing_policy','statistics')}),stages=stages,output_proposal=output,
+            configuration=fields(config_view),stages=stages,output_proposal=output,
             scientific_identity_sha256=science,plan_identity_sha256=digest(dict(scientific_identity=science,analysis_name=content.analysis_name,output=output_identity)),
-            backend_identity=fields(backend),deferred=['Resume / force / recovery','Contrast creation','Runtime, population and PE routing qualification at execution'])
+            backend_identity=fields(backend),deferred=['Resume / force / recovery','Contrast creation',
+                'Runtime and native population qualification at execution' if effective_profile=='standard' else 'Runtime, population and PE routing qualification at execution'])
     result=DraftValidation(revision=revision,draft_digest=digest(content),status='VALID' if preview else 'INVALID',issues=issues,targets=target_previews if not errors('target') else [],preview=preview)
     result._compiled=compiled
     return result

@@ -1,0 +1,34 @@
+{
+  "archive_members": 273,
+  "archive_sha256": "7f3881a598029c76eaa6a82b441e505fa8978f02590973be81d249972955b195",
+  "samples": {
+    "bc001": {
+      "aligned": 10,
+      "indel": 1,
+      "integer_fields": 43,
+      "parity_receipt_sha256": "557a64595b0c0e169d483ee740782f130f67f32009edde33b7a4009164fc3cde",
+      "status": "PASS"
+    },
+    "bc002": {
+      "aligned": 100,
+      "indel": 90,
+      "integer_fields": 43,
+      "parity_receipt_sha256": "7bce05383ad892697f5222510b2689cb6075d0d7e0c70b6bf6118a15fda310e1",
+      "status": "PASS"
+    },
+    "bc003": {
+      "aligned": 10,
+      "indel": 2,
+      "integer_fields": 43,
+      "parity_receipt_sha256": "657b0bb773a1e4fb53f9e62e83aa8f6be7f8cb4417b895b137c1980fcdcdf38d",
+      "status": "PASS"
+    },
+    "bc004": {
+      "aligned": 10,
+      "indel": 3,
+      "integer_fields": 43,
+      "parity_receipt_sha256": "220a5a8937e71d0a3e16b185a284474252890d22f983ccb9a0bae11d5cd3a908",
+      "status": "PASS"
+    }
+  }
+}

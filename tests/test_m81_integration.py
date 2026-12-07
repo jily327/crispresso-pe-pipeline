@@ -51,7 +51,13 @@ def test_real_resolved_argument_injection_fails_closed(tmp_path,monkeypatch,atta
     wrapper.chmod(0o755)
     with pytest.raises(ValueError,match='UNQUALIFIED_NUCLEASE_CONFIGURATION: '+attack):
         run_nuclease_metrics(**kwargs,output=p/'rejected',core=resolve_executable(str(wrapper)))
-    assert not (p/'rejected').exists() and not list(p.glob('.rejected.incomplete-*'))
+    assert not (p/'rejected').exists()
+    retained, = p.glob('.rejected.incomplete-*')
+    execution = json.loads((retained/'execution.json').read_text())
+    assert execution['return_code']==0 and execution['status']=='completed'
+    saved = retained/'output/CRISPResso_on_nuclease'
+    assert (saved/'CRISPResso2_info.json').read_bytes()==(captured/'CRISPResso2_info.json').read_bytes()
+    assert (saved/'Alleles_frequency_table.zip').read_bytes()==(captured/'Alleles_frequency_table.zip').read_bytes()
     info=json.loads((captured/'CRISPResso2_info.json').read_text())
     assert info['running_info']['version']=='2.3.4'
     assert info['running_info']['args']['value'][attack]==(True if case=='deletion50' else 30)

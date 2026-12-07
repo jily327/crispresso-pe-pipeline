@@ -1,0 +1,92 @@
+{
+  "package": {
+    "tested_revision": "1b8f50d3fc535d60ec9bf15d4b3256c3d1afa952",
+    "wheel": {
+      "file": "crispresso_pe_pipeline-1.1.0-py3-none-any.whl",
+      "bytes": 428531,
+      "sha256": "210ce0d44e28e0ab170ae14a07a173c6d02d5516fe8f657e9b0834799ca93863"
+    },
+    "sdist": {
+      "file": "crispresso_pe_pipeline-1.1.0.tar.gz",
+      "bytes": 3522259,
+      "sha256": "b6f5dfff9f6c3d9ab725f6d6597b9462c24ad61e226af1b8f7ca1c02220d3864"
+    },
+    "wheel_entries_compared_to_source_and_install": 122,
+    "package_code_sha256": "2ef27a7b1ed89609257ebdf9843ad0b0f9c75495a4e9794f0f48611cacdfc9ff",
+    "viewer_build_manifest": {
+      "file": "build-identity.json",
+      "bytes": 2995,
+      "sha256": "474660e15ec3ce100aadcd19e08ffd13e2bb790003afaae4836b2111288741e4"
+    }
+  },
+  "python_default": {
+    "tests": 2257,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 127,
+    "passed": 2130
+  },
+  "opt_in_crispresso_integration": {
+    "two_site_m7_run_resume_analyze": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0
+    },
+    "nuclease_post_core_failure_retention": {
+      "tests": 4,
+      "passed": 4,
+      "failures": 0,
+      "retained_native_children": 7
+    },
+    "baseline_m7_run_resume_analyze": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0
+    },
+    "installed_desktop_launcher_cancel_recovery": {
+      "tests": 1,
+      "passed": 1,
+      "failures": 0
+    },
+    "gui_real_backend_fixture_generation": {
+      "tests": 2,
+      "passed": 2,
+      "failures": 0
+    }
+  },
+  "native_backend": "CRISPResso2 2.3.4",
+  "image_digest": "sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+  "fresh_managed_workflows": 6,
+  "fresh_standalone_replays": 20,
+  "matched_integer_fields": 1240,
+  "matched_allele_identities": 52,
+  "backend_integer_differences": 0,
+  "backend_allele_differences": 0,
+  "parity_within_fresh_pairs": "PASS",
+  "frontend": {
+    "unit_test_files_passed": 10,
+    "unit_tests_passed": 66,
+    "type_script_exit": 0,
+    "viewer_build_verified": true
+  },
+  "browser": {
+    "viewer": 20,
+    "run": 6,
+    "recovery": 8,
+    "practical": 3,
+    "total_passed": 37,
+    "flaky": 0,
+    "unexpected": 0,
+    "skipped": 0
+  },
+  "historical_readonly": {
+    "verified_workspaces": 3,
+    "byte_identities_unchanged": true,
+    "pre_policy_archive_flag_verified": true
+  },
+  "external_pending_limits": {
+    "raw_experimental_fastqs_epsps_alsw": "PENDING (NOT VERIFIED - files unavailable in qualification VM)",
+    "experimental_alsp_p193s_and_nbpds_fastq": "PENDING",
+    "windows_wsl_docker_desktop_deployment": "PENDING"
+  }
+}

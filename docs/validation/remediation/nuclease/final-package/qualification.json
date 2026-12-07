@@ -1,0 +1,2462 @@
+{
+  "cases": {
+    "SCI03": {
+      "native_manifest_sha256": "660fe71550f7f88f89e5ce85a79faa2cde3e5a48147e2965f922405b6a39cf44",
+      "observed": {
+        "a": [
+          2,
+          6
+        ],
+        "b": [
+          0,
+          3
+        ],
+        "combined": [
+          2,
+          9
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 9,
+        "excluded": 0,
+        "groups": {
+          "a": [
+            2,
+            6
+          ],
+          "b": [
+            0,
+            3
+          ],
+          "combined": [
+            2,
+            9
+          ]
+        },
+        "physical_ids": 9,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "native_panel": {
+          "allele_abundance": 9,
+          "allele_identities": 3,
+          "counts": {
+            "aligned_reads": 9,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 9,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 9,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "bde941a9a02f3be484efd2a68aa94ad7587d1764520f99f98b0c307660dc8581",
+          "effective_windows": {
+            "a": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              132,
+              133,
+              134,
+              135
+            ],
+            "b": [
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              135,
+              136,
+              137,
+              138
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "7789a9a89e6c85083254bc3c835cd8732e89a966147b78f731bfe746aa90fa57",
+            "8e5f0638a19f7e2492408e2d7fbdf07abb600756904368a0d44ece1fb01c7766"
+          ],
+          "integer_fields": 78,
+          "managed_info_sha256": "76b800a2b12b1bba2ed3a2bded2fb722208efe1c5c0abad1ebd63feb816441bf",
+          "per_reference": {
+            "a": {
+              "Deletions": 0,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 2,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 2,
+              "Only Deletions": 0,
+              "Only Insertions": 2,
+              "Only Substitutions": 0,
+              "Reads_aligned": 6,
+              "Substitutions": 0,
+              "Unmodified": 4
+            },
+            "b": {
+              "Deletions": 0,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 0,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 0,
+              "Only Deletions": 0,
+              "Only Insertions": 0,
+              "Only Substitutions": 0,
+              "Reads_aligned": 3,
+              "Substitutions": 0,
+              "Unmodified": 3
+            }
+          },
+          "script_sha256": "6db5433d2e42f792ffb0d4b8750d288bcc6494798a0b96ad4c4dee96fd79c3d1",
+          "status": "PASS"
+        },
+        "references/a": {
+          "allele_abundance": 9,
+          "allele_identities": 3,
+          "counts": {
+            "aligned_reads": 9,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 9,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 9,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "c27013937e664b19feb41f0fcac0116f418946a23347704f80b455f4f4845430",
+          "effective_windows": {
+            "Reference": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              132,
+              133,
+              134,
+              135
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "7789a9a89e6c85083254bc3c835cd8732e89a966147b78f731bfe746aa90fa57",
+            "8e5f0638a19f7e2492408e2d7fbdf07abb600756904368a0d44ece1fb01c7766"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "7144889abb65a7778087e3fca1cce7885d593c8011dc5a12e9388f4717fa675f",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 0,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 2,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 2,
+              "Only Deletions": 0,
+              "Only Insertions": 2,
+              "Only Substitutions": 0,
+              "Reads_aligned": 9,
+              "Substitutions": 0,
+              "Unmodified": 7
+            }
+          },
+          "script_sha256": "63d34e651a26e0f9d51e00f88f94f5f0d787d034dee20b8e06b16243454855a6",
+          "status": "PASS"
+        },
+        "references/b": {
+          "allele_abundance": 9,
+          "allele_identities": 3,
+          "counts": {
+            "aligned_reads": 9,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 9,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 9,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "60d94bcd9ddfbf10125e96d5f1a0d0b7c6d28254ace88fe80ef603ede60f4a0a",
+          "effective_windows": {
+            "Reference": [
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              135,
+              136,
+              137,
+              138
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "7789a9a89e6c85083254bc3c835cd8732e89a966147b78f731bfe746aa90fa57",
+            "8e5f0638a19f7e2492408e2d7fbdf07abb600756904368a0d44ece1fb01c7766"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "d5c9cc1facbbea769528cec81538df281c84ce6600a501eb994cbd9292e2bd6f",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 0,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 2,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 2,
+              "Only Deletions": 0,
+              "Only Insertions": 2,
+              "Only Substitutions": 0,
+              "Reads_aligned": 9,
+              "Substitutions": 0,
+              "Unmodified": 7
+            }
+          },
+          "script_sha256": "33413c2594a4f7a7151c37e9a93f91252bb8296fe05ad6683ce42200c0c0cdf6",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "W2": {
+      "native_manifest_sha256": "3cea886de3baba92d20402e79f125c342a897b09573fffbde3122d363c52a7c4",
+      "observed": {
+        "chr03g": [
+          1,
+          6
+        ],
+        "chr13g": [
+          1,
+          7
+        ],
+        "combined": [
+          3,
+          16
+        ]
+      },
+      "runs": {
+        "native_panel": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "0359d3ea9e1f432844a92d20c1f73aa38b390e793d9bb8a6b3feca746fa9999d",
+          "effective_windows": {
+            "chr03g": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ],
+            "chr13g": [
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 79,
+          "managed_info_sha256": "0a0f85db71e6f8eba5f822949bfd57778412d338bcee8ba15d5154d53884ed96",
+          "per_reference": {
+            "chr03g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 3,
+              "Only Deletions": 1,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 9,
+              "Substitutions": 1,
+              "Unmodified": 6
+            },
+            "chr13g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 0,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 1,
+              "Only Deletions": 1,
+              "Only Insertions": 0,
+              "Only Substitutions": 0,
+              "Reads_aligned": 7,
+              "Substitutions": 0,
+              "Unmodified": 6
+            }
+          },
+          "script_sha256": "c2a1bc0a90aa35bf241af0019364a5353dfb60b0c9265ee4027d020931577c73",
+          "status": "PASS"
+        },
+        "references/chr03g": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "bf0e579a8522ec7e0d128ecb88f065ce3df1acb01b995c786cdec3a4d46ba934",
+          "effective_windows": {
+            "Reference": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "54a8efd32e54c96ceb7e660f5e2b44a2f2599a4c1296fc93bc96e4ebdd396b5c",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 4,
+              "Only Deletions": 2,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 12
+            }
+          },
+          "script_sha256": "eb2711642550114b9670d074a4b20439b8585b9b344f6bd29ab01053cf9dc59d",
+          "status": "PASS"
+        },
+        "references/chr13g": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "601ee64ab32aa0531e9afec5836b1cb797aa63c348c499d9f53ebc875b28309b",
+          "effective_windows": {
+            "Reference": [
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "a1c9352a307f7dab4339665caf60da10c309fa0d42ae85d996a5420f706de498",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 4,
+              "Only Deletions": 2,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 12
+            }
+          },
+          "script_sha256": "84555b895af022de9f8f1a298faa841d45a09f85913b1ac88ade1b35744d5fcc",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "W3": {
+      "native_manifest_sha256": "7d81cbdaca8fe3c476f52cc53b09dbaa363cffdbcab0c30b80b975a5dd801409",
+      "observed": {
+        "chr03g": [
+          1,
+          6
+        ],
+        "chr13g": [
+          2,
+          7
+        ],
+        "combined": [
+          4,
+          16
+        ]
+      },
+      "runs": {
+        "native_panel": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "4af75eb01be6688d71c2624186b39fcd0eb8eddfb6f8745044e611f292453366",
+          "effective_windows": {
+            "chr03g": [
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117
+            ],
+            "chr13g": [
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 79,
+          "managed_info_sha256": "3d76aab76add5f45b2e90b8a69ff124e74738fea0fd9a6ac08a1c5cee634f221",
+          "per_reference": {
+            "chr03g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 3,
+              "Only Deletions": 1,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 9,
+              "Substitutions": 1,
+              "Unmodified": 6
+            },
+            "chr13g": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 0,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 2,
+              "Only Deletions": 2,
+              "Only Insertions": 0,
+              "Only Substitutions": 0,
+              "Reads_aligned": 7,
+              "Substitutions": 0,
+              "Unmodified": 5
+            }
+          },
+          "script_sha256": "e9c1c122c17c3fdf45c675c14463b68e8410e01f951be65e452f1162f9e9f1b4",
+          "status": "PASS"
+        },
+        "references/chr03g": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "6577d8dfd50ba8827a06b972980f84813cc4e4eb5c44321644f85ccf1d688769",
+          "effective_windows": {
+            "Reference": [
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "666d9619912e188f5cb77467b8a32f9e6b891c534b87539e094ed1be4d63f0d6",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 3,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 5,
+              "Only Deletions": 3,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 11
+            }
+          },
+          "script_sha256": "e124600b781eeb6f361614936beab84089cbabe1997db277de167547e5b09ab0",
+          "status": "PASS"
+        },
+        "references/chr13g": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "0c3edf7163cefd294df474185ec32d2b75a2864f1d69d26f60ca5c6f6f2adbef",
+          "effective_windows": {
+            "Reference": [
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "8be4dc2819e876a94721ddd655dc7c429ea77a466a10f02b3143f1bd870a6e97",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 3,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 5,
+              "Only Deletions": 3,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 11
+            }
+          },
+          "script_sha256": "2c975e65d45fada7866376fffc07cd8545894635aedaa21204570d269adde5b3",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "explicit_distinct": {
+      "native_manifest_sha256": "9b2d60d41535117b34a988bce3d8af3c3141986c71dcbe0797745e80fb86d17b",
+      "observed": {
+        "chr03g": [
+          1,
+          6
+        ],
+        "chr13g": [
+          2,
+          7
+        ],
+        "combined": [
+          3,
+          13
+        ]
+      },
+      "runs": {
+        "native_panel": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "b02fe399874c47099f8f72bdafbbfc3dd78240035588d98a28598021a70d80c7",
+          "effective_windows": {
+            "chr03g": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ],
+            "chr13g": [
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 79,
+          "managed_info_sha256": "58566601156ec68caba5692c194f70d8a524ad4ce25913be049796be9357a4aa",
+          "per_reference": {
+            "chr03g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 3,
+              "Only Deletions": 1,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 9,
+              "Substitutions": 1,
+              "Unmodified": 6
+            },
+            "chr13g": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 0,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 2,
+              "Only Deletions": 2,
+              "Only Insertions": 0,
+              "Only Substitutions": 0,
+              "Reads_aligned": 7,
+              "Substitutions": 0,
+              "Unmodified": 5
+            }
+          },
+          "script_sha256": "80c4fce494fd62c3b0a5ced9f2b1bfd29a518716147dea71d642a33055093439",
+          "status": "PASS"
+        },
+        "references/chr03g": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "9f4463c0bff1aaf41d92e92d8444d440003c7437134919348dd33ed45374bb25",
+          "effective_windows": {
+            "Reference": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "cb8ef6a513e1d47434bab2cdaba964c70592749a6d77d1aeab510757c273d73b",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 4,
+              "Only Deletions": 2,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 12
+            }
+          },
+          "script_sha256": "eb2711642550114b9670d074a4b20439b8585b9b344f6bd29ab01053cf9dc59d",
+          "status": "PASS"
+        },
+        "references/chr13g": {
+          "allele_abundance": 16,
+          "allele_identities": 8,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 17,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 17,
+            "unaligned_reads": 1
+          },
+          "direct_info_sha256": "2641c9e286171e545a8065aeb48e345bde17692f222046fb1795da1da2f570b8",
+          "effective_windows": {
+            "Reference": [
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "873626d3faef8fc7ef9f9d65a58bd249aa291f63df1f1a19728d8e0c9619c466",
+            "3d2bbe168bbc1d3632058090083392f89c4b6d344d05d6788298914e2494672d"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "b15a66a45084cd656eee38c2905d169f53bd6ac3af2342463d2a3d17d3a978d1",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 3,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 5,
+              "Only Deletions": 3,
+              "Only Insertions": 1,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 11
+            }
+          },
+          "script_sha256": "2c975e65d45fada7866376fffc07cd8545894635aedaa21204570d269adde5b3",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "multi-W1": {
+      "native_manifest_sha256": "1010bea58ca712f4b05de4276afea18b20ca3266ae5ff3d097d91edbf50f6ca9",
+      "observed": {
+        "chr03g": [
+          4,
+          8
+        ],
+        "chr13g": [
+          1,
+          6
+        ],
+        "combined": [
+          6,
+          16
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 16,
+        "excluded": 0,
+        "groups": {
+          "chr03g": [
+            4,
+            8
+          ],
+          "chr13g": [
+            1,
+            6
+          ],
+          "combined": [
+            6,
+            16
+          ]
+        },
+        "physical_ids": 16,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "native_panel": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "c2b2f164403993b72d3a0b37fadf5cddbceb8a786cb50b829a38b74ef316a948",
+          "effective_windows": {
+            "chr03g": [
+              104,
+              105,
+              112,
+              113
+            ],
+            "chr13g": [
+              107,
+              108,
+              115,
+              116
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 79,
+          "managed_info_sha256": "0341a130191b8d721912eb2a0e40d0e607ae3e945e86a1173ada11f57d3642bd",
+          "per_reference": {
+            "chr03g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 4,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 5,
+              "Only Deletions": 1,
+              "Only Insertions": 4,
+              "Only Substitutions": 0,
+              "Reads_aligned": 10,
+              "Substitutions": 0,
+              "Unmodified": 5
+            },
+            "chr13g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 0,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 1,
+              "Only Deletions": 1,
+              "Only Insertions": 0,
+              "Only Substitutions": 0,
+              "Reads_aligned": 6,
+              "Substitutions": 0,
+              "Unmodified": 5
+            }
+          },
+          "script_sha256": "d55ca827974145bd6cc54f35699208f3040d7dca813ec8754531b5a3e97bdbe7",
+          "status": "PASS"
+        },
+        "references/chr03g": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "9a61ae24f97c2c4ebed0fd18055527edf8d5255cdfa0d7d05b0a2c30bbd6cd9b",
+          "effective_windows": {
+            "Reference": [
+              104,
+              105,
+              112,
+              113
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "8533217231edbe39f0f2b1ea15d43231c81a9e5ada8287308828fb2ae11bd8ef",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 4,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 6,
+              "Only Deletions": 2,
+              "Only Insertions": 4,
+              "Only Substitutions": 0,
+              "Reads_aligned": 16,
+              "Substitutions": 0,
+              "Unmodified": 10
+            }
+          },
+          "script_sha256": "1e167c108612ba6b12b9ffecbacf8b185760f17e4c1ae4dcfd2f98ca7b3cdf4b",
+          "status": "PASS"
+        },
+        "references/chr13g": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "187c7eda32b78c95a5a71e2bacaa037de5b5e6d0c3cb32feaa5bcd8477b6038c",
+          "effective_windows": {
+            "Reference": [
+              107,
+              108,
+              115,
+              116
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "4ecae9608ee10b558705e3251a913d55f9d4b35990f8fdd98033beb19d617714",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 4,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 6,
+              "Only Deletions": 2,
+              "Only Insertions": 4,
+              "Only Substitutions": 0,
+              "Reads_aligned": 16,
+              "Substitutions": 0,
+              "Unmodified": 10
+            }
+          },
+          "script_sha256": "ef316ebab24f53dc57f692cfd42f5264d509126deac013920a4ed3c948886378",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "multi-W2": {
+      "native_manifest_sha256": "712197985ca4ea87c641e90711cb08d44c2c00a9e7f4281f44ab08a84c8e872b",
+      "observed": {
+        "chr03g": [
+          2,
+          6
+        ],
+        "chr13g": [
+          1,
+          6
+        ],
+        "combined": [
+          4,
+          14
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 14,
+        "excluded": 2,
+        "groups": {
+          "chr03g": [
+            2,
+            6
+          ],
+          "chr13g": [
+            1,
+            6
+          ],
+          "combined": [
+            4,
+            14
+          ]
+        },
+        "physical_ids": 16,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "native_panel": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "c983551add02dbbc588a6574f304e14983dd3c8aa17b3744465377609c9ee59f",
+          "effective_windows": {
+            "chr03g": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ],
+            "chr13g": [
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 79,
+          "managed_info_sha256": "0003d087b9a1a309229b873984c91de8f43e4f08c16f82690c1a7a5b27579c6d",
+          "per_reference": {
+            "chr03g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 4,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 5,
+              "Only Deletions": 1,
+              "Only Insertions": 4,
+              "Only Substitutions": 0,
+              "Reads_aligned": 10,
+              "Substitutions": 0,
+              "Unmodified": 5
+            },
+            "chr13g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 2,
+              "Only Deletions": 0,
+              "Only Insertions": 0,
+              "Only Substitutions": 1,
+              "Reads_aligned": 6,
+              "Substitutions": 1,
+              "Unmodified": 4
+            }
+          },
+          "script_sha256": "bbbc0bd8313008b52ba249fd3ed7396646c80ef2e42a34e9c563e8359fed0df9",
+          "status": "PASS"
+        },
+        "references/chr03g": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "6586d7cd58902a06117206f6adf3ccbb7bf878389c9ce821751210c9ee35f65c",
+          "effective_windows": {
+            "Reference": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "a88361bc7dc5baaf5a0f579d92dc5d6f745eb561af963da62b545d885c02820e",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 5,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 7,
+              "Only Deletions": 1,
+              "Only Insertions": 4,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 9
+            }
+          },
+          "script_sha256": "a97ab7ee4af70f5bbf087a82760c4b1acb29481f15f696ee43cc3089dac11a74",
+          "status": "PASS"
+        },
+        "references/chr13g": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "2cd255510f0522992b5807097131963112bd1429d21cbb3d529eb148b91e3c2d",
+          "effective_windows": {
+            "Reference": [
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "3c3d6224356d3fb8dca58a1526f776a2d771f8856f3525cd420e249ef12f250d",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 5,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 7,
+              "Only Deletions": 1,
+              "Only Insertions": 4,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 9
+            }
+          },
+          "script_sha256": "f569f4fbfbd85346d658399e92bb90b57f1a2380bc33e5260617b71791226c2d",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "multi-W3": {
+      "native_manifest_sha256": "1043d5f68d85c065c64020179ad2059a8a25a6d76f9910e6bcb7083d6a938c54",
+      "observed": {
+        "chr03g": [
+          2,
+          6
+        ],
+        "chr13g": [
+          1,
+          6
+        ],
+        "combined": [
+          4,
+          14
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 14,
+        "excluded": 2,
+        "groups": {
+          "chr03g": [
+            2,
+            6
+          ],
+          "chr13g": [
+            1,
+            6
+          ],
+          "combined": [
+            4,
+            14
+          ]
+        },
+        "physical_ids": 16,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "native_panel": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "5aebd445318ef1c0b16ae8878500c5f646a0c3de00bf57dc10d965198a356b7a",
+          "effective_windows": {
+            "chr03g": [
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117
+            ],
+            "chr13g": [
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 79,
+          "managed_info_sha256": "8a9ad641e9cc4d1fa284002047797da172fb02d592990e3c2767c6371200e23e",
+          "per_reference": {
+            "chr03g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 4,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 5,
+              "Only Deletions": 1,
+              "Only Insertions": 4,
+              "Only Substitutions": 0,
+              "Reads_aligned": 10,
+              "Substitutions": 0,
+              "Unmodified": 5
+            },
+            "chr13g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 2,
+              "Only Deletions": 0,
+              "Only Insertions": 0,
+              "Only Substitutions": 1,
+              "Reads_aligned": 6,
+              "Substitutions": 1,
+              "Unmodified": 4
+            }
+          },
+          "script_sha256": "73ce4546d314183935b0ec3a83f7ce473b9506d7bc0013d00667f4907bdc79da",
+          "status": "PASS"
+        },
+        "references/chr03g": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "048065ff9e35ef2134ac098c7db1f9607995a44a4ccce0f187e5d8371cf89c5b",
+          "effective_windows": {
+            "Reference": [
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "b3efb83b109204571e0ca9f9ead5615ee6e821aae9f1aaa75aa4b7405e5ffd71",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 5,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 7,
+              "Only Deletions": 1,
+              "Only Insertions": 4,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 9
+            }
+          },
+          "script_sha256": "43e08e0654f245b094e7bc7c6aadb831f29bd925d2f02daf691c999eb6a3cb8a",
+          "status": "PASS"
+        },
+        "references/chr13g": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "a0e75ef66e70060804330456e71dbe9eeb3c141702595540f4f3a86ee1e844ec",
+          "effective_windows": {
+            "Reference": [
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "8fac04643960cab7706ebee1cba9bc0068d41ee268aaddf20b4df4c7713858e3",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 5,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 7,
+              "Only Deletions": 1,
+              "Only Insertions": 4,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 9
+            }
+          },
+          "script_sha256": "f0a7bb57addc7eaecfed057840f443bb380311a936eeb687d2929c60cc42a420",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "multi-W4": {
+      "native_manifest_sha256": "4cd712db7718ab4a872d3fcdeeb14dc49f4639816a7a751b902dcb961470d5ad",
+      "observed": {
+        "chr03g": [
+          2,
+          6
+        ],
+        "chr13g": [
+          2,
+          6
+        ],
+        "combined": [
+          5,
+          14
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 14,
+        "excluded": 2,
+        "groups": {
+          "chr03g": [
+            2,
+            6
+          ],
+          "chr13g": [
+            2,
+            6
+          ],
+          "combined": [
+            5,
+            14
+          ]
+        },
+        "physical_ids": 16,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "native_panel": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "ad9ca2130c2c3701592a3c63a96c39a65e65cea3c057fe9502a0f95f14243efe",
+          "effective_windows": {
+            "chr03g": [
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127
+            ],
+            "chr13g": [
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 79,
+          "managed_info_sha256": "f7e2955b56a0bd8ba538eded09e30b0a8e1e8641516bb2fabde5cd85bdf52edd",
+          "per_reference": {
+            "chr03g": {
+              "Deletions": 1,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 4,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 5,
+              "Only Deletions": 1,
+              "Only Insertions": 4,
+              "Only Substitutions": 0,
+              "Reads_aligned": 10,
+              "Substitutions": 0,
+              "Unmodified": 5
+            },
+            "chr13g": {
+              "Deletions": 2,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 3,
+              "Only Deletions": 1,
+              "Only Insertions": 0,
+              "Only Substitutions": 1,
+              "Reads_aligned": 6,
+              "Substitutions": 1,
+              "Unmodified": 3
+            }
+          },
+          "script_sha256": "c2afc9b2fa5cc990662e6625803b1220db09ff7d23a3db07b879cada04f88bd2",
+          "status": "PASS"
+        },
+        "references/chr03g": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "b32876ea41618d7cabade54f22684cd110b7a9a67e080361237e9dfda50f92c3",
+          "effective_windows": {
+            "Reference": [
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "4cb08d953128677d286bb6001ba9fe18c7dca4df43ece402a72ec9cf94fed35c",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 3,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 5,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 8,
+              "Only Deletions": 2,
+              "Only Insertions": 4,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 8
+            }
+          },
+          "script_sha256": "acbbac35dd0211f8e759184c356d192d552a95cc8a87ced2f928ef2c09bc2dc8",
+          "status": "PASS"
+        },
+        "references/chr13g": {
+          "allele_abundance": 16,
+          "allele_identities": 10,
+          "counts": {
+            "aligned_reads": 16,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 16,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 16,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "4b9bced3edf499d09c0f6dc235e9ae6ec3610ae9c6ae8306a6859a39e580a7e4",
+          "effective_windows": {
+            "Reference": [
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127,
+              128,
+              129,
+              130
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "8f6991d98f29fbd13038cf9534431685dff8cf5c83dbbafb060c49b372ecd8f4",
+            "f7ee76461a649eed63257687bcbbd5d4759d7974e95f4ebfc3b712dfea2bb8a0"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "c29eee35f2d60dc31ddf65ccdd0183dfcc67234e1249cb005b0c6c6485d4760e",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 3,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 5,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 1,
+              "Insertions and Substitutions": 0,
+              "Modified": 8,
+              "Only Deletions": 2,
+              "Only Insertions": 4,
+              "Only Substitutions": 1,
+              "Reads_aligned": 16,
+              "Substitutions": 1,
+              "Unmodified": 8
+            }
+          },
+          "script_sha256": "2ccac664986b677551a586c55759430e46149cf65482e0551454c42df958e080",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "single-W1": {
+      "native_manifest_sha256": "0f4bc0c3e18adfbef3589fb5b5cabb5a29e478b810aa11bf690255c0e8a74556",
+      "observed": {
+        "combined": [
+          1,
+          9
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 9,
+        "excluded": 0,
+        "groups": {
+          "combined": [
+            1,
+            9
+          ]
+        },
+        "physical_ids": 9,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "single_reference": {
+          "allele_abundance": 9,
+          "allele_identities": 2,
+          "counts": {
+            "aligned_reads": 9,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 9,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 9,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "1087789ccb7baa93c652ac7e0174e10e1bfc43b8d0c73e60c8b0474ae6510876",
+          "effective_windows": {
+            "Reference": [
+              104,
+              105,
+              112,
+              113
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "c18c7c48de93735e438601035e449fa204623027ad33a8154c53f7cb9a8ba1e7",
+            "9da67233a16dd1c636f9248aa81c9f0a9d4a632e5af50fac1ab99c987be9c613"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "6b73ea34b7b450030e7d60f2c6012ba0df388e7c834cbfe7866fcb146aa0def6",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 0,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 1,
+              "Only Deletions": 0,
+              "Only Insertions": 1,
+              "Only Substitutions": 0,
+              "Reads_aligned": 9,
+              "Substitutions": 0,
+              "Unmodified": 8
+            }
+          },
+          "script_sha256": "9cfa6df7f17b5e0e85b014987c8182461fab0a4a1a0229314e1cf68f6dbd8ddd",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "single-W2": {
+      "native_manifest_sha256": "6d39594928d913fa1eca1c3675832bb2f24b5b5b34b9b981797f8ce54a7b61b0",
+      "observed": {
+        "combined": [
+          1,
+          9
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 9,
+        "excluded": 0,
+        "groups": {
+          "combined": [
+            1,
+            9
+          ]
+        },
+        "physical_ids": 9,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "single_reference": {
+          "allele_abundance": 9,
+          "allele_identities": 2,
+          "counts": {
+            "aligned_reads": 9,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 9,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 9,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "bdd60efaae166b670d7e059876f195632e324d13b6b561805edaf256ef21352f",
+          "effective_windows": {
+            "Reference": [
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "c18c7c48de93735e438601035e449fa204623027ad33a8154c53f7cb9a8ba1e7",
+            "9da67233a16dd1c636f9248aa81c9f0a9d4a632e5af50fac1ab99c987be9c613"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "67ca2846039484fc867683b35fe28272ab8fbc30ad995a65865974809ee58815",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 0,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 1,
+              "Only Deletions": 0,
+              "Only Insertions": 1,
+              "Only Substitutions": 0,
+              "Reads_aligned": 9,
+              "Substitutions": 0,
+              "Unmodified": 8
+            }
+          },
+          "script_sha256": "bad23d71d706c6c1777c8085ebcba160b2c2f83eb1d77230734d3f34df596098",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "single-W3": {
+      "native_manifest_sha256": "cda6d8cdf920592f7d07d76ab16e7a935f5dcc849137b09dbc03e1ecddc993c2",
+      "observed": {
+        "combined": [
+          1,
+          9
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 9,
+        "excluded": 0,
+        "groups": {
+          "combined": [
+            1,
+            9
+          ]
+        },
+        "physical_ids": 9,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "single_reference": {
+          "allele_abundance": 9,
+          "allele_identities": 2,
+          "counts": {
+            "aligned_reads": 9,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 9,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 9,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "8e38fe9470b1069d649fff6eaf254e975e8633313e907da9417c2a208111b4b3",
+          "effective_windows": {
+            "Reference": [
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "c18c7c48de93735e438601035e449fa204623027ad33a8154c53f7cb9a8ba1e7",
+            "9da67233a16dd1c636f9248aa81c9f0a9d4a632e5af50fac1ab99c987be9c613"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "390bb4de28cb2cde8770fcfa90430f2d4c6323b6f947122abe6cb0157f213721",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 0,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 1,
+              "Only Deletions": 0,
+              "Only Insertions": 1,
+              "Only Substitutions": 0,
+              "Reads_aligned": 9,
+              "Substitutions": 0,
+              "Unmodified": 8
+            }
+          },
+          "script_sha256": "fda3b0308d54c9f4991ecd8c2edab754c8b822916abb44e960f69d3cc21b8dc5",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    },
+    "single-W4": {
+      "native_manifest_sha256": "991f56ab590b7de6934faa0e5d6b20e881a92867a782b9336a855064e6ecb8d3",
+      "observed": {
+        "combined": [
+          1,
+          9
+        ]
+      },
+      "physical_recount": {
+        "combined_assessable": 9,
+        "excluded": 0,
+        "groups": {
+          "combined": [
+            1,
+            9
+          ]
+        },
+        "physical_ids": 9,
+        "zero_duplicate_contributions": true
+      },
+      "runs": {
+        "single_reference": {
+          "allele_abundance": 9,
+          "allele_identities": 2,
+          "counts": {
+            "aligned_reads": 9,
+            "ambiguous_aligned_reads": 0,
+            "backend_input_reads": 9,
+            "discarded_aligned_reads": 0,
+            "preprocessing_count_delta": 0,
+            "reads_after_preprocessing": 9,
+            "unaligned_reads": 0
+          },
+          "direct_info_sha256": "191cb0fed1b674b2139871f7ed0c28f36a99cb086bcac372389deb6d36aa6a0b",
+          "effective_windows": {
+            "Reference": [
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102,
+              103,
+              104,
+              105,
+              106,
+              107,
+              108,
+              109,
+              110,
+              111,
+              112,
+              113,
+              114,
+              115,
+              116,
+              117,
+              118,
+              119,
+              120,
+              121,
+              122,
+              123,
+              124,
+              125,
+              126,
+              127
+            ]
+          },
+          "image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+          "image_id": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d",
+          "input_sha256": [
+            "c18c7c48de93735e438601035e449fa204623027ad33a8154c53f7cb9a8ba1e7",
+            "9da67233a16dd1c636f9248aa81c9f0a9d4a632e5af50fac1ab99c987be9c613"
+          ],
+          "integer_fields": 43,
+          "managed_info_sha256": "69b86561a9846a37c42ee70d335ed9e4d00d0a58760e32cd6109f7c1a52c3e29",
+          "per_reference": {
+            "Reference": {
+              "Deletions": 0,
+              "Deletions and Substitutions": 0,
+              "Discarded": 0,
+              "Insertions": 1,
+              "Insertions Deletions and Substitutions": 0,
+              "Insertions and Deletions": 0,
+              "Insertions and Substitutions": 0,
+              "Modified": 1,
+              "Only Deletions": 0,
+              "Only Insertions": 1,
+              "Only Substitutions": 0,
+              "Reads_aligned": 9,
+              "Substitutions": 0,
+              "Unmodified": 8
+            }
+          },
+          "script_sha256": "9a36ce04b6fd310940fc2858bc70cd8b350fb6aba40a8f057cb9c984f61ab486",
+          "status": "PASS"
+        }
+      },
+      "status": "PASS",
+      "workflow_verified": true
+    }
+  },
+  "sci03_exports": {
+    "gui": {
+      "a": [
+        2,
+        6
+      ],
+      "b": [
+        0,
+        3
+      ],
+      "combined": [
+        2,
+        9
+      ]
+    },
+    "gui_native_runs": 3,
+    "html": {
+      "a": [
+        2,
+        6
+      ],
+      "b": [
+        0,
+        3
+      ],
+      "combined": [
+        2,
+        9
+      ]
+    },
+    "measurement_html_sha256": "1a40749f6be42648f3cd5bb89f2350a955313b8ec79d4040f99504d1ff559ada",
+    "measurement_tsv_sha256": "a9e93ff65b07f08de5b82885a2fe5ff489e3697328db07f2477659025fad40fd",
+    "report_sha256": "a6521f06d7e21314b59c3944e706ec985cf58e66469f7c38581a1580606f4507",
+    "tsv": {
+      "a": [
+        2,
+        6
+      ],
+      "b": [
+        0,
+        3
+      ],
+      "combined": [
+        2,
+        9
+      ]
+    },
+    "verified": true,
+    "workbook_sha256": "43870d8da95aea45aadbaf4ce54765bfc2ac05ff18a93e67b116a8c0eb928b4b",
+    "xlsx": {
+      "a": [
+        2,
+        6
+      ],
+      "b": [
+        0,
+        3
+      ],
+      "combined": [
+        2,
+        9
+      ]
+    }
+  },
+  "tested_package": {
+    "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+    "sdist": {
+      "bytes": 3492869,
+      "file": "crispresso_pe_pipeline-1.1.0.tar.gz",
+      "sha256": "48258df0ff64db603e958320df35849e356c07d8b33888999ff7ad365a80ceb1"
+    },
+    "tested_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+    "viewer_build_manifest": {
+      "bytes": 2995,
+      "file": "build-identity.json",
+      "sha256": "d37a848c6c617b5121806e757bb309e1f4ce6289e1a98a7e4f02ecf22ce3ce45"
+    },
+    "wheel": {
+      "bytes": 421074,
+      "file": "crispresso_pe_pipeline-1.1.0-py3-none-any.whl",
+      "sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74"
+    },
+    "wheel_entries_compared_to_source_and_install": 122
+  }
+}

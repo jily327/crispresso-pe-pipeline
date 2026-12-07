@@ -1,0 +1,543 @@
+{
+  "package": {
+    "tested_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+    "wheel": {
+      "file": "crispresso_pe_pipeline-1.1.0-py3-none-any.whl",
+      "bytes": 421074,
+      "sha256": "5e4f6099623cb6f9993f48aeff59e66b3a955edcdf3854e09ff1650b454eed74"
+    },
+    "sdist": {
+      "file": "crispresso_pe_pipeline-1.1.0.tar.gz",
+      "bytes": 3492869,
+      "sha256": "48258df0ff64db603e958320df35849e356c07d8b33888999ff7ad365a80ceb1"
+    },
+    "wheel_entries_compared_to_source_and_install": 122,
+    "package_code_sha256": "4e04d0390fca8ce3fe0a66ab4b2d1590b68b76a38a657db98b4d8f8a2b8838c5",
+    "viewer_build_manifest": {
+      "file": "build-identity.json",
+      "bytes": 2995,
+      "sha256": "d37a848c6c617b5121806e757bb309e1f4ce6289e1a98a7e4f02ecf22ce3ce45"
+    }
+  },
+  "assets": {
+    "assets/index-Bpzot19A.css": "f4aec4edcfb239ad8515090c927dbe0a168c11be5ab4281f591b789ff7be2f0d",
+    "assets/index-DPALPdxF.js": "40aad4ef1305305119da15f9d56dd7f948df8bbaec8153aec77f4cf543022eb6",
+    "index.html": "c1279ea4cbb493701eb410b34f70d56f4eef23083593ea8e9f1b5ea704108c4c"
+  },
+  "platforms": {
+    "installed_module": "/workspace/scratch/audit-remediation/package/integrated-2/env/lib/python3.12/site-packages/peanalyzer/__init__.py",
+    "python": "Python 3.12.14",
+    "node": "v24.22.1",
+    "chromium": "Chromium 156.0.8078.79 built on Debian GNU/Linux 13 (trixie)",
+    "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+    "backend_image": "pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c",
+    "backend_local_image_identity": "sha256:518eb6dd6672f4edee8ec464b75d7555cf04ca185ce1ca676d7b930bde24655d"
+  },
+  "suites": {
+    "practical": {
+      "test_harness_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+      "commands": [
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/env/bin/python",
+          "/workspace/scratch/audit-remediation/package/integrated-2/source/tests/practical_e2e_server.py"
+        ],
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/practical/frontend/node_modules/.bin/playwright",
+          "test",
+          "--config",
+          "playwright.practical.config.ts",
+          "--output",
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/practical/artifacts"
+        ]
+      ],
+      "selection": "practical",
+      "totals": {
+        "startTime": "2026-11-28T04:00:39.099Z",
+        "duration": 216423.6,
+        "expected": 3,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "case_results": [
+        {
+          "test": "pe: actual browser file inputs + XLSX \u2192 Review \u2192 Run \u2192 Results",
+          "file": "inputs.spec.ts",
+          "status": "passed",
+          "duration_ms": 157543
+        },
+        {
+          "test": "nuclease: actual browser file inputs + XLSX \u2192 Review \u2192 Run \u2192 Results",
+          "file": "inputs.spec.ts",
+          "status": "passed",
+          "duration_ms": 57229
+        },
+        {
+          "test": "failed replacement and invalid workbook preserve editable selections",
+          "file": "inputs.spec.ts",
+          "status": "passed",
+          "duration_ms": 575
+        }
+      ],
+      "evidence_sha256": "4e78ecf810cbfd461539ed98ee5b1e14b0d281d2fb41eded766e4099ff2d8fdd",
+      "playwright_report_sha256": "fc80f53a6729bac06b6f82b2b32ac00fb6b894fbe1c2eb2da4bbce1235e5cbdd",
+      "playwright_version": "1.64.1",
+      "fixture_sha256": {
+        "practical-case/bad.xlsx": "357bd4cc5a1615a9c0dd826cee15e53e8f2293ec6f5ae7f0de06b20ae0a37be9",
+        "practical-case/fields.json": "38a80c45d742d3efe8c4d31e953dc7e787306a694360a2013a3bd7efc2a04d18",
+        "practical-case/nuclease/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "practical-case/nuclease/inputs/contrasts.yaml": "cfe63de1b77703b83e7d8b7671394a103d49a4d4ce0a4839bed5fd1d1a3bb5d3",
+        "practical-case/nuclease/inputs/raw_R1.fastq.gz": "70ccee208d02de5b20b67895d9907fcd730ee778c41512cca5e892350d1c21f1",
+        "practical-case/nuclease/inputs/raw_R2.fastq.gz": "f3dc9407e5d053199f8071fce7e96c4d763ffd8bea4d52fb4d6bd3bc2b7c9c06",
+        "practical-case/nuclease/inputs/samples.csv": "34a7682a7408e2e0d6e94d55c46d8d5b84cb65fcff6c86608c90fd6132209629",
+        "practical-case/nuclease/inputs/targets.csv": "bb501c34cbfc2c328729a2ea1c0beadae85463ae93473a6929d6c51848e1d2ba",
+        "practical-case/nuclease/samples.xlsx": "4ed1ac7e9f1d4bc79a7e9b41f5412e298cd337755ad1cb50287c3e272c27cddb",
+        "practical-case/pe/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "practical-case/pe/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "practical-case/pe/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "practical-case/pe/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "practical-case/pe/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "practical-case/pe/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "practical-case/pe/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b",
+        "practical-case/pe/samples.xlsx": "2e5fe407ff6a5760b2581406c5768bd9ce47e7082523970e9c9aaf70bc663a27"
+      },
+      "workers": 1,
+      "job_timeout_ms": 600000,
+      "assert_timeout_ms": 30000,
+      "raw_suite_status": "PASS"
+    },
+    "run": {
+      "test_harness_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+      "commands": [
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/env/bin/python",
+          "/workspace/scratch/audit-remediation/package/integrated-2/source/tests/m11b_e2e_server.py"
+        ],
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/run/frontend/node_modules/.bin/playwright",
+          "test",
+          "--config",
+          "playwright.run.config.ts",
+          "--output",
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/run/artifacts"
+        ]
+      ],
+      "selection": "run",
+      "totals": {
+        "startTime": "2026-11-28T04:04:18.832Z",
+        "duration": 253495.932,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "case_results": [
+        {
+          "test": "pe: real Review \u2192 Run \u2192 verified completion \u2192 existing M10",
+          "file": "run.spec.ts",
+          "status": "passed",
+          "duration_ms": 171597
+        },
+        {
+          "test": "nuclease: real Review \u2192 Run \u2192 verified completion \u2192 existing M10",
+          "file": "run.spec.ts",
+          "status": "passed",
+          "duration_ms": 56851
+        },
+        {
+          "test": "stale Review refuses Run before science",
+          "file": "run.spec.ts",
+          "status": "passed",
+          "duration_ms": 1562
+        },
+        {
+          "test": "live job reload reconnects without a second submission; cancel cleans child",
+          "file": "run.spec.ts",
+          "status": "passed",
+          "duration_ms": 9759
+        },
+        {
+          "test": "busy worker refuses a second reviewed Run without queueing",
+          "file": "run.spec.ts",
+          "status": "passed",
+          "duration_ms": 9511
+        },
+        {
+          "test": "backend failure retains actual code, failing stage and message",
+          "file": "run.spec.ts",
+          "status": "passed",
+          "duration_ms": 2864
+        }
+      ],
+      "evidence_sha256": "5276b025271fa130fa2d4fc70c9f7d153c1a9f6cda808e147a2cc09167b7fbef",
+      "playwright_report_sha256": "c0c073af22113087061ac0d10ad054813de162221676bf06e5c7bd8368ccd5c8",
+      "playwright_version": "1.64.1",
+      "fixture_sha256": {
+        "run-case/fields.json": "602029331b615e2c5f8ac4af33905014b6ce01672c2a93ac5c3efd16f1d60787",
+        "run-case/indel_nuclease/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "run-case/indel_nuclease/inputs/contrasts.yaml": "cfe63de1b77703b83e7d8b7671394a103d49a4d4ce0a4839bed5fd1d1a3bb5d3",
+        "run-case/indel_nuclease/inputs/raw_R1.fastq.gz": "70ccee208d02de5b20b67895d9907fcd730ee778c41512cca5e892350d1c21f1",
+        "run-case/indel_nuclease/inputs/raw_R2.fastq.gz": "f3dc9407e5d053199f8071fce7e96c4d763ffd8bea4d52fb4d6bd3bc2b7c9c06",
+        "run-case/indel_nuclease/inputs/samples.csv": "34a7682a7408e2e0d6e94d55c46d8d5b84cb65fcff6c86608c90fd6132209629",
+        "run-case/indel_nuclease/inputs/targets.csv": "bb501c34cbfc2c328729a2ea1c0beadae85463ae93473a6929d6c51848e1d2ba",
+        "run-case/nuclease_R1.fastq.gz": "70ccee208d02de5b20b67895d9907fcd730ee778c41512cca5e892350d1c21f1",
+        "run-case/nuclease_R2.fastq.gz": "f3dc9407e5d053199f8071fce7e96c4d763ffd8bea4d52fb4d6bd3bc2b7c9c06",
+        "run-case/pe_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "run-case/pe_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "run-case/precise_edit/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "run-case/precise_edit/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "run-case/precise_edit/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "run-case/precise_edit/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "run-case/precise_edit/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "run-case/precise_edit/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "run-case/precise_edit/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b"
+      },
+      "workers": 1,
+      "job_timeout_ms": 600000,
+      "assert_timeout_ms": 30000,
+      "raw_suite_status": "PASS"
+    },
+    "recovery": {
+      "test_harness_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+      "commands": [
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/env/bin/python",
+          "/workspace/scratch/audit-remediation/package/integrated-2/source/tests/m11c_e2e_server.py"
+        ],
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/recovery/frontend/node_modules/.bin/playwright",
+          "test",
+          "--config",
+          "playwright.recovery.config.ts",
+          "--output",
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/recovery/artifacts"
+        ]
+      ],
+      "selection": "recovery",
+      "totals": {
+        "startTime": "2026-11-28T04:44:28.451Z",
+        "duration": 196249.73200000002,
+        "expected": 8,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "case_results": [
+        {
+          "test": "pe-resume: read-only preview \u2192 resume \u2192 verified M10",
+          "file": "recovery.spec.ts",
+          "status": "passed",
+          "duration_ms": 21997
+        },
+        {
+          "test": "nuclease-resume: read-only preview \u2192 resume \u2192 verified M10",
+          "file": "recovery.spec.ts",
+          "status": "passed",
+          "duration_ms": 16207
+        },
+        {
+          "test": "advanced force shows authoritative closure before removal and completion",
+          "file": "recovery.spec.ts",
+          "status": "passed",
+          "duration_ms": 20910
+        },
+        {
+          "test": "stale preview refuses confirmation without deleting a foreign arrival",
+          "file": "recovery.spec.ts",
+          "status": "passed",
+          "duration_ms": 2925
+        },
+        {
+          "test": "completed workspace routes to Open Results without resume/force",
+          "file": "recovery.spec.ts",
+          "status": "passed",
+          "duration_ms": 3550
+        },
+        {
+          "test": "cancel: recovery cancellation \u2192 new inspection \u2192 resume",
+          "file": "recovery.spec.ts",
+          "status": "passed",
+          "duration_ms": 40700
+        },
+        {
+          "test": "detached: recovery cancellation \u2192 new inspection \u2192 resume",
+          "file": "recovery.spec.ts",
+          "status": "passed",
+          "duration_ms": 44506
+        },
+        {
+          "test": "server SIGKILL: restart sees lease, cleanup contains escaped child, then recovery",
+          "file": "recovery.spec.ts",
+          "status": "passed",
+          "duration_ms": 44524
+        }
+      ],
+      "evidence_sha256": "ed43e59523c5276a1220f5ab2eebd7acdb1d238084facfc20b9ea3d4ef18fd3d",
+      "playwright_report_sha256": "cdb8d1ac8d775e8d1f818fd43f6aa17bd13928af341012d0f19959572953bca9",
+      "playwright_version": "1.64.1",
+      "fixture_sha256": {
+        "recovery-case/cancel/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "recovery-case/cancel/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "recovery-case/cancel/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "recovery-case/cancel/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "recovery-case/cancel/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "recovery-case/cancel/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "recovery-case/cancel/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b",
+        "recovery-case/completed/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "recovery-case/completed/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "recovery-case/completed/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "recovery-case/completed/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "recovery-case/completed/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "recovery-case/completed/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "recovery-case/completed/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b",
+        "recovery-case/detached/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "recovery-case/detached/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "recovery-case/detached/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "recovery-case/detached/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "recovery-case/detached/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "recovery-case/detached/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "recovery-case/detached/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b",
+        "recovery-case/force/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "recovery-case/force/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "recovery-case/force/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "recovery-case/force/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "recovery-case/force/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "recovery-case/force/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "recovery-case/force/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b",
+        "recovery-case/kill/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "recovery-case/kill/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "recovery-case/kill/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "recovery-case/kill/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "recovery-case/kill/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "recovery-case/kill/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "recovery-case/kill/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b",
+        "recovery-case/nuclease-resume/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "recovery-case/nuclease-resume/inputs/contrasts.yaml": "cfe63de1b77703b83e7d8b7671394a103d49a4d4ce0a4839bed5fd1d1a3bb5d3",
+        "recovery-case/nuclease-resume/inputs/raw_R1.fastq.gz": "70ccee208d02de5b20b67895d9907fcd730ee778c41512cca5e892350d1c21f1",
+        "recovery-case/nuclease-resume/inputs/raw_R2.fastq.gz": "f3dc9407e5d053199f8071fce7e96c4d763ffd8bea4d52fb4d6bd3bc2b7c9c06",
+        "recovery-case/nuclease-resume/inputs/samples.csv": "34a7682a7408e2e0d6e94d55c46d8d5b84cb65fcff6c86608c90fd6132209629",
+        "recovery-case/nuclease-resume/inputs/targets.csv": "bb501c34cbfc2c328729a2ea1c0beadae85463ae93473a6929d6c51848e1d2ba",
+        "recovery-case/pe-resume/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "recovery-case/pe-resume/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "recovery-case/pe-resume/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "recovery-case/pe-resume/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "recovery-case/pe-resume/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "recovery-case/pe-resume/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "recovery-case/pe-resume/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b",
+        "recovery-case/stale/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "recovery-case/stale/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "recovery-case/stale/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "recovery-case/stale/inputs/raw_R1.fastq.gz": "ecdfef36c521662daedde1fdbbf085f24f9ec3b4067e5d71ae567b484092f284",
+        "recovery-case/stale/inputs/raw_R2.fastq.gz": "42d397e4332090654896e84f50968a1f6386658aed53d5475229d257f605faac",
+        "recovery-case/stale/inputs/samples.csv": "7fe422f491a8f5c78aac608a64a8bff71054e54cee95c5f8e6dedb90340a7c23",
+        "recovery-case/stale/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b"
+      },
+      "workers": 1,
+      "job_timeout_ms": 600000,
+      "assert_timeout_ms": 30000,
+      "raw_suite_status": "PASS"
+    },
+    "viewer": {
+      "test_harness_revision": "2630ec0344580dd02dedcba903bd9a58176804d5",
+      "commands": [
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/env/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "-s",
+          "/workspace/scratch/audit-remediation/package/integrated-2/source/tests/test_gui_integration.py"
+        ],
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/env/bin/python",
+          "/workspace/scratch/audit-remediation/package/integrated-2/source/tests/gui_e2e_server.py"
+        ],
+        [
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/viewer/frontend/node_modules/.bin/playwright",
+          "test",
+          "--config",
+          "playwright.config.ts",
+          "--output",
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/viewer/artifacts"
+        ]
+      ],
+      "selection": "viewer",
+      "totals": {
+        "startTime": "2026-11-28T04:23:37.798Z",
+        "duration": 84308.176,
+        "expected": 20,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "case_results": [
+        {
+          "test": "Light default, persistent keyboard theme, unchanged observations and dark accessibility",
+          "file": "desktop.spec.ts",
+          "status": "passed",
+          "duration_ms": 16254
+        },
+        {
+          "test": "library refresh and manual reveal remain explicit conveniences",
+          "file": "desktop.spec.ts",
+          "status": "passed",
+          "duration_ms": 4816
+        },
+        {
+          "test": "PE setup through real Python validation \u2192 deterministic Review without execution",
+          "file": "setup.spec.ts",
+          "status": "passed",
+          "duration_ms": 4749
+        },
+        {
+          "test": "explicit nuclease window 0-0 \u2192 locked full contract \u2192 Review",
+          "file": "setup.spec.ts",
+          "status": "passed",
+          "duration_ms": 1378
+        },
+        {
+          "test": "TIGR W2 and W1 annotations come from backend; accessible and responsive",
+          "file": "setup.spec.ts",
+          "status": "passed",
+          "duration_ms": 2098
+        },
+        {
+          "test": "invalid sentinel cannot reach Review and first error is focusable",
+          "file": "setup.spec.ts",
+          "status": "passed",
+          "duration_ms": 1075
+        },
+        {
+          "test": "duplicate biological replicate blocks Review and focuses replicate metadata",
+          "file": "setup.spec.ts",
+          "status": "passed",
+          "duration_ms": 1533
+        },
+        {
+          "test": "paired metadata error focuses Block ID rather than sample name",
+          "file": "setup.spec.ts",
+          "status": "passed",
+          "duration_ms": 1483
+        },
+        {
+          "test": "ambiguous deletion reaches Review with authoritative limitation warnings",
+          "file": "setup.spec.ts",
+          "status": "passed",
+          "duration_ms": 1253
+        },
+        {
+          "test": "zero-pair raw pool blocks Review with an input error",
+          "file": "setup.spec.ts",
+          "status": "passed",
+          "duration_ms": 1304
+        },
+        {
+          "test": "real PE workspace \u2192 five views, exact/native distinction, source download and reopen",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 11947
+        },
+        {
+          "test": "real nuclease data preserves partition, overlap, net-zero, alleles and qualified configuration",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 2021
+        },
+        {
+          "test": "invalid workspace refuses scientific display",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 467
+        },
+        {
+          "test": "keyboard tabs, accessible tables, AA scan and desktop/200-percent reflow",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 6704
+        },
+        {
+          "test": "local API denies missing session and cross-origin access",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 15
+        },
+        {
+          "test": "a failed revalidation hides an already opened scientific view",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 3593
+        },
+        {
+          "test": "keyboard Tab \u2192 Enter keeps focus during integrity loading",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 7253
+        },
+        {
+          "test": "keyboard Tab \u2192 Space keeps focus during integrity loading",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 7520
+        },
+        {
+          "test": "keyboard Open completion intentionally focuses the analysis heading",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 3536
+        },
+        {
+          "test": "same-basename registrations show unique labels and their correct scientific mode",
+          "file": "viewer.spec.ts",
+          "status": "passed",
+          "duration_ms": 3982
+        }
+      ],
+      "evidence_sha256": "0c7d2d9a9efca65a1785b4885069892df43e9759efef31068defa4c492a026cb",
+      "playwright_report_sha256": "8b26dd1b7d75040d118919e9f9a7ba8e032d1a34053b34f0d90d5479723e2697",
+      "playwright_version": "1.64.1",
+      "fixture_sha256": {
+        "fixtures/indel_nuclease/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "fixtures/indel_nuclease/inputs/contrasts.yaml": "cfe63de1b77703b83e7d8b7671394a103d49a4d4ce0a4839bed5fd1d1a3bb5d3",
+        "fixtures/indel_nuclease/inputs/raw_R1.fastq.gz": "babe74ca2aeedee56ba2173b4865fcbdadcddfd49918e9ea7f4f110a50eacfcc",
+        "fixtures/indel_nuclease/inputs/raw_R2.fastq.gz": "42252f117e5bf40b3c3790af7c3c254a0545377d559c94732dd5bf0d46b575d2",
+        "fixtures/indel_nuclease/inputs/samples.csv": "f6b84e657c9bde936a01a7c3109d5c2ca1871fbac39a16ff3ba609bf661490c4",
+        "fixtures/indel_nuclease/inputs/targets.csv": "bb501c34cbfc2c328729a2ea1c0beadae85463ae93473a6929d6c51848e1d2ba",
+        "fixtures/precise_edit/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "fixtures/precise_edit/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "fixtures/precise_edit/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "fixtures/precise_edit/inputs/raw_R1.fastq.gz": "d7ce7cd5db21d1881192032f63b209c6c8aba6b6fc3078556fe2dd73f45f4caa",
+        "fixtures/precise_edit/inputs/raw_R2.fastq.gz": "094dea74c1c0a797048f366ef7b7f21b3a165d3728c5ef2e241c3cf414989d89",
+        "fixtures/precise_edit/inputs/samples.csv": "6b3655f487629c03d2145eb3433532f3ecc229604bc9e3db16f73fd4e3c12933",
+        "fixtures/precise_edit/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b",
+        "setup/draft-fields.json": "ded8705849e4cf1e89bed3e8fc9b488299e1c4c705c297b507134dcd553f847d",
+        "setup/empty_R1.fastq.gz": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+        "setup/empty_R2.fastq.gz": "f61f27bd17de546264aa58f40f3aafaac7021e0ef69c17f6b1b4cd7664a037ec",
+        "setup/inputs/config.yaml": "8b363a18b7fbae23ee6526fe518a11089ebd2d66e168f62a2513002bc3259bef",
+        "setup/inputs/contrasts.yaml": "db97b2cbfb774044eb915a94fd69217cafbc0c1f107e726c6319524aebe76be7",
+        "setup/inputs/policies.json": "b5213acc13d7aca76bf150779e67cac35df2bf4189a695aef1b43922b03a4e1c",
+        "setup/inputs/raw_R1.fastq.gz": "21d77588f6c6ca77d17f10f422f89e3aa3a91d9075dfbe85e173351b4d440401",
+        "setup/inputs/raw_R2.fastq.gz": "e02d0c81dc7b4f44e5bd7366d9d74db1ec2ddb636f4f0522807d0ede4c39fd0c",
+        "setup/inputs/samples.csv": "f3205fcc7dbff201ae4f2c85cc7e2d6e5d3c0a6fd84edf8fc2344f8eab15d77e",
+        "setup/inputs/targets.csv": "acc9d54a660ee58bcdb3a5e60c1f87db7fa6061da975762246ef936535d3247b"
+      },
+      "workers": 1,
+      "job_timeout_ms": 600000,
+      "assert_timeout_ms": 30000,
+      "raw_suite_status": "PASS",
+      "fixture_api_check": "2 passed, 1 warning in 768.11s (0:12:48)",
+      "read_only_audit": {
+        "full_verifier_calls": 13,
+        "scientific_executor_calls": 0,
+        "read_only_routing_replay_calls": 176,
+        "workspace_and_input_bytes_and_mtimes_unchanged": true,
+        "setup_inputs_and_proposed_output_unchanged": true,
+        "workspaces": [
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/viewer/fixtures/precise_edit/workflow",
+          "/workspace/scratch/audit-remediation/package/integrated-2/browsers/viewer/fixtures/indel_nuclease/workflow"
+        ],
+        "guarded_functions": "See gui_helpers.forbid_execution"
+      }
+    }
+  },
+  "scientific_case": "sci05-final.json"
+}

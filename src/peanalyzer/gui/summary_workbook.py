@@ -6,6 +6,7 @@ import tempfile
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill
 from peanalyzer import __version__
+from peanalyzer.gui.scientific_workbook import scientific_sheets, verify_table, write_table
 
 FILENAME = 'PEAnalyzer_Summary.xlsx'
 HEADERS = ['Sample name', 'Barcode', 'CRISPResso edit %', 'CRISPResso reads/reads',
@@ -40,6 +41,12 @@ def ordered_samples(plan, sample_order=None):
     return sorted(plan.samples, key=lambda sample: sample['barcode_id'])
 
 
+def _biological_samples(plan, sample_order=None):
+    from peanalyzer.schemas import biological_role
+    return [s for s in ordered_samples(plan, sample_order)
+            if biological_role(s.get('sample_role', 'experimental'))]
+
+
 def verify_summary(root, view, plan):
     """An existing presentation file must agree with the newly verified values."""
     from openpyxl import load_workbook
@@ -48,10 +55,16 @@ def verify_summary(root, view, plan):
     path = no_symlinks(Path(root) / FILENAME)
     book = load_workbook(path, read_only=True, data_only=False)
     try:
-        if book.sheetnames != ['Summary', 'Definitions']:
+        sheets = scientific_sheets(view)
+        expected = (['Summary', 'Definitions'] if view.mode == 'precise_edit' else []) + list(sheets)
+        if book.sheetnames != expected:
             raise ValueError('Existing summary has unexpected sheets')
+        for name, (table, percentages) in sheets.items():
+            verify_table(book[name], table, percentages)
+        if view.mode == 'indel_nuclease':
+            return
         rows = list(book['Summary'].iter_rows())
-        samples = ordered_samples(plan)
+        samples = _biological_samples(plan)
         if len(rows) != len(samples) + 1 or [c.value for c in rows[0]] != HEADERS:
             raise ValueError('Existing summary has an unexpected row inventory')
         by_id={s['barcode_id']:s for s in samples}
@@ -82,13 +95,32 @@ def verify_summary(root, view, plan):
 
 def write_summary(root, view, plan, *, sample_order=None):
     """Called only for a new, verified, unpublished precise-edit workspace."""
-    if view.mode != 'precise_edit':
-        return
     if len(view.targets) != 1:
         raise ValueError('The desktop summary requires one target')
     destination = Path(root) / FILENAME
     if destination.exists() or destination.is_symlink():
         raise ValueError('Summary destination already exists; refusing to overwrite')
+    workbook = Workbook()
+    if view.mode == 'precise_edit':
+        _write_pe_summary(workbook, root, view, plan, sample_order)
+    else:
+        workbook.remove(workbook.active)
+    for name, (rows, percentages) in scientific_sheets(view).items():
+        write_table(workbook, name, rows, percentages)
+    fd, temporary = tempfile.mkstemp(prefix='.peanalyzer-summary-', suffix='.xlsx', dir=root)
+    try:
+        with os.fdopen(fd, 'wb') as stream:
+            workbook.save(stream)
+            stream.flush()
+            os.fsync(stream.fileno())
+        # Exclusive atomic publication; never overwrite an unrelated file.
+        os.link(temporary, destination, follow_symlinks=False)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+        workbook.close()
+
+
+def _write_pe_summary(workbook, root, view, plan, sample_order):
     observations = {}
     for observation in view.observations:
         if (observation.copy_name is None and not observation.routing_conditioned
@@ -97,11 +129,10 @@ def write_summary(root, view, plan, *, sample_order=None):
             if key in observations:
                 raise ValueError('Ambiguous target-primary summary observation')
             observations[key] = observation
-    workbook = Workbook()
     sheet = workbook.active
     sheet.title = 'Summary'
     sheet.append(HEADERS)
-    for row_number, sample in enumerate(ordered_samples(plan,sample_order), 2):
+    for row_number, sample in enumerate(_biological_samples(plan, sample_order), 2):
         barcode = sample['barcode_id']
         literal(sheet.cell(row_number, 1), sample['sample_name'])
         literal(sheet.cell(row_number, 2), barcode)
@@ -137,20 +168,11 @@ def write_summary(root, view, plan, *, sample_order=None):
         ('Runtime identity limitation', 'The declared digest is not image attestation. The observed executable/version do not establish which Docker image ran.'),
         ('Verified source snapshot', view.snapshot_id),
         ('Metric sources', '\n'.join(sorted({o.source.name + ' SHA-256 ' + o.source.sha256 for o in observations.values()}))),
+        ('Control and technical samples', 'Non-biological controls (PCR/no-template blanks and technical replicates) are excluded from Summary and reported in Control and technical QC.'),
+        ('Analysis profile', getattr(view, 'analysis_profile', 'advanced')),
     ]:
         row = definitions.max_row + 1 if definitions.cell(1, 1).value is not None else 1
         literal(definitions.cell(row, 1), name)
         literal(definitions.cell(row, 2), value)
     definitions.column_dimensions['A'].width = 28
     definitions.column_dimensions['B'].width = 110
-    fd, temporary = tempfile.mkstemp(prefix='.peanalyzer-summary-', suffix='.xlsx', dir=root)
-    try:
-        with os.fdopen(fd, 'wb') as stream:
-            workbook.save(stream)
-            stream.flush()
-            os.fsync(stream.fileno())
-        # Exclusive atomic publication; never overwrite an unrelated file.
-        os.link(temporary, destination, follow_symlinks=False)
-    finally:
-        Path(temporary).unlink(missing_ok=True)
-        workbook.close()

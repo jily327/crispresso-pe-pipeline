@@ -1,0 +1,16 @@
+== abbae9a5
+[diag-window-ndarray] original include_idxs encoding: dict; M4: BLOCKED ['DIAGNOSTIC_IN_AUTHORITATIVE_QUANTIFICATION_WINDOW']
+  EXPORT comparator/copy1: 30/105 eligibility=REPORTABLE
+  EXPORT comparator/copy2: 30/105 eligibility=REPORTABLE
+[supp-fail:insertion_products] native: BLOCKED None/None ['BACKEND_OUTPUT_MALFORMED'] | raw-pair exact: REPORTABLE 20/55 [] | anchor failures={'copy1': 'BACKEND_OUTPUT_MALFORMED', 'copy2': 'BACKEND_OUTPUT_MALFORMED'}
+[supp-fail:prepared_products] native: BLOCKED None/None ['PREPARED_INPUT_VERIFICATION_FAILED'] | raw-pair exact: BLOCKED None/None ['PREPARED_INPUT_VERIFICATION_FAILED'] | anchor failures={}
+[supp-fail:none] native: REPORTABLE 30/105 [] | raw-pair exact: REPORTABLE 20/55 [] | anchor failures={}
+4 passed, 5 deselected in 9.79s
+== new
+[diag-window-ndarray] original include_idxs encoding: dict; M4: BLOCKED ['DIAGNOSTIC_IN_AUTHORITATIVE_QUANTIFICATION_WINDOW']
+  EXPORT comparator/copy1: None/None eligibility=BLOCKED
+  EXPORT comparator/copy2: None/None eligibility=BLOCKED
+[supp-fail:insertion_products] native: REPORTABLE 30/105 [] | raw-pair exact: REPORTABLE 20/55 [] | anchor failures={}
+[supp-fail:prepared_products] native: REPORTABLE 30/105 [] | raw-pair exact: BLOCKED None/None ['RAW_PAIR_CLASSIFICATION_FAILED'] | anchor failures={}
+[supp-fail:none] native: REPORTABLE 30/105 [] | raw-pair exact: REPORTABLE 20/55 [] | anchor failures={}
+4 passed, 5 deselected in 8.98s
