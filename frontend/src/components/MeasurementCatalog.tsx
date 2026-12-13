@@ -1,5 +1,5 @@
 import type { MeasurementRow, NativeRunView, Source } from '../models/api';
-import { Fields, Status, Table, absent } from './Common';
+import { metricLabel, nativeLabel, Fields, Status, Table, absent } from './Common';
 
 const catalogGroups = [
   {
@@ -36,8 +36,8 @@ export function MeasurementCatalog({rows,runs,onDownload,standardProfile=false}:
       </article>)}
       {items.length ? <details open={group.openByDefault || (standardProfile && i===1)}><summary>{items.length} stored measurements and observations</summary>
         <Table caption={group.heading} headers={['Measurement','Population / reference','Count / observation','Numerator / denominator','Fraction','Eligibility and evidence']}>{items.map((m,index)=>
-          <tr key={index}><th scope="row">{m.measurement}<small>{m.definition}</small>{group.sources.length>1&&<small>{m.measurement_source}</small>}</th><td>{m.population}<small>{[m.copy_name,m.reference,m.native_execution_id].filter(Boolean).join(' · ')}</small></td>
-          <td>{absent(m.integer_count ?? m.observation)}</td><td>{m.numerator===null&&m.denominator===null?'—':absent(m.numerator)+' / '+absent(m.denominator)}</td><td>{m.fraction===null?'—':m.fraction}</td><td><Status value={m.eligibility}/><small>{m.reasons.join(' · ')}</small><small>{m.source_artifact} · {m.source_sha256}</small></td></tr>)}</Table>
+          <tr key={index}><th scope="row">{m.measurement==='Prime-edited reference fraction'?nativeLabel:metricLabel({metric_name:m.measurement,label:m.measurement})}<small>{m.definition}</small>{group.sources.length>1&&<small>{m.measurement_source}</small>}</th><td>{m.population}<small>{[m.copy_name,m.reference,m.native_execution_id].filter(Boolean).join(' · ')}</small></td>
+          <td>{absent(m.integer_count ?? m.observation)}</td><td>{m.numerator===null&&m.denominator===null?'—':absent(m.numerator)+' / '+absent(m.denominator)}</td><td>{m.fraction===null?'—':(100*m.fraction).toPrecision(6)+'%'}</td><td><Status value={m.reasons.includes('ADVANCED_ANALYSIS_NOT_REQUESTED')?'Not requested':m.eligibility}/><small>{m.reasons.join(' · ')}</small><small>{m.source_artifact} · {m.source_sha256}</small></td></tr>)}</Table>
         </details>:<p>No measurement in this group for the selected sample.</p>}
     </section>;
   })}</section>;

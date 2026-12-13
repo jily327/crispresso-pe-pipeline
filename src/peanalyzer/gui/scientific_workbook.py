@@ -62,7 +62,14 @@ def scientific_sheets(view):
     return sheets
 
 
-def write_table(book, name, rows, percentages):
+def percentage_format(value, precise_display):
+    # Avoid displaying a positive fraction as 0.00% in a new export.
+    if precise_display and 0 < abs(value) < 0.00005:
+        return '0.00##########%'
+    return '0.00%'
+
+
+def write_table(book, name, rows, percentages, *, precise_display=False):
     from peanalyzer.gui.summary_workbook import literal
     sheet = book.create_sheet(name)
     for i, row in enumerate(rows, 1):
@@ -73,7 +80,7 @@ def write_table(book, name, rows, percentages):
             elif value is not None:
                 cell.value = value
                 if j in percentages and i > 1:
-                    cell.number_format = '0.00%'
+                    cell.number_format = percentage_format(value, precise_display)
     sheet.freeze_panes = 'C2'
     sheet.auto_filter.ref = sheet.dimensions
     for j, header in enumerate(rows[0], 1):
@@ -81,7 +88,7 @@ def write_table(book, name, rows, percentages):
         sheet.column_dimensions[get_column_letter(j)].width = width
 
 
-def verify_table(sheet, rows, percentages):
+def verify_table(sheet, rows, percentages, *, precise_display=False):
     for i, (observed, expected) in enumerate(zip_longest(sheet.iter_rows(), rows), 1):
         if observed is None or expected is None or len(observed) != len(expected):
             raise ValueError(f'Workbook {sheet.title} dimensions differ')
@@ -90,9 +97,9 @@ def verify_table(sheet, rows, percentages):
                 raise ValueError(f'Formula in {sheet.title} at row {i}')
             if isinstance(value, float):
                 valid = cell.data_type == 'n' and type(cell.value) in (float, int) and isclose(
-                    cell.value, value, rel_tol=1e-14, abs_tol=1e-15)
+                    cell.value, value, rel_tol=1e-14, abs_tol=0 if precise_display else 1e-15)
                 if i > 1 and j in percentages:
-                    valid = valid and cell.number_format == '0.00%'
+                    valid = valid and cell.number_format == percentage_format(value, precise_display)
             else:
                 valid = cell.value == value and (value is None or type(cell.value) is type(value))
             if not valid:

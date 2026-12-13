@@ -14,8 +14,8 @@ async function tab(page:Page,name:string) {
 test('real PE workspace → five views, exact/native distinction, source download and reopen',async({page})=>{
   const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
   await open(page);
-  await expect(page.getByRole('heading',{name:'Exact intended PE',exact:true})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'CRISPResso Prime-edited reference fraction',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Independent Exact PE % (supplementary)',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'CRISPResso Prime-edited reference %',exact:true})).toBeVisible();
   const sources=page.getByRole('region',{name:'Scientific measurement sources'});
   await expect(sources.getByRole('heading',{name:'Original CRISPResso2 2.3.4 results',exact:true})).toBeVisible();
   const nativeDownload=page.waitForEvent('download');
@@ -30,12 +30,12 @@ test('real PE workspace → five views, exact/native distinction, source downloa
   const waiting=page.waitForEvent('download');await page.getByRole('button',{name:'Download',exact:true}).click();
   expect((await waiting).suggestedFilename()).toBe('result.json');
   await page.getByRole('button',{name:'Close workspace'}).click();await page.getByRole('button',{name:'Open and verify'}).click();
-  await expect(page.getByRole('heading',{name:'Exact intended PE',exact:true})).toBeVisible();expect(errors).toEqual([]);
+  await expect(page.getByRole('heading',{name:'Independent Exact PE % (supplementary)',exact:true})).toBeVisible();expect(errors).toEqual([]);
 });
 
 test('real nuclease data preserves partition, overlap, net-zero, alleles and qualified configuration',async({page})=>{
   await open(page,'Nuclease reference study');
-  await expect(page.getByRole('heading',{name:'Indel fraction',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Indel %',exact:true})).toBeVisible();
   await expect(page.getByRole('table',{name:'Exclusive biological classes · accepted aligned population'})).toBeVisible();
   await expect(page.getByRole('table',{name:'Overlapping metrics — do not sum'})).toBeVisible();
   await expect(page.getByText('0 · Net zero indel')).toBeVisible();
@@ -65,7 +65,7 @@ test('keyboard tabs, accessible tables, AA scan and desktop/200-percent reflow',
   // A 1366px desktop at 200% browser zoom exposes a 683px CSS layout viewport.
   await page.setViewportSize({width:683,height:384});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
-  await expect(page.getByRole('heading',{name:'Exact intended PE',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Independent Exact PE % (supplementary)',exact:true})).toBeVisible();
   await page.screenshot({path:'test-results/overview-200-percent.png',fullPage:true});
 });
 
@@ -81,7 +81,7 @@ test('a failed revalidation hides an already opened scientific view',async({page
     else await route.continue();
   });
   await page.getByRole('tab',{name:'Samples',exact:true}).click();await expect(page.getByRole('alert')).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Exact intended PE',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Independent Exact PE % (supplementary)',exact:true})).toHaveCount(0);
   await expect(page.getByRole('tab')).toHaveCount(0);
 });
 
@@ -121,12 +121,12 @@ test('keyboard Open completion intentionally focuses the analysis heading',async
 
 test('same-basename registrations show unique labels and their correct scientific mode',async({page})=>{
   await open(page,'precise_edit / workflow');
-  await expect(page.getByRole('heading',{name:'Exact intended PE',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Independent Exact PE % (supplementary)',exact:true})).toBeVisible();
   const labels=await page.getByLabel('Registered workspace').locator('option').allTextContents();
   expect(labels).toContain('unique');expect(new Set(labels).size).toBe(labels.length);
   await page.getByLabel('Registered workspace').selectOption({label:'indel_nuclease / workflow'});
   await page.getByRole('button',{name:'Open and verify'}).click();
   await expect(page.getByRole('heading',{name:'indel_nuclease / workflow',exact:true})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Indel fraction',exact:true})).toBeVisible();
-  await expect(page.getByRole('heading',{name:'Exact intended PE',exact:true})).toHaveCount(0);
+  await expect(page.getByRole('heading',{name:'Indel %',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Independent Exact PE % (supplementary)',exact:true})).toHaveCount(0);
 });

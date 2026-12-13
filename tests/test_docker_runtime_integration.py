@@ -234,9 +234,14 @@ def test_success_scientific_parity_and_unrelated_container_isolation(tmp_path,pr
         if mode=='precise_edit':
             from openpyxl import load_workbook
             book=load_workbook(candidate/'PEAnalyzer_Summary.xlsx',read_only=True,data_only=True)
-            for row in list(book['Summary'].values)[1:]:
+            seen = set()
+            for row in list(book['Independent measurements'].values)[1:]:
+                if row[0] is None:
+                    continue
+                seen.add(row[1])
                 numerator,denominator=primary[row[1]]
-                assert row[5]==f'{numerator} / {denominator}' and abs(row[4]-numerator/denominator)<1e-14;count+=1
+                assert row[4:6]==(str(numerator),str(denominator)) and abs(row[3]-numerator/denominator)<1e-14;count+=1
+            assert seen == set(primary)
             book.close()
         save_evidence('parity-'+mode,dict(passed_checks=count,primary=primary,previous_candidate='59e6755aa2cc1dbe67b6decd88865d9616a3c7e4',historical_bytes_and_mtimes_unchanged=True,unrelated_container_unchanged=True,stopped_legacy_container_unchanged=True,image=IMAGE,observed_image_id=docker.image()))
     finally:

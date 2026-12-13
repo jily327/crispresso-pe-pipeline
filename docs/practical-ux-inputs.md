@@ -88,14 +88,14 @@ accounting only for documented source-name/path and execution provenance.
 
 ## Results and final verification
 
-PE Samples shows both primary stored quantities without changing the selected
-advanced series: Exact intended PE, and **CRISPResso Prime-edited reference
-fraction**. The latter is `counts_total['Prime-edited'] / authoritative aligned
-reads`, not Modified%. Exact intended PE remains exact PE / (exact WT + exact PE).
-Counts, fractions and percentages are stored values, never recomputed in JS.
-Definitions, population and verified source links are available beside values.
-Null/blocked values remain unavailable. Copy-specific routed diagnostics have a
-separate selector group and routing-conditioned explanation; stable IDs remain.
+Both profiles open with **CRISPResso Prime-edited reference %** for PE,
+using the stored Prime-edited assignment count and native aligned denominator.
+**Independent Exact PE %** is supplementary and uses the exact WT plus exact PE
+subset of prepared pairs. Check coverage alongside that fraction. A blocked
+primary stays unavailable. **Indel %** in nuclease mode excludes substitution-only
+outcomes. See the [Excel and control interpretation guide](desktop-1.0.md#peanalyzer_summaryxlsx).
+Stored scientific fractions remain unchanged. Copy-conditioned series and
+original native observations remain available for inspection.
 
 Run derives a display-only final-verification phase from existing FINAL_VALIDATION
 / VIEWER_VERIFICATION events or a RUNNING job with all scientific stages finished.
