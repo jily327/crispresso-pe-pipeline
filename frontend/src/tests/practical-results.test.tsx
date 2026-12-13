@@ -9,7 +9,7 @@ it('shows both primary fractions and exact stored integers simultaneously',()=>{
   primary.percentage='12.345%';primary.numerator='999';primary.denominator='1';native.percentage='67.891%';
   render(<Samples view={v} sample={primary.sample_id} series={primary.series_id} onDownload={vi.fn()} onError={vi.fn()}/>);
   const table=within(screen.getByRole('table',{name:'Primary PE metrics across biological samples'}));
-  expect(table.getByRole('columnheader',{name:'Exact intended PE'})).toBeVisible();expect(table.getByRole('columnheader',{name:'CRISPResso Prime-edited reference fraction'})).toBeVisible();
+  expect(table.getByRole('columnheader',{name:'Independent Exact PE % (supplementary)'})).toBeVisible();expect(table.getByRole('columnheader',{name:'CRISPResso Prime-edited reference %'})).toBeVisible();
   expect(table.getByText('12.345%')).toBeVisible();expect(table.getByText('67.891%')).toBeVisible();expect(table.getByText('999 / 1')).toBeVisible();
 });
 it('retains blocked/null and routing diagnostics without a zero substitute',()=>{
@@ -42,12 +42,33 @@ it('presents native CRISPResso2 PE as the primary result in Standard profile wit
   const native=v.observations.find(o=>o.metric_name==='target_crispresso_native_pe')!;
   native.percentage='28.5714%';native.numerator='30';native.denominator='105';
   const {unmount}=render(<Overview view={v} sample={native.sample_id} series={native.series_id} onDownload={vi.fn()} onError={vi.fn()}/>);
-  expect(screen.getByRole('heading',{name:'CRISPResso Prime-edited reference fraction'})).toBeVisible();
-  expect(screen.queryByRole('heading',{name:'Exact intended PE'})).not.toBeInTheDocument();
+  expect(screen.getByRole('heading',{name:'CRISPResso Prime-edited reference %'})).toBeVisible();
+  expect(screen.queryByRole('heading',{name:'Independent Exact PE % (supplementary)'})).not.toBeInTheDocument();
   expect(screen.getByText('30 / 105')).toBeVisible();
   unmount();
   render(<Samples view={v} sample={native.sample_id} series={native.series_id} onDownload={vi.fn()} onError={vi.fn()}/>);
   const table=within(screen.getByRole('table',{name:'Primary PE metrics across biological samples'}));
-  expect(table.getByRole('columnheader',{name:'CRISPResso Prime-edited reference fraction'})).toBeVisible();
-  expect(table.queryByRole('columnheader',{name:'Exact intended PE'})).not.toBeInTheDocument();
+  expect(table.getByRole('columnheader',{name:'CRISPResso Prime-edited reference %'})).toBeVisible();
+  expect(table.queryByRole('columnheader',{name:'Independent Exact PE % (supplementary)'})).not.toBeInTheDocument();
+});
+
+it('keeps blocked native first in Advanced and exposes independent coverage separately',()=>{
+  const v=structuredClone(view);
+  const native=v.observations.find(o=>o.metric_name==='target_crispresso_native_pe')!;
+  const exact=v.observations.find(o=>o.sample_id===native.sample_id&&o.metric_name==='total_precise_pe')!;
+  Object.assign(native,{status:'BLOCKED',percentage:null,fraction:null,numerator:null,denominator:null,reasons:['NATIVE_GATE']});
+  Object.assign(exact,{denominator:'3',numerator:'1',percentage:'33.3333%',evidence:[
+    {name:'population_input_reads',value:'5000'},{name:'population_denominator_exclusions',value:'4997'}]});
+  const props={view:v,sample:native.sample_id,series:native.series_id,onDownload:vi.fn(),onError:vi.fn()};
+  const {unmount}=render(<Overview {...props}/>);
+  const cards=screen.getAllByRole('article');
+  expect(cards[0]).toHaveTextContent('CRISPResso Prime-edited reference %');
+  expect(cards[0]).toHaveTextContent('NATIVE_GATE');
+  expect(cards[0]).not.toHaveTextContent('33.3333%');
+  expect(cards[1]).toHaveTextContent('Eligible / prepared: 3 / 5000');
+  expect(cards[1]).toHaveTextContent('Excluded pairs: 4997');
+  unmount();
+  render(<Samples {...props}/>);
+  const headers=within(screen.getByRole('table',{name:'Primary PE metrics across biological samples'})).getAllByRole('columnheader');
+  expect(headers.slice(-2).map(h=>h.textContent)).toEqual(['CRISPResso Prime-edited reference %','Independent Exact PE % (supplementary)']);
 });

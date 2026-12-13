@@ -61,7 +61,7 @@ describe('frontend scientific ownership',()=>{
     render(<Overview {...props(v)}/>);expect(screen.getByText(selected)).toBeVisible();expect(screen.getByText('17-19_30-31')).toBeVisible();expect(screen.getByText('palindromic')).toBeVisible();
   });
   it('shows PE exact/native separately with their own denominators',()=>{
-    render(<Overview {...props(pe)}/>);expect(screen.getByRole('heading',{name:'Exact intended PE'})).toBeVisible();expect(screen.getByRole('heading',{name:'CRISPResso native PE'})).toBeVisible();
+    render(<Overview {...props(pe)}/>);expect(screen.getByRole('heading',{name:'Independent Exact PE % (supplementary)'})).toBeVisible();expect(screen.getByRole('heading',{name:'CRISPResso Prime-edited reference %'})).toBeVisible();
     expect(screen.getByText('Denominator: Exact WT + exact PE products')).toBeVisible();expect(screen.getByText('Denominator: Authoritative aligned reads')).toBeVisible();
   });
   it('filters sample rows without recomputing scientific values',()=>{

@@ -4,12 +4,15 @@ import os
 from pathlib import Path
 import tempfile
 from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill
+from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.utils import get_column_letter
 from peanalyzer import __version__
 from peanalyzer.gui.scientific_workbook import scientific_sheets, verify_table, write_table
+from peanalyzer.gui.summary_tables import EXACT_LABEL, PE_HEADERS, PE_LABEL, SUPPLEMENT, tables
 
 FILENAME = 'PEAnalyzer_Summary.xlsx'
-HEADERS = ['Sample name', 'Barcode', 'CRISPResso edit %', 'CRISPResso reads/reads',
+HEADERS = PE_HEADERS
+LEGACY_HEADERS = ['Sample name', 'Barcode', 'CRISPResso edit %', 'CRISPResso reads/reads',
            'Precise edit %', 'Precise reads/reads']
 METRICS = ('target_crispresso_native_pe', 'total_precise_pe')
 
@@ -55,6 +58,20 @@ def verify_summary(root, view, plan):
     path = no_symlinks(Path(root) / FILENAME)
     book = load_workbook(path, read_only=True, data_only=False)
     try:
+        if 'Summary' in book.sheetnames and list(next(book['Summary'].values)) != LEGACY_HEADERS:
+            # Original GUI order may differ from the canonical stored CSV. Bind every
+            # row to its barcode and verify the complete inventory and all values.
+            order = [r[1] for r in list(book['Summary'].values)[1:]]
+            gui = book['Definitions']['B8'].value == GUI_ORDER
+            samples = ordered_samples(plan, order if gui else None)
+            expected = tables(view, samples, definitions(view, plan, gui))
+            if book.sheetnames != list(expected):
+                raise ValueError('Unexpected workbook sheets')
+            for name, (rows, percentages) in expected.items():
+                verify_table(book[name], rows, percentages, precise_display=True)
+            return
+
+        # Historical v1.1.0 exports retain their original counts-only Summary contract.
         sheets = scientific_sheets(view)
         expected = (['Summary', 'Definitions'] if view.mode == 'precise_edit' else []) + list(sheets)
         if book.sheetnames != expected:
@@ -65,7 +82,7 @@ def verify_summary(root, view, plan):
             return
         rows = list(book['Summary'].iter_rows())
         samples = _biological_samples(plan)
-        if len(rows) != len(samples) + 1 or [c.value for c in rows[0]] != HEADERS:
+        if len(rows) != len(samples) + 1 or [c.value for c in rows[0]] != LEGACY_HEADERS:
             raise ValueError('Existing summary has an unexpected row inventory')
         by_id={s['barcode_id']:s for s in samples}
         if len(rows[1:])!=len({row[1].value for row in rows[1:]}):
@@ -93,20 +110,70 @@ def verify_summary(root, view, plan):
         book.close()
 
 
+GUI_ORDER = 'Accepted GUI input order, checked against verified sample identities.'
+CSV_ORDER = 'Verified sample CSV order or deterministic barcode order.'
+
+
+def definitions(view, plan, gui):
+    pe = view.mode == 'precise_edit'
+    sources = sorted({o.source.name + ' SHA-256 ' + o.source.sha256 for o in view.observations})
+    rows = [
+        ('PEAnalyzer version', getattr(getattr(plan, 'software_identity', None), 'pipeline_version', __version__)),
+        ('Workbook format', 'Native-first Summary v2'),
+        ('Analysis mode', view.mode),
+        ('Target', view.targets[0]),
+        (PE_LABEL, 'Prime-edited reference assignments / native aligned reads. NOT Modified% or proof of an exact product.')
+        if pe else ('Indel %', 'Insertion or deletion within the selected window / assessable aligned reads. Substitution alone does not count.'),
+        (EXACT_LABEL, 'Supplementary only. Exact PE / (exact WT + exact PE) from independent prepared read pairs. See Independent measurements.')
+        if pe else ('Overlap', 'Insertion-containing and deletion-containing categories overlap. Do not add. Windows are zero-based and inclusive.'),
+        ('Source metric identifiers', ', '.join(METRICS) if pe else 'indel_fraction'),
+        ('Ordering', GUI_ORDER if gui else CSV_ORDER),
+        ('Analysis profile', getattr(view, 'analysis_profile', 'advanced')),
+        ('Scope', 'Whole-target observations only. Copy-conditioned values remain in the detailed sheets.'),
+        ('Missing values', 'Blank percentages indicate unavailable values. Only measured zeros display 0.00%. See Status and QC.'),
+        ('Runtime', 'Runtime evidence is separate from measurement eligibility. Review unqualified observations in Original CRISPResso2.'),
+        ('Runtime identity limitation', 'A declared digest alone does not attest the image that ran.'),
+        ('Declared qualified runtime', plan.backend_identity.runtime_digest if hasattr(plan, 'backend_identity') else 'Not recorded'),
+        ('Controls', 'QC-only rows are excluded from biological summaries. Biological control grouping depends on editor, treatment and dpi.'),
+        ('Verified source snapshot', view.snapshot_id),
+        ('Workspace', Path(plan.output).name if hasattr(plan, 'output') else 'Not recorded'),
+    ]
+    if pe:
+        rows.append(('Eligible / prepared', 'Exact denominator / prepared pairs for the same population. Check coverage before interpreting a selected subset.'))
+    return rows + [('Metric source', source) for source in sources]
+
+
 def write_summary(root, view, plan, *, sample_order=None):
-    """Called only for a new, verified, unpublished precise-edit workspace."""
+    """Publish one workbook exclusively for a new, verified, single-target workspace."""
     if len(view.targets) != 1:
         raise ValueError('The desktop summary requires one target')
     destination = Path(root) / FILENAME
     if destination.exists() or destination.is_symlink():
         raise ValueError('Summary destination already exists; refusing to overwrite')
+    samples = ordered_samples(plan, sample_order)
     workbook = Workbook()
-    if view.mode == 'precise_edit':
-        _write_pe_summary(workbook, root, view, plan, sample_order)
-    else:
-        workbook.remove(workbook.active)
-    for name, (rows, percentages) in scientific_sheets(view).items():
-        write_table(workbook, name, rows, percentages)
+    workbook.remove(workbook.active)
+    for name, (rows, percentages) in tables(view, samples, definitions(view, plan, sample_order is not None)).items():
+        write_table(workbook, name, rows, percentages, precise_display=True)
+        sheet = workbook[name]
+        if name == 'Definitions':
+            sheet.column_dimensions['A'].width = 40
+            sheet.column_dimensions['B'].width = 115
+            sheet.auto_filter.ref = None
+            sheet.freeze_panes = None
+            for cell in sheet['B']:
+                cell.alignment = Alignment(wrap_text=True)
+        if name in ('Summary', SUPPLEMENT):
+            for cell in sheet[1]:
+                cell.font = Font(bold=True, color='FFFFFF')
+                cell.fill = PatternFill('solid', fgColor='245CA6')
+                cell.alignment = Alignment(wrap_text=True, vertical='center')
+            sheet.row_dimensions[1].height = 34
+            for i, label in enumerate(rows[0], 1):
+                if label in ('QC and eligibility', 'Reasons', 'Interpretation', 'Overlapping categories'):
+                    sheet.column_dimensions[get_column_letter(i)].width = 46
+                    for cell in sheet[get_column_letter(i)][1:]:
+                        cell.alignment = Alignment(wrap_text=True, vertical='center')
     fd, temporary = tempfile.mkstemp(prefix='.peanalyzer-summary-', suffix='.xlsx', dir=root)
     try:
         with os.fdopen(fd, 'wb') as stream:
@@ -118,61 +185,3 @@ def write_summary(root, view, plan, *, sample_order=None):
     finally:
         Path(temporary).unlink(missing_ok=True)
         workbook.close()
-
-
-def _write_pe_summary(workbook, root, view, plan, sample_order):
-    observations = {}
-    for observation in view.observations:
-        if (observation.copy_name is None and not observation.routing_conditioned
-                and observation.metric_name in METRICS and observation.target == view.targets[0]):
-            key = (observation.sample_id, observation.metric_name)
-            if key in observations:
-                raise ValueError('Ambiguous target-primary summary observation')
-            observations[key] = observation
-    sheet = workbook.active
-    sheet.title = 'Summary'
-    sheet.append(HEADERS)
-    for row_number, sample in enumerate(_biological_samples(plan, sample_order), 2):
-        barcode = sample['barcode_id']
-        literal(sheet.cell(row_number, 1), sample['sample_name'])
-        literal(sheet.cell(row_number, 2), barcode)
-        for metric, column in zip(METRICS, (3, 5)):
-            observation = observations.get((barcode, metric))
-            if (observation is None or observation.status != 'REPORTABLE'
-                    or observation.numerator is None or observation.denominator is None
-                    or observation.fraction is None):
-                literal(sheet.cell(row_number, column), 'Not available')
-                literal(sheet.cell(row_number, column + 1), 'Not available')
-                continue
-            # Fraction is already calculated and validated by the scientific backend.
-            sheet.cell(row_number, column, observation.fraction).number_format = '0.00%'
-            literal(sheet.cell(row_number, column + 1), f'{observation.numerator} / {observation.denominator}')
-    sheet.freeze_panes = 'C2'
-    sheet.auto_filter.ref = sheet.dimensions
-    for cell in sheet[1]:
-        cell.font = Font(bold=True, color='FFFFFF')
-        cell.fill = PatternFill('solid', fgColor='245CA6')
-    for column, width in zip('ABCDEF', (32, 18, 22, 32, 22, 32)):
-        sheet.column_dimensions[column].width = width
-    definitions = workbook.create_sheet('Definitions')
-    for name, value in [
-        ('PEAnalyzer version', __version__), ('Analysis', view.label), ('Workspace', Path(root).name),
-        ('Target', view.targets[0]),
-        ('CRISPResso edit %', 'Prime-edited-reference assigned reads / authoritative aligned reads. NOT Modified%.'),
-        ('Precise edit %', 'Exact intended PE / (exact WT + exact intended PE), under existing observability/reconstruction qualification.'),
-        ('Source metric identifiers', ', '.join(METRICS)),
-        ('Ordering', 'Accepted GUI input order, checked against verified sample identities.' if sample_order is not None else 'Stored sample CSV order (GUI-generated CSVs use canonical barcode order); otherwise deterministic barcode ID order.'),
-        ('Unavailable values', 'Not available means missing, BLOCKED or NOT_ASSESSABLE; never zero-filled.'),
-        ('Export provenance', 'Server projection of verified stored target-primary observations before viewer publication.'),
-        ('Declared qualified runtime', plan.backend_identity.runtime_digest if hasattr(plan,'backend_identity') else 'Not recorded'),
-        ('Runtime identity limitation', 'The declared digest is not image attestation. The observed executable/version do not establish which Docker image ran.'),
-        ('Verified source snapshot', view.snapshot_id),
-        ('Metric sources', '\n'.join(sorted({o.source.name + ' SHA-256 ' + o.source.sha256 for o in observations.values()}))),
-        ('Control and technical samples', 'Non-biological controls (PCR/no-template blanks and technical replicates) are excluded from Summary and reported in Control and technical QC.'),
-        ('Analysis profile', getattr(view, 'analysis_profile', 'advanced')),
-    ]:
-        row = definitions.max_row + 1 if definitions.cell(1, 1).value is not None else 1
-        literal(definitions.cell(row, 1), name)
-        literal(definitions.cell(row, 2), value)
-    definitions.column_dimensions['A'].width = 28
-    definitions.column_dimensions['B'].width = 110

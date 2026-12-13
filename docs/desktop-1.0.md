@@ -3,7 +3,7 @@
 For the v1.0.1 maintenance upgrade, follow the [guarded Docker installation and rollback instructions](docker-runtime-1.0.1.md); the new launcher rejects the old persistent-container wrapper. Also see [release notes](release-notes-1.0.1.md) and the [Windows smoke-test checklist](validation/v1.0.1-audit-remediation/WINDOWS_SMOKE_TEST.md). Keep the permanent BAT and library roots; install the new wheel into a separate release directory before updating `peanalyzer-current`.
 
 The desktop release adds Light/Dark themes, a bounded analysis library, optional
-Windows Explorer reveal, and a top-level precise-edit summary workbook. Scientific
+Windows Explorer reveal, and a top-level results workbook. Scientific
 calculations are unchanged. The v1.0.1 recovery and credential improvements retain
 the M11B/M11C supervision and deletion-safety guarantees.
 
@@ -96,37 +96,47 @@ errors show a nonfatal message and never change COMPLETED or scientific output.
 
 ## PEAnalyzer_Summary.xlsx
 
-New GUI precise-edit analyses receive `PEAnalyzer_Summary.xlsx` at the workspace
-root as a separately checked presentation artifact, outside the scientific snapshot. Successful recovery of
-an unpublished current-release analysis also finalizes this presentation file.
-An existing summary is checked against verified metrics, never silently overwritten.
-CLI scientific stages are unchanged; this is a GUI finalization artifact.
+New PE and nuclease GUI jobs automatically publish `PEAnalyzer_Summary.xlsx` at
+the output root after verification. **Open Summary first.** CLI `run` and
+`analyze` do not generate the workbook. The GUI defaults to Standard and the
+CLI retains its Advanced default. Reopening a historical workspace does not
+regenerate or replace any export. If Excel publication fails, the GUI warns
+and the verified results remain available.
 
-The Summary sheet has exactly these columns:
+Each row identifies the sample, barcode, target, treatment, role and profile.
+The accepted GUI sample order is preserved. Without that order, the verified CSV
+order is used when available, otherwise barcode order. Counts are literal text
+to preserve large integers. A blank primary cell means no reportable value.
+Check the stored status, reasons, QC, prepared count and runtime alongside it.
+A measured zero remains numeric. Runtime qualification is independent of the
+measurement status. Review any **UNQUALIFIED_RUNTIME** before using a result.
+Original CRISPResso2 retains native observations even when the target estimate
+is withheld. Native aligned depth and the assessable denominator can differ.
 
-| Column | Meaning |
-| --- | --- |
-| Sample name | Authoritative sample name, stored as literal text |
-| Barcode | Authoritative barcode ID |
-| CRISPResso edit % | `target_crispresso_native_pe`: Prime-edited-reference assigned reads / authoritative aligned reads; **NOT Modified%** |
-| CRISPResso reads/reads | Exact stored numerator / denominator |
-| Precise edit % | `total_precise_pe`: exact intended PE / (exact WT + exact intended PE), under the existing observability/reconstruction qualification |
-| Precise reads/reads | Exact stored numerator / denominator |
+- **CRISPResso Prime-edited reference %** uses the stored target reference
+  assignment count divided by native aligned reads. Modified % describes
+  differences relative to a reference. Assignment alone does not establish
+  exact product identity. See Derived allele measurements for allele-based results.
+- **Independent Exact PE %** is supplementary. Open Independent measurements
+  for exact intended pairs divided by exact WT plus exact intended pairs.
+  Compare this denominator with prepared pairs. Eligible / prepared and excluded
+  pairs are shown only for a verified common population. A tiny subset cannot
+  establish whole-sample frequency. No new eligibility cutoff is applied.
+  Standard shows **Not requested** for skipped independent measurements.
+- **Indel %** uses stored insertion-or-deletion reads divided by assessable
+  aligned reads in the selected window. Substitution alone contributes to
+  Modified % but does not count as indel. Insertion-containing and
+  deletion-containing percentages overlap. Do not add them. Window coordinates
+  are zero-based and inclusive. Only the target or permitted combined observation
+  appears in Summary. Copy-conditioned results remain in Nuclease summary.
 
-Percentages are stored backend fractions formatted `0.00%`. Counts remain exact
-text, including integers beyond Excel's numeric precision. BLOCKED,
-NOT_ASSESSABLE or missing observations show **Not available**, never invented zeros.
-Copy-routed diagnostic metrics are not used. New GUI jobs preserve the accepted input sample order, checked against verified
-sample identities. Recovery uses the stored sample CSV order when its hash verifies
-(GUI-generated CSVs use canonical barcode order); otherwise rows use deterministic
-barcode ID order. The workbook labels its actual ordering rule. The Definitions sheet records metric identifiers, meanings, package
-version, workspace/target and source hashes. No frontend or FASTQ recalculation is
-involved. A temporary workbook is finalized before atomic, exclusive publication.
-Optional export failure preserves scientific COMPLETED and verified Results access,
-with an export warning. Scientific verification failures still prevent publication.
-A failed write removes its temporary file; existing workbooks are never overwritten.
+Rows marked QC only are excluded from biological inference. PCR, no-template,
+legacy negative controls and technical replicates retain their observations.
+Biological negative controls participate in biological summaries. Role alone
+does not split groups. The condition key uses editor, treatment and dpi.
+Read-weighted pooled fractions and equal-weight sample means are separate.
 
-Results and completed PE Run show **Excel summary integrity** separately from
+Results and completed runs show **Excel summary integrity** separately from
 scientific **Verified**. Exactly two top-level regular files are excluded from the
 scientific snapshot: `PEAnalyzer_Summary.xlsx` and `~$PEAnalyzer_Summary.xlsx`.
 Creating, opening, editing or deleting these files does not hide unchanged science.
@@ -137,9 +147,11 @@ these reserved presentation filenames.
 A workbook generated in this server session is checked against its captured SHA-256;
 changed bytes are labelled changed and missing files are labelled missing. The check
 runs on window focus, every ten seconds while visible, or **Check summary integrity**.
-After a server restart, an existing workbook can only be checked for matching Summary
-counts: original generated bytes are explicitly **not authenticated**. This avoids
-trusting an unsigned receipt or claiming that user-edited formatting is original.
+After restart, CONTENTS_MATCH checks current table values, identities,
+definitions and percentage formats against verified records. Original generated
+bytes and historical GUI input order cannot be authenticated. Legacy PE files
+retain their six-column counts check and legacy nuclease files keep their
+detailed table checks. Files are never silently overwritten.
 A newly appearing or invalid workbook is unverified. Opening old analyses never
 creates or rewrites an export or integrity receipt.
 

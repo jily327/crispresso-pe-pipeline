@@ -657,7 +657,7 @@ def test_new09_and_claude_n02_controls_phantom_groups_resolution_and_pre_policy_
     assert 'PRE_POLICY_ARCHIVE' in pre_html
     assert pre_model.model_dump_json() == frozen_json
 
-    # 4. NEW-09A: Contaminated pcr_negative_control (90%) excluded from Summary sheet and placed in Control and technical QC
+    # 4. NEW-09A: Contaminated pcr_negative_control (90%) identified as QC only and retained in Control and technical QC
     wb_dir = tmp_path / 'wb'
     wb_dir.mkdir()
     src = Source(artifact_id='m', name='metrics/result.json', sha256='c' * 64, size_bytes='1', kind='json', downloadable=True)
@@ -687,7 +687,8 @@ def test_new09_and_claude_n02_controls_phantom_groups_resolution_and_pre_policy_
     book = load_workbook(wb_dir / FILENAME, read_only=True)
     try:
         summary_rows = list(book['Summary'].values)
-        assert [r[0] for r in summary_rows[1:]] == ['Bio1']
+        assert [r[0] for r in summary_rows[1:]] == ['Bio1', 'Blank_NTC']
+        assert summary_rows[2][4] == 'pcr_negative_control' and 'QC only' in summary_rows[2][10]
         qc_rows = list(book['Control and technical QC'].values)
         assert any(r[0] == 'Blank_NTC' and r[2] == 'pcr_negative_control' and r[3] is False for r in qc_rows[1:])
     finally:
