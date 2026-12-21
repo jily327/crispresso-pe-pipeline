@@ -116,6 +116,8 @@ def compile_draft(content, revision, references, protected):
             fallback='tigr_target_sequence' if row.analysis_mode=='indel_nuclease' and row.profile=='tigr_tas_v1' else 'quantification_window_coordinates' if row.analysis_mode=='indel_nuclease' else 'prime_edited_sequence'
             model_issues(exc,'target',f'targets.{index}',fallback)
     jade = {}
+    if content.qc_mode is not None and content.analysis_profile is not None:
+        issue('mode','analysis_profile','CONFLICTING_PROFILES','Select one JADE policy or an explicit legacy profile.')
     effective_profile = content.analysis_profile or 'advanced'
     if content.targets and not errors('target'):
         try:
@@ -134,6 +136,10 @@ def compile_draft(content, revision, references, protected):
                         'INTENDED_EDIT_OUTSIDE_PREDICTED_WINDOW': 'An intended edit falls outside the predicted quantification window. The completed backend run records its effective positions.',
                         'PE_EXTENSION_LOCATION_UNSUPPORTED': 'The complete experimental extension could not be placed uniquely on the intended reference.',
                     }
+                    if content.qc_mode in ('standard','direct') and code=='PE_EXTENSION_LOCATION_UNSUPPORTED':
+                        from peanalyzer.pe_reference import native_reference
+                        if any(native_reference(t).error is None for t in target_rows):
+                            target_error=False
                     message = explanations.get(code, 'Backend reference geometry: ' + code)
                     if reason.get('copy'):
                         message = reason['copy'] + ' · ' + message
@@ -302,6 +308,8 @@ def compile_draft(content, revision, references, protected):
             if n.stage_kind=='routing':
                 if content.analysis_mode=='indel_nuclease':
                     return 'Single-copy identity check' if len(target_rows)==1 else 'Copy marker assessment'
+                if jade and not jade['chromosome']:
+                    return 'Copy routing not requested'
                 if effective_profile=='standard':
                     return 'Profile gate (Standard — routing not requested)'
             return n.stage_kind

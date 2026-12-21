@@ -28,6 +28,7 @@ from peanalyzer.observability import backend_merge_reason_counts, population_obs
 from peanalyzer.backend.extension_alleles import read_extension, run_extension
 from peanalyzer.backend.pe_window import audit_window
 from peanalyzer.pe_reference import native_reference
+from peanalyzer.performance import supplement_time
 from peanalyzer.metrics.family import prepared_evidence, aligned_evidence, reaggregate
 from peanalyzer.metrics.family_models import ProductEvidence
 from peanalyzer.metrics.policy_requests import prepare_policies
@@ -297,7 +298,8 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
             # Raw-pair reconstruction is a parallel independent measurement; its
             # failure withholds total_precise_pe only (R3-02).
             try:
-                products = prepared_products(paths, targets)
+                with supplement_time():
+                    products = prepared_products(paths, targets)
                 if products.classification_input_reads != sample['pairs']:
                     raise ValueError('prepared classification count mismatch')
             except Exception as exc:  # noqa: BLE001
@@ -309,7 +311,8 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
                 # which contradictory_products() already blocks in both profiles.
                 global_reasons.append('CONTRADICTORY_EXACT_CLASSIFICATION')
             try:
-                observability['target'] = population_observability(paths, targets)
+                with supplement_time():
+                    observability['target'] = population_observability(paths, targets)
                 if observability['target']['backend_reason_counts'] != merge_reasons:
                     raise ValueError('observability merge gate disagrees with length-only native gate')
             except Exception as exc:  # noqa: BLE001
@@ -335,8 +338,9 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
             products=[],blocking_reasons=sorted(set(reasons or ['PRODUCT_EVIDENCE_UNAVAILABLE'])))
     if products is not None:
         try:
-            product_evidence['target']=prepared_evidence(paths,targets,population_id=population,
-                population_scope='target_all_prepared',copy_id=None,source_input_reads=count)
+            with supplement_time():
+                product_evidence['target']=prepared_evidence(paths,targets,population_id=population,
+                    population_scope='target_all_prepared',copy_id=None,source_input_reads=count)
             product_evidence['target'].blocking_reasons=sorted(set(product_evidence['target'].blocking_reasons+global_reasons))
         except Exception as exc:  # noqa: BLE001
             supplementary_failures['prepared_evidence']=supplementary_failure(exc,'prepared_evidence')

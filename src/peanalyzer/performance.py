@@ -6,6 +6,7 @@ from pathlib import Path
 from threading import Event, Lock
 import os
 import resource
+from contextlib import contextmanager
 import subprocess
 import time
 
@@ -18,6 +19,13 @@ def capacity(requested):
         raise ValueError('Workers must be 1, 2, 4 or 8')
     cpu = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
     mem = os.sysconf('SC_AVPHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')
+    # Available accounts for reclaimable filesystem cache on Linux / WSL.
+    try:
+        available = next(line for line in Path('/proc/meminfo').read_text().splitlines()
+                         if line.startswith('MemAvailable:'))
+        mem = max(mem,int(available.split()[1])*1024)
+    except (OSError,StopIteration,ValueError):
+        pass
     cg = Path('/sys/fs/cgroup')
     try:
         quota, period = (cg/'cpu.max').read_text().split()
@@ -80,6 +88,18 @@ def backend_run(*args, **kwargs):
             run.backend += time.monotonic() - start
 
 
+@contextmanager
+def supplement_time():
+    run = _current.get()
+    start = time.monotonic()
+    try:
+        yield
+    finally:
+        if run is not None:
+            with run.lock:
+                run.supplement += time.monotonic()-start
+
+
 def publish(action):
     queue = _deferred.get()
     if queue is None:
@@ -94,20 +114,29 @@ class Invocation:
         self.start, self.cpu = time.monotonic(), time.process_time()
         self.entries, self.times, self.pending = {}, {}, {}
         self.hits = self.misses = self.backend_failed = 0
-        self.backend = 0.
+        self.backend = self.supplement = 0.
         self.lock, self.stop = Lock(), Event()
         self.pool = ThreadPoolExecutor(max_workers=self.workers)
         self.token = _current.set(self)
         self.failed = []
+        self.started = 0
+        self.busy = self.peak = 0
 
     def compute(self, fn, node, *args):
         start = time.monotonic()
+        if getattr(node,'stage_kind',None)=='metrics':
+            with self.lock:
+                self.started += 1
+                self.busy += 1
+                self.peak=max(self.peak,self.busy)
         token = _current.set(self)
         try:
             return fn(node, *args)
         finally:
             _current.reset(token)
             with self.lock:
+                if getattr(node,'stage_kind',None)=='metrics':
+                    self.busy -= 1
                 self.times[node.stage_id] = time.monotonic()-start
 
     def prepare(self, fn, node):
@@ -142,10 +171,10 @@ class Invocation:
         stages = {k:sum(v for name,v in self.times.items() if name.split('::')[0]==k)
                   for k in ('demux','analysis','routing','metrics','statistics','report')}
         return dict(wall_seconds=wall, cumulative_stage_seconds=stages, job_seconds=self.times,
-            backend_cumulative_seconds=self.backend, supplementary_seconds=None,
+            backend_cumulative_seconds=self.backend, supplementary_seconds=self.supplement, supplementary_scope="prepared exact products, evidence and observability (cumulative)",
             host_python=dict(cpu_seconds=cpu, cpu_percent=100*cpu/wall,
                              process_peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
             docker_cpu_seconds=None, docker_peak_memory_bytes=None, requested_workers=self.requested,
-            effective_workers=self.workers, limits=self.limits, failed_jobs=self.failed,
+            effective_workers=self.peak, worker_limit=self.workers, limits=self.limits, failed_jobs=self.failed,
             backend_failures=self.backend_failed, retries=0,
             geometry_cache=dict(enabled=self.cache,hits=self.hits,misses=self.misses))

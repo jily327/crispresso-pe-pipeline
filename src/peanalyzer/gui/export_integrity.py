@@ -9,7 +9,7 @@ from peanalyzer.workflow_storage import no_symlinks, sha
 from peanalyzer.gui.summary_workbook import FILENAME, JADE, verify_summary
 
 EXCEL_LOCK = '~$' + FILENAME
-PRESENTATION_FILES = frozenset((FILENAME, EXCEL_LOCK, JADE, '~$'+JADE, 'jade-reporting.json'))
+PRESENTATION_FILES = frozenset((FILENAME, EXCEL_LOCK, JADE, '~$'+JADE, 'jade-reporting.json','performance.json'))
 
 
 def workbook_hash(root):

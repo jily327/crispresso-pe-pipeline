@@ -234,6 +234,8 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
         sample_role_policy=stats.provenance.invocation_parameters.get('biological_role_policy') or 'PRE_POLICY_ARCHIVE',
         input_identities={k:dict(sha256=v.sha256,size_bytes=str(v.size_bytes)) for k,v in manifest.input_inventory.items()},
         limitations=manifest.limitations,statistics_source_sha256=manifest.statistics_result.sha256,report_manifest_sha256=manifest.report_manifest.sha256))
+    if 'jade' in plan.normalized_options:
+        provenance.extend(fields({'jade':plan.normalized_options['jade']}))
     native = False
     for source in sources.values():
         if source.name.startswith('metrics/') and source.name.endswith('/CRISPResso2_info.json'):

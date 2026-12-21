@@ -18,6 +18,13 @@ class Policy(BaseModel):
             raise ValueError('Strict retains all legacy checks and calculations')
         return self
 
+    @classmethod
+    def replay(cls, options):
+        data = {k:v for k,v in options['jade'].items() if k in cls.model_fields}
+        if options['analysis_modes']==['indel_nuclease']:
+            data.update(exact=None,chromosome=options.get('analysis_profile')!='standard')
+        return cls.model_validate(data).model_dump()
+
     def resolve(self, targets):
         pe = targets[0].analysis_mode == 'precise_edit'
         if pe and not self.auto_orientation:

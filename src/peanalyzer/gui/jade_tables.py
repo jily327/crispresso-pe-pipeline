@@ -9,11 +9,13 @@ COLORS = dict(PASS='D4F1E2', WARNING='FFE9A8', BLOCKED='FFD2A1', FAILED='FFB8B8'
 def state(status, warnings=None):
     if status == 'REPORTABLE':
         return 'WARNING' if warnings else 'PASS'
-    return {'Not requested':'NOT_RUN', 'Missing result':'NOT_RUN'}.get(status, status)
+    if status in ('Missing result','Not requested','NOT_REQUESTED'):
+        return 'NOT_RUN'
+    return status
 
 
 def fraction(n, d):
-    return n/d if d and n is not None and 0 <= n <= d else None
+    return n/d if d is not None and d>0 and n is not None and 0 <= n <= d else None
 
 
 def individual(rows):
@@ -30,10 +32,17 @@ def individual(rows):
                      and r.integer_count is not None]
             return found[0] if valid and len(found)==1 else None
         n,d,u = count('Reads_aligned','Prime-edited'),count('aligned_reads'),count('Unmodified','Prime-edited')
+        if n is not None and u is not None and u>n:
+            u=None
         reasons = sorted({code for r in items for code in r.reasons})
         label = 'NOT_RUN' if first.execution_status=='NOT_RUN' else 'FAILED'
         if valid:
-            label = 'NOT_ASSESSABLE' if d==0 else ('WARNING' if reasons else 'PASS') if fraction(n,d) is not None else 'BLOCKED'
+            if d==0:
+                label='NOT_ASSESSABLE'
+            elif fraction(n,d) is None:
+                label='BLOCKED'
+            else:
+                label='WARNING' if reasons else 'PASS'
         yield [sid,target,run,label,n,d,fraction(n,d),u,fraction(u,d),first.execution_status,
                first.extraction_status,first.recount_status,first.runtime_identity_status,', '.join(reasons) or None]
 
@@ -50,7 +59,19 @@ def projection(view, plan, samples, definitions):
     summary[0] = list(summary[0])
     summary[0][5] = 'Analysis mode'
     summary[0].append('Unmodified Prime-edited reference %' if pe else 'Substitution-only %')
+    if pe:
+        summary[0].append('Unmodified PE reads')
     qc = [['Sample','Target','Reference','Measurement','Status','Reason code','Interpretation']]
+    if pe:
+        for sample in samples:
+            sid = sample['barcode_id']
+            for target in plan.targets:
+                key=[sid,target.target_name,'comparator/'+target.copy_name]
+                if not any(r[:3]==key for r in refs):
+                    from peanalyzer.pe_reference import native_reference
+                    reason=native_reference(target).error or 'NO_EXECUTION_RECORD'
+                    refs.append([*key,'NOT_RUN',None,None,None,None,None,'NOT_RUN','NOT_RUN','NOT_RUN',None,reason])
+        refs.sort(key=lambda row:row[:3])
     control = opts.get('background_control')
     if control:
         summary[0].extend(['Control barcode','Raw minus control','Correction status'])
@@ -67,7 +88,7 @@ def projection(view, plan, samples, definitions):
         anchors = [r for r in refs if r[:2]==[sid,target]]
         if pe:
             candidates = {r[8] for r in anchors}
-            extra = next(iter(candidates)) if row[6] is not None and len(candidates)==1 and len(anchors)==len(plan.targets) else None
+            extra = next(iter(candidates)) if row[6] is not None and len(candidates)==1 and len(anchors)==len(plan.targets) and all(r[4:6]==[int(row[7]),int(row[8])] for r in anchors) else None
             if len({tuple(r[4:6]) for r in anchors if r[6] is not None})>1:
                 warnings.append('ANCHOR_DEPENDENT_RESULT')
             if any(r[6] is not None for r in anchors) and row[6] is None:
@@ -76,23 +97,38 @@ def projection(view, plan, samples, definitions):
             sub = observed.get((sid,target,'substitution_only_fraction'))
             extra = values(sub)[0] if sub and primary and sub.population_id==primary.population_id and row[6] is not None else None
         row.append(extra)
+        if pe:
+            row.append(anchors[0][7] if anchors and extra is not None else None)
+        if control:
+            other = observed.get((control,target,metric))
+            valid = (other and primary and primary.sample_role=='experimental'
+                     and other.sample_role=='biological_negative_control' and other.target==primary.target
+                     and other.definition==primary.definition and row[6] is not None and values(other)[0] is not None)
+            if not valid and sid!=control:
+                warnings.append('INCOMPATIBLE_OR_MISSING_CONTROL')
         row[9] = state(row[9],warnings)
         row[10] = ', '.join(warnings) or None
         for i in [7,8,11,12]:
             if row[i] is not None and str(row[i]).isdigit() and len(str(row[i]))<=15:
                 row[i] = int(row[i])
         if control:
-            other = observed.get((control,target,metric))
-            valid = (other and primary and primary.sample_role=='experimental'
-                     and other.sample_role=='biological_negative_control'
-                     and other.definition==primary.definition and row[6] is not None and values(other)[0] is not None)
             row.extend([control, row[6]-other.fraction if valid else None,
                         'Descriptive only' if valid else 'Missing or incompatible control, role or population'])
         for warning in warnings:
             qc.append([sid,target,'All',metric,row[9],warning,
                        'Use separate reference results only.' if row[6] is None else 'Review QC before comparing samples.'])
     for r in refs:
-        qc.append([r[0],r[1],r[2],metric,r[3],r[-1],'All prepared pairs, separate run. No chromosome attribution.'])
+        impact = {
+            'FAILED':'Backend execution or extraction failed. No numeric interpretation.',
+            'NOT_RUN':'The anchor did not run. Inspect reference compatibility and input depth.',
+            'NOT_ASSESSABLE':'No assessable aligned reads.',
+            'BLOCKED':'Inconsistent or missing counts. No certified percentage.'
+        }.get(r[3],'All prepared pairs, separate run. No chromosome attribution.')
+        qc.append([r[0],r[1],r[2],metric,r[3],r[-1],impact])
+    for panel in view.scientific_panels:
+        if panel.reasons:
+            qc.append([panel.sample_id,panel.target,panel.population,panel.method,panel.status,
+                       ', '.join(panel.reasons),panel.definition or None])
     for o in view.observations:
         if o.reasons:
             qc.append([o.sample_id,o.target,o.copy_name,o.metric_name,state(o.status),', '.join(o.reasons),
@@ -100,6 +136,21 @@ def projection(view, plan, samples, definitions):
     params = [['Parameter','Effective value'],['Package',plan.software_identity.pipeline_version],
               ['Code SHA-256',plan.software_identity.package_code_sha256],
               ['CRISPResso',plan.backend_identity.version],['Image',plan.backend_identity.runtime_digest]]
+    from peanalyzer.pe_reference import native_reference, outside_window
+    from peanalyzer.geometry import aligner, intended_edits
+    if pe:
+        for target in plan.targets:
+            orientation=native_reference(target)
+            params.append([target.copy_name+' / orientation',orientation.orientation])
+            matches=aligner().align(target.wt_sequence,target.prime_edited_sequence)
+            edits=intended_edits(target,matches[0]) if len(matches)==1 else None
+            params.append([target.copy_name+' / intended edits (supplied WT, zero-based)',str(edits) if edits is not None else 'Ambiguous alignment'])
+            for panel in view.scientific_panels:
+                if panel.method=='Effective CRISPResso window' and panel.population=='Target population · '+target.copy_name:
+                    import json
+                    pos=next((json.loads(f.value) for f in panel.evidence if f.name=='original_wt_positions' and f.value),None)
+                    included=not outside_window(edits,pos) if edits is not None and pos is not None else 'Not assessable'
+                    params.append([panel.sample_id+' / '+target.copy_name+' / all intended edits covered',included])
     params.extend([k,str(v)] for k,v in sorted(opts.items()) if v is not None)
     for run in view.native_runs:
         params.extend([run.sample_id+' / '+run.run_id+' / '+f.name,f.value] for f in run.evidence if f.value is not None)
@@ -110,10 +161,15 @@ def projection(view, plan, samples, definitions):
     if control:
         pct.add(len(summary[0])-1)
     sheets={'Summary':(summary,pct)}
+    if not pe and 'Original CRISPResso2' in original:
+        sheets['CRISPResso']=original['Original CRISPResso2']
     if pe:
         sheets['CRISPResso']=([['Barcode','Target','Anchor run','Status','Prime-edited','Aligned','Native PE %',
                                'Unmodified PE','Unmodified PE %','Execution','Extraction','Recount','Runtime','Reasons'],*refs],{7,9})
-        sheets['Precise PE'] = ([r[:12] for r in original['Independent measurements'][0] if r[0] is not None],{4,8})
+        precise = [r[:12] for r in original['Independent measurements'][0] if r[0] is not None]
+        for row in precise[1:]:
+            row[9]=state(row[9])
+        sheets['Precise PE']=(precise,{4,8})
     copies=[['Barcode','Target','Assigned copy','Metric','Status','Numerator','Denominator','Fraction','Reasons']]
     for o in view.observations:
         if o.copy_name:

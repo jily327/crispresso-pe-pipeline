@@ -39,7 +39,7 @@ def variations(root, targets, runs, read):
             if len(peers)!=len(targets)-1:
                 peers = []
             path = owned(root,source.name)
-            if sha(path)!=source.sha256:
+            if sha(path)!=source.sha256 or info['running_info']['allele_frequency_table_zip_filename']!=path.name:
                 raise ValueError('Source changed')
             for row in iter_alleles(path.parent,info['running_info']):
                 if row['Reference_Name']=='Prime-edited':

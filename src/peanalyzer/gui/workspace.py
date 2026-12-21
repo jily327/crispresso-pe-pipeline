@@ -146,20 +146,26 @@ class WorkspaceStore:
             try:
                 if finalize:
                     from peanalyzer import __version__
-                    from peanalyzer.gui.summary_workbook import filename, write_summary, verify_summary
+                    from peanalyzer.gui.summary_workbook import filename, write_summary, verify_summary, record_export, JADE
                     view=self.open(key,publish=False)
                     plan=Plan.model_validate(read_json(owned(path,'workflow/plan.json')))
                     # Historical opens and already-published snapshots are read-only.
                     if (plan.software_identity.pipeline_version==__version__
                             and not any(item.root==path for item in self.opened.values())):
+                        import time
+                        start=time.monotonic()
                         try:
                             if (path/filename(plan)).exists() or (path/filename(plan)).is_symlink():
                                 verify_summary(path,view,plan)
                             else:
                                 write_summary(path,view,plan,sample_order=sample_order)
                                 self.exports.generated(path)
+                            if filename(plan)==JADE:
+                                record_export(path,dict(status='PASS',workbook=JADE,excel_seconds=time.monotonic()-start))
                         except Exception as exc:
                             self.exports.warn(path,exc)
+                            if filename(plan)==JADE:
+                                record_export(path,dict(status='FAILED',error=type(exc).__name__,excel_seconds=time.monotonic()-start))
                 # Reverify science even when the optional export failed.
 
                 return self.open(key)

@@ -8,7 +8,7 @@ from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from peanalyzer import __version__
 from peanalyzer.gui.scientific_workbook import scientific_sheets, verify_table, write_table
-from peanalyzer.gui.summary_tables import EXACT_LABEL, PE_HEADERS, PE_LABEL, SUPPLEMENT, tables
+from peanalyzer.gui.summary_tables import EXACT_LABEL, PE_HEADERS, PE_LABEL, SUPPLEMENT
 
 FILENAME = 'PEAnalyzer_Summary.xlsx'
 JADE = 'JADE_Summary.xlsx'
@@ -231,3 +231,16 @@ def export_completed(root):
         write_summary(root, view, plan)
     verify_summary(root, view, plan)
     return filename(plan)
+
+
+def record_export(root, reporting):
+    """Independent presentation receipt. Never mutate the scientific manifest."""
+    from peanalyzer.workflow_storage import atomic_json, owned, sha
+    import warnings
+    try:
+        record = dict(reporting, workflow_manifest_sha256=sha(owned(root,'workflow_manifest.json')))
+        if reporting.get('status')=='PASS':
+            record['workbook_sha256']=sha(owned(root, JADE))
+        atomic_json(owned(root, 'jade-reporting.json'),record)
+    except (OSError,ValueError) as exc:
+        warnings.warn(f'Cannot write Excel status: {exc}')

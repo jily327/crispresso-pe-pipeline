@@ -30,7 +30,7 @@ def sigterm_cleanup():
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="peanalyzer", description="Prime-editing metadata, demultiplexing and biological-sample statistics")
+    parser = argparse.ArgumentParser(prog="jade" if Path(sys.argv[0]).name=="jade" else "peanalyzer", description="Prime-editing metadata, demultiplexing and biological-sample statistics")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     validate = commands.add_parser("validate", help="validate metadata without running sequence analysis")
@@ -122,14 +122,13 @@ def main(argv: list[str] | None = None) -> int:
                     old = read_json(owned(args.output,"workflow/plan.json"))["normalized_options"]
                     options["analysis_profile"] = old.get("analysis_profile","advanced")
                     if "jade" in old:
-                        options["policy"] = {k:v for k,v in old["jade"].items() if k in Policy.model_fields}
-                        if old["analysis_modes"]==["indel_nuclease"]:
-                            options["policy"].update(exact=None,chromosome=options["analysis_profile"]=="advanced")
+                        options["policy"] = Policy.replay(old)
                 else:
                     options["policy"] = dict(mode=mode or "standard",**choices)
             with sigterm_cleanup():
                 report = execute_workflow(**options)
             if not args.resume or 'policy' in options:
+                # Historical sessions can only be opened using their original policy.
                 import time
                 from peanalyzer.workflow_storage import atomic_json, owned
                 start = time.monotonic()
@@ -141,11 +140,15 @@ def main(argv: list[str] | None = None) -> int:
                 reporting['excel_seconds'] = time.monotonic()-start
                 report['reporting'] = reporting
                 if 'policy' in options:
-                    atomic_json(owned(args.output,'jade-reporting.json'),reporting)
+                    from peanalyzer.gui.summary_workbook import record_export
+                    record_export(args.output, reporting)
         elif args.command=='export-excel':
             from peanalyzer.gui.summary_workbook import export_completed
             try:
                 report = dict(workbook=export_completed(args.output))
+                from peanalyzer.gui.summary_workbook import record_export, JADE
+                if report['workbook']==JADE:
+                    record_export(args.output,dict(status='PASS',**report))
             except Exception as exc:
                 parser.error(str(exc))
         elif args.command == "haplotypes":

@@ -18,6 +18,7 @@ function Nuclease({ detail }: { detail: NucleaseDetail }) {
     {!detail.bins.length && <p>No indel-containing reads for this distribution.</p>}</>;
 }
 export function Overview(p: Props) {
+  const jade=JSON.parse(p.view.provenance?.find(f=>f.name==='jade')?.value||'null');
   const isStandardPE = p.view.mode === 'precise_edit' && p.view.analysis_profile === 'standard';
   const primary = p.view.mode === 'precise_edit' ? 'target_crispresso_native_pe' : 'indel_fraction';
   const targetRows = p.view.observations.filter(o=>!o.routing_conditioned && o.copy_name===null && o.policy_id==null);
@@ -26,7 +27,7 @@ export function Overview(p: Props) {
   const extra = targetRows.filter(o=>o.sample_id===p.sample && o.metric_name==='total_precise_pe');
   const catalog = (p.view.measurement_rows||[]).filter(r=>r.sample_id===p.sample);
   const warnings = [...new Set(catalog.filter(r=>r.population==='all_prepared_pairs' &&
-    (r.measurement==='Prepared read depth' || r.measurement==='Prime-edited reference fraction' ||
+    ((r.measurement==='Prepared read depth' && jade?.depth_warning!==false) || r.measurement==='Prime-edited reference fraction' ||
      r.measurement==='aligned_reads') && !['REPORTABLE','MEETS_MINIMUM'].includes(r.eligibility))
     .flatMap(r=>[r.eligibility,...r.reasons]))];
   const detail = p.view.nuclease.find(n => n.sample_id === p.sample);
@@ -46,7 +47,7 @@ export function Overview(p: Props) {
             <td>{valid?same.find(v=>v.measurement==='aligned_reads')?.integer_count??'—':'—'}</td><td>{r.execution_status}</td><td>{r.reasons.join(', ')||r.runtime_identity_status}</td></tr>})}
       </Table>}
     <Groups groups={p.view.groups.filter(g => mainSeries.has(g.series_id))}/>
-    {isStandardPE && <p className="callout">Standard — CRISPResso2-based analysis. Independent Exact PE % · Not requested</p>}
+    {isStandardPE && <p className="callout">{jade?'Direct native analysis. ':'Standard — CRISPResso2-based analysis. '}Independent Exact PE % · Not requested</p>}
     {!isStandardPE && !!extra.length && <section aria-label="Supplementary independent measurements">
       <p className="callout">Supplementary only. Exact intended PE and the CRISPResso Prime-edited reference fraction describe different populations and denominators. Neither metric is a lower bound for the other.</p>
       {extra.map(o => <MetricCard key={o.observation_id} row={o} onDownload={p.onDownload}/>)}

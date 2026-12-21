@@ -391,7 +391,8 @@ def validate_stage(plan, node, status, *, output_override=None):
             if site_targets[0].analysis_mode=='precise_edit':
                 runs = read_json(output/'native_runs.json')['runs']
                 if any(r['id'].startswith('comparator/') and r['execution_status']=='COMPLETED'
-                       and r['extraction_status']=='PASS' for r in runs):
+                       and r['extraction_status']=='PASS' and r['recount_status']=='PASS'
+                       and r['copy'] in result.anchor_evidence.get('backend_metrics',{}) for r in runs):
                     return
         if failures:
             raise WorkflowError('BACKEND_EXECUTION_FAILED',
@@ -767,6 +768,11 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
         integrity.record('workflow/plan.json',plan)
         completed, identities = {}, {}
         invocation = Invocation(workers, cache)
+        invocation.workers = min(invocation.workers,len(plan.expected_samples))
+        run_started = {}
+        def observe_start(status, item):
+            run_started[item.stage_id]=utc()
+            observe(status,item)
         if invocation.limits:
             import warnings
             warnings.warn(f'Using {invocation.workers} workers due to {", ".join(invocation.limits)}')
@@ -800,9 +806,10 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
                                 raise WorkflowError('ORPHANED_STAGE_OUTPUT',item.output_path,item.stage_id)
                             verify_inputs(inputs_for(plan,item))
                             return execute_stage(plan,item,previous,supplied_argv)
-                        invocation.schedule(batch,prepare,observe)
+                        invocation.schedule(batch,prepare,observe_start)
                     try:
                         status, reasons = invocation.receive(node)
+                        stage_start = run_started[node.stage_id]
                     except Exception as exc:
                         errors.append((node,exc))
                         invocation.failed.append(node.stage_id)
@@ -882,7 +889,14 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
                 if session is None and active and active not in performance['failed_jobs']:
                     performance['failed_jobs'].append(active)
                 if 'jade' in plan.normalized_options:
-                    atomic_json(owned(root,'performance.json'),performance)
+                    performance.update(session_id=session_id,package_code_sha256=plan.software_identity.package_code_sha256,
+                        version=plan.software_identity.pipeline_version,mode=plan.normalized_options['jade']['mode'],
+                        status='COMPLETED' if session is not None else 'FAILED')
+                    try:
+                        atomic_json(owned(root,'performance.json'),performance)
+                    except (OSError,ValueError) as exc:
+                        import warnings
+                        warnings.warn(f'Could not record performance: {exc}')
             if plan is not None and workspace_owned and root.is_dir():
                 if session is None:
                     session = Session(session_id=session_id,mode=plan.mode,resume=resume,force=sorted(set(force)),started_at=started,
