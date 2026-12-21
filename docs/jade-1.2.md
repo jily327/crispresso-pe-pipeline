@@ -9,14 +9,14 @@ Keep the v1.1.1 installation, old workspaces and any current symlink intact. Ext
 ```bash
 set -eu
 sha256sum -c SHA256SUMS
-new="$HOME/jade-1.2.0"
+new="$HOME/jade-1.2.0-RC2"
 mkdir -m 700 "$new"
 python3.12 -m venv "$new/venv"
 source "$new/venv/bin/activate"
 python -m pip install -r requirements-dev.lock -r requirements-gui.lock
 python -m pip install --no-deps ./crispresso_pe_pipeline-1.2.0-py3-none-any.whl
 python -m pip check
-docker pull pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c
+docker image inspect pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c
 tar -xzf crispresso_pe_pipeline-1.2.0.tar.gz -C "$new"
 cd "$new/crispresso_pe_pipeline-1.2.0"
 bash desktop/install-runtime.sh "$new"
@@ -24,6 +24,8 @@ install -m 755 desktop/run-oneclick.sh "$new/run-oneclick.sh"
 bash scripts/jade_smoke.sh --docker
 "$new/run-oneclick.sh"
 ```
+
+Start Docker Desktop from the Windows Start menu. Per-user installs need no fixed Program Files path. Check the pinned image is present before installation. If absent, have the operator provision the exact digest separately. Use `"$new/run-oneclick.sh" --port 8876` if 8765 is occupied. Never send or record the private URL.
 
 The JADE.bat launcher starts that separate installation through the default WSL distribution. Use the shell launcher inside the intended distribution if it is not the default. The local URL includes a private session token. Do not share it. For inspection without execution use `jade-viewer --view-only --workspace /absolute/path/to/completed`. Historical opening is read-only. To roll back, stop the new launcher, deactivate its virtual environment and open the original v1.1.1 launcher. Resume interrupted jobs with the original package, inputs and recovery credentials.
 
@@ -43,22 +45,27 @@ Explicit --analysis-profile standard or advanced selects the historical calculat
 
 ## Reading results
 
-The top-level JADE_Summary.xlsx starts with whole-target native results. Click the Excel download button after verification. The original HTML reports are downloads to keep active content outside the viewer. The overview shows assigned and aligned counts by run. Never sum or average overlapping reference populations. CRISPResso Prime-edited assignment / aligned reads includes reads with extra changes. Unmodified Prime-edited considers the effective window. Independent Exact PE uses exact PE / (exact WT + exact PE), a different eligible subset. A missing value is blank. Only a measured zero appears as zero. Indel is the union of insertion and deletion within the selected window. The insertion and deletion columns overlap. Substitution alone is excluded.
+The top-level JADE_Summary.xlsx starts with whole-target native results. Click the Excel download button after verification. The original HTML reports are downloads to keep active content outside the viewer. Open Advanced settings to change individual policies or restore Standard with two workers. The CLI equivalents are `--extension-policy`, `--consistency-policy` and `--ambiguity-policy`, each accepting `preserve` or `strict`. Strict locks all three. Preserve shows compatible individual observations with warnings. Strict withholds affected individual percentages while retaining raw evidence. Neither policy certifies an incompatible aggregate. Disabled Exact PE is NOT_RUN (Not requested). Historical workspaces retain their saved calculation profile.
 
-Reference variation compares full Prime-edited allele sequences against supplied intended references in backend orientation. It is a conservative concordance screen. It cannot attribute chromosome origin or biological causation, and partial alignments and mixed edits may be uninformative. Inspect alignment and allele evidence. No original counts are reclassified. Parameters retains zero-based positions and orientation evidence.
+The overview shows reconciled integer numerators, denominators, native percentages, status and QC by whole-input reference. Chromosome results are computed on distinct routed populations. Never sum or average overlapping reference populations. CRISPResso Prime-edited assignment / aligned reads includes reads with extra changes. Unmodified Prime-edited considers the effective window. Independent Exact PE uses exact PE / (exact WT + exact PE), a different eligible subset. A missing value is blank. Only a measured zero appears as zero. Indel is the union of insertion and deletion within the selected window. The insertion and deletion columns overlap. Substitution alone is excluded.
+
+Reference variation compares full Prime-edited allele sequences against supplied intended references in backend orientation. It reports full-length exact concordance, ambiguous agreement, not explained by supplied references or not assessable. A mismatch does not establish an editing byproduct. Partial and compound variation interpretation remains outside this screen. It cannot attribute chromosome origin or biological causation, and partial alignments and mixed edits may be uninformative. Inspect alignment and allele evidence. No original counts are reclassified. Parameters retains zero-based positions and orientation evidence.
 
 Each metrics cell preserves native_runs.json and measurements.json and the original files. The signed stage inventory binds their hashes. Runtime qualification, execution, recount and scientific eligibility have separate meanings. Missing, blocked or failed combined results are never filled from exact estimates. performance.json gives elapsed and cumulative seconds separately. Host CPU time and process high-water RSS describe the Python process only. Null means unknown, including container resource use where telemetry is unavailable. jade-reporting.json tracks workbook publication separately. Keep edited exports elsewhere. Use `jade export-excel --output PATH` to regenerate a missing workbook. It will not overwrite a pre-existing one.
 
 ## Repeatable local performance comparison
 
-Run from the unpacked source. Use different empty destinations or a directory without existing benchmark names. Activate v1.1.1 and run the first command. Activate JADE and run the second. Both environments need the dev lock and their qualified backend wrapper. Run on an otherwise idle host. Record hardware and effective limits. A speedup is meaningful only on comparable workloads.
+Run from the unpacked source in the activated JADE environment on an otherwise idle host. Keep the previous isolated installation with its own locks and guarded wrapper. Omit the legacy argument for candidate-only trials. Use a new directory for every study. Each invocation creates an exclusive directory and rotates the order across repeats.
 
 ```bash
-python scripts/jade_benchmark.py "$HOME/jade-benchmark" --workers 1 --cache off
-python scripts/jade_benchmark.py "$HOME/jade-benchmark" --baseline "$HOME/jade-benchmark/1.1.1-w1-cache0/workflow"
+python scripts/jade_benchmark.py "$HOME/jade-benchmark" --samples 16 --workers 1 2 4 8 --cache both --repeats 3 --legacy-python "$HOME/v111/venv/bin/python"
+python scripts/jade_benchmark.py "$HOME/jade-benchmark" --category B --samples 16 --repeats 3 --legacy-python "$HOME/v111/venv/bin/python"
+python scripts/jade_verify.py /absolute/path/to/wheel.whl --suite offline
 ```
 
-Each run generates a synthetic four-sample two-copy fixture and compares scientific observations, counts, QC, statistics, routing and prepared reads, excluding presentation graphics and run-bound hashes. The harness stops on disagreements. For release testing run the complete regression suite using the installed wheel as in the repository CI.
+A compares legacy Advanced with Strict on identical inputs, including full scientific outputs and allele content, excluding Excel and run-specific identifiers. B compares actual CLI and GUI profile defaults, plus alternative worker counts and analysis scopes, with applicable Excel export but no GUI startup. B requires the same native counts, not identical supplementary results. Repeat trials must match within each setting. Both suites derive expected integer counts from every synthetic sample. Use `--samples 4` for the original fixture. In the local verifier, `--suite docker` includes owned-container failure, cancellation and recovery plus a cache comparison. Close the GUI first. Use `--suite full --legacy-python PATH` for A and B. This can take hours.
+
+Docker resource samples cover only the guarded invocation's verified IDs. The last sampled CPU counters and one-second memory buckets can miss short jobs and late peaks. Empty counters are unknown. Host child RSS is a process-lifetime high-water mark. Scheduling uses the measured quota and available memory with the existing conservative estimate. Cumulative measurements overlap across workers.
 
 ### Reading the benchmark and progress display
 
