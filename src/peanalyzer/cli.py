@@ -94,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
         workflow.add_argument("--background-control", metavar="BARCODE")
         workflow.add_argument("--resume", action="store_true")
         workflow.add_argument("--force", action="append", default=[], choices=["demux", "analysis", "routing", "metrics", "statistics", "report", "all"])
+    export = commands.add_parser('export-excel',help='Verify and export a completed workspace without replacing existing files')
+    export.add_argument('--output',type=Path,required=True)
     args = parser.parse_args(argv)
     from peanalyzer.demux import DemuxError, demultiplex
     from peanalyzer.fastq import FastqError
@@ -127,6 +129,25 @@ def main(argv: list[str] | None = None) -> int:
                     options["policy"] = dict(mode=mode or "standard",**choices)
             with sigterm_cleanup():
                 report = execute_workflow(**options)
+            if not args.resume or 'policy' in options:
+                import time
+                from peanalyzer.workflow_storage import atomic_json, owned
+                start = time.monotonic()
+                try:
+                    from peanalyzer.gui.summary_workbook import export_completed
+                    reporting = dict(status='PASS',workbook=export_completed(args.output))
+                except Exception as exc:
+                    reporting = dict(status='FAILED',error=str(exc))
+                reporting['excel_seconds'] = time.monotonic()-start
+                report['reporting'] = reporting
+                if 'policy' in options:
+                    atomic_json(owned(args.output,'jade-reporting.json'),reporting)
+        elif args.command=='export-excel':
+            from peanalyzer.gui.summary_workbook import export_completed
+            try:
+                report = dict(workbook=export_completed(args.output))
+            except Exception as exc:
+                parser.error(str(exc))
         elif args.command == "haplotypes":
             from peanalyzer.haplotypes import measure_haplotypes
             try:
@@ -220,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
                                      command_argv=([str(Path(sys.argv[0]).resolve()), *sys.argv[1:]] if argv is None
                                                    else [parser.prog, *argv]))
     except (MetadataError, FastqError, DemuxError, AggregationError, ReportingError, WorkflowError, OSError) as exc:
-        label = {"haplotypes": "Haplotype measurement", "validate": "Validation", "demux": "Demultiplexing", "compare-nuclease-windows": "Window comparison", "summarize": "Summarization", "stats": "Statistics", "report": "Reporting", "run": "Workflow", "analyze": "Workflow"}[args.command]
+        label = {"export-excel":"Excel export", "haplotypes": "Haplotype measurement", "validate": "Validation", "demux": "Demultiplexing", "compare-nuclease-windows": "Window comparison", "summarize": "Summarization", "stats": "Statistics", "report": "Reporting", "run": "Workflow", "analyze": "Workflow"}[args.command]
         print(f"{label} failed: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2, sort_keys=True))

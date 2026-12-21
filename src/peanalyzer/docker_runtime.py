@@ -194,7 +194,7 @@ def invoke(argv):
     try:
         env=dict(os.environ)
         for key in ('DOCKER_HOST','DOCKER_CONTEXT','DOCKER_TLS','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH'):env.pop(key,None)
-        command=[executable,'--host=unix://'+docker.path,'create','--pull=never',
+        command=[executable,'--host=unix://'+docker.path,'create','--pull=never','--cpus=1',
             '--name',name,'--network','none','--user',user,'--workdir',cwd,
             '--init','--rm','--label',LABEL+'='+nonce,'--entrypoint',PYTHON]
         for mount in mounts:command.extend(['--mount',mount_argument(mount)])

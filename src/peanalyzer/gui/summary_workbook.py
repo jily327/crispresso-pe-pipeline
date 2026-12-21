@@ -11,6 +11,13 @@ from peanalyzer.gui.scientific_workbook import scientific_sheets, verify_table, 
 from peanalyzer.gui.summary_tables import EXACT_LABEL, PE_HEADERS, PE_LABEL, SUPPLEMENT, tables
 
 FILENAME = 'PEAnalyzer_Summary.xlsx'
+JADE = 'JADE_Summary.xlsx'
+
+
+def filename(plan):
+    return JADE if 'jade' in getattr(plan,'normalized_options',{}) else FILENAME
+
+
 HEADERS = PE_HEADERS
 LEGACY_HEADERS = ['Sample name', 'Barcode', 'CRISPResso edit %', 'CRISPResso reads/reads',
            'Precise edit %', 'Precise reads/reads']
@@ -55,7 +62,8 @@ def verify_summary(root, view, plan):
     from openpyxl import load_workbook
     from math import isclose
     from peanalyzer.workflow_storage import no_symlinks
-    path = no_symlinks(Path(root) / FILENAME)
+    from .jade_tables import projection
+    path = no_symlinks(Path(root) / filename(plan))
     book = load_workbook(path, read_only=True, data_only=False)
     try:
         if 'Summary' in book.sheetnames and list(next(book['Summary'].values)) != LEGACY_HEADERS:
@@ -64,13 +72,15 @@ def verify_summary(root, view, plan):
             order = [r[1] for r in list(book['Summary'].values)[1:]]
             gui = book['Definitions']['B8'].value == GUI_ORDER
             samples = ordered_samples(plan, order if gui else None)
-            expected = tables(view, samples, definitions(view, plan, gui))
+            expected = projection(view, plan, samples, definitions(view, plan, gui))
             if book.sheetnames != list(expected):
                 raise ValueError('Unexpected workbook sheets')
             for name, (rows, percentages) in expected.items():
                 verify_table(book[name], rows, percentages, precise_display=True)
             return
 
+        if filename(plan)==JADE:
+            raise ValueError('JADE Summary is missing or has legacy columns')
         # Historical v1.1.0 exports retain their original counts-only Summary contract.
         sheets = scientific_sheets(view)
         expected = (['Summary', 'Definitions'] if view.mode == 'precise_edit' else []) + list(sheets)
@@ -147,15 +157,37 @@ def write_summary(root, view, plan, *, sample_order=None):
     """Publish one workbook exclusively for a new, verified, single-target workspace."""
     if len(view.targets) != 1:
         raise ValueError('The desktop summary requires one target')
-    destination = Path(root) / FILENAME
+    destination = Path(root) / filename(plan)
     if destination.exists() or destination.is_symlink():
         raise ValueError('Summary destination already exists; refusing to overwrite')
     samples = ordered_samples(plan, sample_order)
     workbook = Workbook()
     workbook.remove(workbook.active)
-    for name, (rows, percentages) in tables(view, samples, definitions(view, plan, sample_order is not None)).items():
+    from .jade_tables import projection, COLORS
+    for name, (rows, percentages) in projection(view, plan, samples, definitions(view, plan, sample_order is not None)).items():
         write_table(workbook, name, rows, percentages, precise_display=True)
         sheet = workbook[name]
+        if filename(plan)==JADE:
+            from openpyxl.formatting.rule import CellIsRule
+            sheet.sheet_view.showGridLines = False
+            sheet.sheet_properties.pageSetUpPr.fitToPage = True
+            sheet.row_dimensions[1].height = 38
+            for cell in sheet[1]:
+                cell.font = Font(bold=True, color='FFFFFF')
+                cell.fill = PatternFill('solid',fgColor='145A46')
+                cell.alignment = Alignment(wrap_text=True,vertical='center')
+                if cell.value=='Status' and sheet.max_row>1:
+                    for label, color in COLORS.items():
+                        letter = cell.column_letter
+                        sheet.conditional_formatting.add(f'{letter}2:{letter}{sheet.max_row}',
+                            CellIsRule(operator='equal',formula=['"'+label+'"'],fill=PatternFill('solid',fgColor=color)))
+            if name=='Summary':
+                for i in range(1,10):
+                    sheet.column_dimensions[get_column_letter(i)].width = 16 if i!=7 else 24
+                sheet.row_dimensions[1].height = 55
+            if name=='Parameters':
+                sheet.column_dimensions['A'].width=54
+                sheet.column_dimensions['B'].width=95
         if name == 'Definitions':
             sheet.column_dimensions['A'].width = 40
             sheet.column_dimensions['B'].width = 115
@@ -166,9 +198,9 @@ def write_summary(root, view, plan, *, sample_order=None):
         if name in ('Summary', SUPPLEMENT):
             for cell in sheet[1]:
                 cell.font = Font(bold=True, color='FFFFFF')
-                cell.fill = PatternFill('solid', fgColor='245CA6')
+                cell.fill = PatternFill('solid', fgColor='145A46' if filename(plan)==JADE else '245CA6')
                 cell.alignment = Alignment(wrap_text=True, vertical='center')
-            sheet.row_dimensions[1].height = 34
+            sheet.row_dimensions[1].height = 55 if filename(plan)==JADE else 34
             for i, label in enumerate(rows[0], 1):
                 if label in ('QC and eligibility', 'Reasons', 'Interpretation', 'Overlapping categories'):
                     sheet.column_dimensions[get_column_letter(i)].width = 46
@@ -185,3 +217,17 @@ def write_summary(root, view, plan, *, sample_order=None):
     finally:
         Path(temporary).unlink(missing_ok=True)
         workbook.close()
+
+
+def export_completed(root):
+    from .workspace import WorkspaceStore
+    from peanalyzer.workflow_models import Plan
+    from peanalyzer.workflow_storage import load, owned
+    root = Path(root)
+    store = WorkspaceStore([(None,root)])
+    view = store.open(store.catalog()[0].registration_id, publish=False)
+    plan = load(owned(root,'workflow/plan.json'),Plan)
+    if not (root/filename(plan)).exists():
+        write_summary(root, view, plan)
+    verify_summary(root, view, plan)
+    return filename(plan)
