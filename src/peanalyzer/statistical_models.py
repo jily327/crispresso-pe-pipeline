@@ -77,7 +77,7 @@ class Series(Selector):
 class Observation(Series, BiologicalSample):
     sample_id: Identifier
     population_id: Nonempty
-    status: Status
+    status: Status | Literal["NOT_RUN"]
     numerator: Count | None
     denominator: Count | None
     fraction: Probability | None

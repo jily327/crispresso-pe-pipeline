@@ -51,7 +51,7 @@ PROFILES = ('advanced', 'standard')
 # Standard (CRISPResso-native) profile: supplementary measurements are not run.
 NOT_REQUESTED = 'ADVANCED_ANALYSIS_NOT_REQUESTED'
 # Reasons that make a record unavailable without asserting a blocking defect.
-NOT_ASSESSABLE_REASONS = frozenset({'EMPTY_NEGATIVE_CONTROL', NOT_REQUESTED})
+NOT_ASSESSABLE_REASONS = frozenset({'EMPTY_NEGATIVE_CONTROL', NOT_REQUESTED, 'EXACT_PE_NOT_REQUESTED'})
 
 
 class GateError(ValueError):
@@ -82,7 +82,7 @@ def window_reasons(metrics, target):
 
 
 def load_backend(root, target, inputs, lineage_key, lineage_hash, runtime_digest, artifacts, label, *, comparator,
-                 supplementary=None, products_requested=True):
+                 supplementary=None, products_requested=True, exact_requested=True):
     """Verify a real Core handoff and re-parse named authoritative artifacts.
 
     Native verification failures raise ``GateError``. Aligned-product
@@ -143,7 +143,7 @@ def load_backend(root, target, inputs, lineage_key, lineage_hash, runtime_digest
         raise GateError('BACKEND_REFERENCE_MISMATCH')
     try:
         metrics = parse_child(child, routed_pairs=inputs['pairs'], one_input_record_per_pair=True,
-                              preprocessing_preserves_records=False)
+                              preprocessing_preserves_records=False, exact_requested=exact_requested)
     except MetricContractError as exc:
         raise GateError(exc.code, str(exc)) from exc
     for filename in ['CRISPResso2_info.json', *(info['running_info'][key] for key in
@@ -190,7 +190,9 @@ def metric(name, family, scope, pop_id, count, *, copy=None, reasons=(), native=
     selective = selective_observability_reasons(products.exclusion_reason_counts) if target_exact and products else []
     n = native['numerator'] if family == 'native' and native else products.exact_pe if products else None
     d = native['denominator'] if family == 'native' and native else products.exact_wt + products.exact_pe if products else None
-    if 'EMPTY_NEGATIVE_CONTROL' in reasons or (reasons and set(reasons) <= NOT_ASSESSABLE_REASONS):
+    if family == 'precise' and 'EXACT_PE_NOT_REQUESTED' in reasons:
+        status = 'NOT_RUN'
+    elif 'EMPTY_NEGATIVE_CONTROL' in reasons or (reasons and set(reasons) <= NOT_ASSESSABLE_REASONS):
         status = 'NOT_ASSESSABLE'
     elif reasons:
         status = 'BLOCKED'
@@ -228,7 +230,7 @@ def combined_status(records):
 
 def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparator_root,
                     routing_root=None, copy_roots=None, runtime_digest=None, tolerance_policies=None,
-                    empty_negative_control=False, analysis_profile='advanced', exact_requested=True):
+                    empty_negative_control=False, analysis_profile='advanced', exact_requested=True, chromosome_requested=True):
     """Build M4 JSON from existing verified runs; never accepts cached metrics.json.
 
     One invocation describes one biological target and one prepared sample. The
@@ -247,7 +249,11 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         raise ValueError('analysis_profile must be advanced or standard')
     advanced = analysis_profile == 'advanced'
     supplementary_failures = {}
-    exact_reasons = [] if advanced and exact_requested else [NOT_REQUESTED]
+    copy_enabled = advanced and chromosome_requested
+    disabled = [NOT_REQUESTED, 'EXACT_PE_NOT_REQUESTED'] if not exact_requested else [NOT_REQUESTED]
+    if tolerance_policies and not exact_requested:
+        raise ValueError('Tolerance policies require Independent Exact PE')
+    exact_reasons = [] if advanced and exact_requested else disabled.copy()
     targets = [Target.model_validate(t.model_dump() if isinstance(t, Target) else t) for t in targets]
     tolerance_policies=prepare_policies(tolerance_policies,targets)
     if not targets or not analysis_id or len({t.target_name for t in targets}) != 1:
@@ -364,7 +370,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
                                           'anchors/' + target.copy_name, comparator=True,
                                           supplementary=anchor_supplementary,
                                           # Anchor products are only a reconciliation diagnostic.
-                                          products_requested=advanced)
+                                          products_requested=advanced and exact_requested, exact_requested=exact_requested)
                 for computation, failure in anchor_supplementary.items():
                     supplementary_failures[f'anchors/{target.copy_name}/{computation}'] = failure
                 anchor_metrics[target.copy_name] = parsed
@@ -394,7 +400,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
                            reasons=global_reasons + native_reasons + runtime_reasons, native=common)
     target_exact = metric('total_precise_pe', 'precise', 'target_all_prepared', population, count,
                           reasons=global_reasons + exact_reasons, native=common, products=products)
-    if not advanced:
+    if not copy_enabled:
         routing_reasons.append(NOT_REQUESTED)
     elif routing_root is None:
         routing_reasons.append('COPY_COHORT_UNAVAILABLE')
@@ -423,7 +429,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         copy = target.copy_name
         # Standard profile: copy measurements are not requested; routing-geometry
         # and per-copy reference diagnostics stay in anchor/geometry evidence.
-        reasons = global_reasons + (routing_reasons if advanced else [NOT_REQUESTED]) + runtime_reasons
+        reasons = global_reasons + (routing_reasons if copy_enabled else [NOT_REQUESTED]) + runtime_reasons
         if routing:
             reasons = reasons + routing['copy_routing_eligibility']['reason_codes'][copy]
         cohort = routing['cohorts'][copy] if routing else None
@@ -432,27 +438,30 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         parsed, copy_products = None, None
         reference = report.get('copies', {}).get(copy, {}).get('native_reference', {})
         error = reference.get('native_error')
-        if error and advanced: reasons = reasons + [error]
+        if error and copy_enabled: reasons = reasons + [error]
         exact_observability_reasons=[]
         copy_supplementary = {}
         if cohort and size:
             paths=[Path(routing_root)/cohort['files'][f'r{m}']['path'] for m in (1,2)]
             copy_merge=backend_merge_reason_counts(paths,[target])
-            try:
-                observability[copy]=population_observability(paths,[target])
-                if observability[copy]['backend_reason_counts'] != copy_merge:
-                    raise ValueError('observability merge gate disagrees with length-only native gate')
-                exact_observability_reasons=list(observability[copy]['exact_reason_counts'])+list(observability[copy]['reconstruction_ambiguity_reason_counts'])
-            except Exception as exc:  # noqa: BLE001
-                copy_supplementary['population_observability']=supplementary_failure(exc,'population_observability')
-                observability[copy]=dict(status='SUPPLEMENTARY_FAILED',backend_reason_counts=copy_merge,
-                                         reason_codes=['OBSERVABILITY_ANALYSIS_FAILED'])
-                exact_observability_reasons=['OBSERVABILITY_ANALYSIS_FAILED']
+            if exact_requested:
+                try:
+                    observability[copy]=population_observability(paths,[target])
+                    if observability[copy]['backend_reason_counts'] != copy_merge:
+                        raise ValueError('observability merge gate disagrees with length-only native gate')
+                    exact_observability_reasons=list(observability[copy]['exact_reason_counts'])+list(observability[copy]['reconstruction_ambiguity_reason_counts'])
+                except Exception as exc:  # noqa: BLE001
+                    copy_supplementary['population_observability']=supplementary_failure(exc,'population_observability')
+                    observability[copy]=dict(status='SUPPLEMENTARY_FAILED',backend_reason_counts=copy_merge,
+                                             reason_codes=['OBSERVABILITY_ANALYSIS_FAILED'])
+                    exact_observability_reasons=['OBSERVABILITY_ANALYSIS_FAILED']
+            else:
+                observability[copy] = dict(status='NOT_REQUESTED', backend_reason_counts=copy_merge)
             reasons=reasons+list(copy_merge)
         if cohort and not size:
             reasons = reasons + ['COPY_COHORT_UNAVAILABLE']
         extension = reference.get('extension_match', {})
-        if extension.get('status') == 'copy_polymorphism':
+        if exact_requested and copy_enabled and extension.get('status') == 'copy_polymorphism':
             blocked = set(reasons + exact_observability_reasons) - {error}
             if not cohort or not size: blocked.add('COPY_COHORT_UNAVAILABLE')
             result = dict(status='NOT_ASSESSABLE', reason_codes=sorted(blocked), extension=extension)
@@ -476,7 +485,8 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
                     raise GateError('MISSING_INCOMPLETE_BACKEND_METRICS')
                 parsed, copy_products = load_backend(root, target, cohort, 'routing_manifest_sha256',
                                                      route_hash, runtime_digest, artifacts, 'copies/' + copy,
-                                                     comparator=False, supplementary=copy_supplementary)
+                                                     comparator=False, supplementary=copy_supplementary,
+                                                     products_requested=exact_requested, exact_requested=exact_requested)
             except GateError as exc:
                 reasons = reasons + [exc.code]
             except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -492,17 +502,20 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         native = metric(copy + '_crispresso_native_pe', 'native', 'confident_copy', pop_id, size,
                         copy=copy, reasons=reasons + windows, native=attrs)
         precise = metric(copy + '_precise_pe', 'precise', 'confident_copy', pop_id, size,
-                         copy=copy, reasons=reasons+exact_observability_reasons+product_failures, native=attrs, products=copy_products)
+                         copy=copy, reasons=(reasons+exact_observability_reasons+product_failures if exact_requested else disabled),
+                         native=attrs, products=copy_products)
         copies[copy] = CopyMetrics(copy_id=copy, copy_metric_status=combined_status([native, precise]),
                                   native=native, precise=precise)
-        if parsed and not reasons and not exact_observability_reasons and not product_failures:
+        if exact_requested and parsed and not reasons and not exact_observability_reasons and not product_failures:
             try:
                 product_evidence[copy]=aligned_evidence(Path(root)/'output/CRISPResso_on_confident',target,targets=targets,
                     population_id=pop_id,population_scope='confident_copy',copy_id=copy,source_input_reads=size)
             except Exception as exc:  # noqa: BLE001
                 supplementary_failures[f'copies/{copy}/aligned_evidence']=supplementary_failure(exc,'aligned_evidence')
                 product_evidence[copy]=unavailable_evidence(copy,pop_id,size,'confident_copy',['ALIGNED_PRODUCT_EVIDENCE_FAILED'])
-        else:product_evidence[copy]=unavailable_evidence(copy,pop_id,size,'confident_copy',reasons+exact_observability_reasons+product_failures)
+        else:
+            product_evidence[copy]=unavailable_evidence(copy,pop_id,size,'confident_copy',
+                reasons+exact_observability_reasons+product_failures if exact_requested else disabled)
     records = [target_native, target_exact, *(r for c in copies.values() for r in (c.native, c.precise))]
     assigned = sum(v['pairs'] for c, v in routing['cohorts'].items() if c != 'quarantine') if routing else None
     quarantine = routing['cohorts']['quarantine']['pairs'] if routing else None
@@ -520,6 +533,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
                              **({'copy_routing_eligibility':routing['copy_routing_eligibility']} if routing else {}),
                              **({'extension_alleles':extension_alleles} if extension_alleles else {}),
                              **({'supplementary_failures':supplementary_failures} if supplementary_failures else {}),
+                             **({'exact_requested':False} if not exact_requested else {}),
                              **({'analysis_profile':analysis_profile} if not advanced else {})),
         product_evidence=product_evidence,
         derived_metrics={key:reaggregate(evidence,tolerance_policies) for key,evidence in product_evidence.items()} if tolerance_policies else {},
@@ -538,7 +552,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
 
 def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
                 routing_root=None, runtime_digest=RUNTIME_DIGEST, tolerance_policies=None,
-                analysis_profile='advanced', exact_requested=True):
+                analysis_profile='advanced', exact_requested=True, chromosome_requested=True):
     """Execute conventional all-read anchors and verified copy Core; publish M4 JSON.
 
     Routing must already exist. Unsupported/missing copies stay explicit in the
@@ -562,7 +576,8 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
     # Pre-collection establishes all fail-closed input/geometry/configuration gates.
     initial = collect_metrics(analysis_root=analysis_root, sample_id=sample_id, targets=targets,
         analysis_id=analysis_id, comparator_root=output/'comparator', routing_root=routing_root,
-        runtime_digest=runtime_digest, analysis_profile=analysis_profile, exact_requested=exact_requested)
+        runtime_digest=runtime_digest, analysis_profile=analysis_profile, exact_requested=exact_requested,
+        chromosome_requested=chromosome_requested)
     failures = {}
     def record_unstarted_failure(root, exc):
         # Preserve failures before a runner creates its execution manifest.
@@ -580,7 +595,7 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
             and any(native_reference(t).error is None for t in targets)):
         try:
             by_copy = {t.copy_name: t for t in targets}
-            comparison = run_comparator(analysis_root, sample_id, targets, output/'comparator', core, runtime_identity=runtime)
+            comparison = run_comparator(analysis_root, sample_id, targets, output/'comparator', core, runtime_identity=runtime, **({} if exact_requested else {'exact_requested':False}))
             unexpected_anchors = {c: code for c, code in comparison['anchor_failures'].items()
                                   if native_reference(by_copy[c]).error is None}
             if unexpected_anchors:
@@ -594,7 +609,7 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
         if row.native.reason_codes == ['MISSING_INCOMPLETE_BACKEND_METRICS']:
             copy_roots[copy] = output/'copies'/copy
             try:
-                run_confident_core(Path(routing_root), copy, copy_roots[copy], core, runtime_identity=runtime)
+                run_confident_core(Path(routing_root), copy, copy_roots[copy], core, runtime_identity=runtime, **({} if exact_requested else {'exact_requested':False}))
             except (OSError, ValueError, KeyError, TypeError, BackendError) as exc:
                 failures[copy] = str(exc)
                 record_unstarted_failure(copy_roots[copy], exc)
@@ -609,16 +624,17 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
                 failures['extension_alleles/'+target.copy_name] = str(exc)
     result = collect_metrics(analysis_root=analysis_root, sample_id=sample_id, targets=targets,
         analysis_id=analysis_id, comparator_root=output/'comparator', routing_root=routing_root,
-        copy_roots=copy_roots, runtime_digest=runtime_digest, analysis_profile=analysis_profile, exact_requested=exact_requested)
+        copy_roots=copy_roots, runtime_digest=runtime_digest, analysis_profile=analysis_profile, exact_requested=exact_requested,
+        chromosome_requested=chromosome_requested)
     if tolerance_policies:
         result.derived_metrics={key:reaggregate(evidence,tolerance_policies) for key,evidence in result.product_evidence.items()}
     (output/'execution_failures.json').write_text(json.dumps(failures, indent=2)+'\n')
     from peanalyzer.workflow_sites import two_substitutions, write_aligned_workflow_sites, write_workflow_sites
     from peanalyzer.metrics.models import Artifact
-    if analysis_profile == 'advanced' or two_substitutions(targets):
+    if (analysis_profile == 'advanced' and exact_requested) or two_substitutions(targets):
         before = {path.name for path in output.iterdir()}
         try:
-            if analysis_profile == 'advanced':
+            if analysis_profile == 'advanced' and exact_requested:
                 write_workflow_sites(analysis_root=analysis_root, sample_id=sample_id, targets=targets, output=output,
                                      core=core, runtime_digest=runtime_digest,
                                      canonical_record=result.target_metrics.total_precise_pe, m4_result=result)

@@ -64,7 +64,7 @@ class MetricRecord(Model):
     copy_id: str | None
     routing_conditioned: bool
     assessment_stage: Literal["backend_aligned_products", "prepared_pairs"]
-    status: Status
+    status: Status | Literal["NOT_RUN"]
     numerator: Count | None = None
     denominator: Count | None = None
     reason_codes: list[str] = Field(default_factory=list)
@@ -89,6 +89,9 @@ class MetricRecord(Model):
                 raise ValueError("copy metrics must identify their routed population")
         elif self.copy_id is not None or self.routing_conditioned:
             raise ValueError("target metrics cannot claim a routed-copy population")
+        if self.status == "NOT_RUN" and (self.metric_family != "precise"
+                or "EXACT_PE_NOT_REQUESTED" not in self.reason_codes or self.products is not None):
+            raise ValueError("Only explicitly disabled precise measurements may be NOT_RUN")
         if self.status == "REPORTABLE":
             if (self.numerator is None or not self.denominator or self.reason_codes
                     or self.numerator > self.denominator or self.population_input_reads is None):

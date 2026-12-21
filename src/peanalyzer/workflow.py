@@ -365,6 +365,13 @@ def validate_stage(plan, node, status, *, output_override=None):
             profile = 'advanced'
         else:
             profile = expected_profile
+        policy = plan.normalized_options.get('jade', {})
+        if site_targets[0].analysis_mode == 'precise_edit' and policy.get('scope_version') == 2:
+            disabled = not policy['exact']
+            precise = [result.target_metrics.total_precise_pe, *(c.precise for c in result.copies.values())]
+            if (any((r.status == 'NOT_RUN') != disabled for r in precise)
+                    or (result.anchor_evidence.get('exact_requested') is False) != disabled):
+                raise WorkflowError('METRICS_PROFILE_MISMATCH', node.stage_id)
         if profile != expected_profile:
             raise WorkflowError('METRICS_PROFILE_MISMATCH', node.stage_id)
         if ('orientation_contract' in plan.normalized_options['routing_policy_identity']
@@ -377,7 +384,7 @@ def validate_stage(plan, node, status, *, output_override=None):
             else:
                 verify_workflow_sites(output, result, site_targets,
                     require_canonical=plan.normalized_options.get('native_runs_contract') == 'native-runs-v1',
-                    expected_profile=profile)
+                    expected_profile='standard' if result.anchor_evidence.get('exact_requested') is False else profile)
         if plan.normalized_options.get('native_runs_contract') == 'native-runs-v1':
             from peanalyzer.backend.native_runs import verify_native_runs
             verify_native_runs(output, node.sample_id, node.target_name, site_targets,
@@ -510,7 +517,8 @@ def execute_stage(plan, node, completed, argv):
             analysis_id='m7-' + digest([node.sample_id, node.target_name]),
             routing_root=root / route.node.output_path if route.status == 'COMPLETED' else None,
             runtime_digest=plan.backend_identity.runtime_digest, tolerance_policies=policies,
-            **({'exact_requested':plan.normalized_options['jade']['exact']} if 'jade' in plan.normalized_options else {}),
+            **({'exact_requested':plan.normalized_options['jade']['exact'],
+                'chromosome_requested':plan.normalized_options['jade']['chromosome']} if 'jade' in plan.normalized_options else {}),
             **({'analysis_profile': 'standard'} if plan.normalized_options.get('analysis_profile') == 'standard' else {}))
     elif kind == 'metrics_manifest':
         text = _manifest_csv(plan)

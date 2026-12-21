@@ -84,7 +84,7 @@ def evaluate_anchors(targets, metrics):
                 limitation='Necessary eligibility checks and empirical invariance on this input do not qualify unseen targets or data.')
 
 
-def run_comparator(analysis_root, sample_id, targets, output, core, *, runtime_identity=None):
+def run_comparator(analysis_root, sample_id, targets, output, core, *, runtime_identity=None, exact_requested=True):
     """Run each valid anchor independently, preserving actual backend artifacts."""
     if core.version!='2.3.4': raise BackendError('VERSION_MISMATCH','requires 2.3.4')
     verified=verify_analysis_output(Path(analysis_root))
@@ -127,7 +127,7 @@ def run_comparator(analysis_root, sample_id, targets, output, core, *, runtime_i
                 if refs['Reference']['sequence']!=native.wt_sequence or refs['Prime-edited']['sequence']!=native.prime_edited_sequence:
                     raise BackendError('BACKEND_REFERENCE_MISMATCH','comparator reference mismatch')
                 metrics[target.copy_name]=parse_child(child,routed_pairs=sample['pairs'],one_input_record_per_pair=True,
-                                                      preprocessing_preserves_records=False)
+                                                      preprocessing_preserves_records=False, exact_requested=exact_requested)
                 audit_window(metrics[target.copy_name], plan, refs, args=info['running_info']['args']['value'])
                 execution['status']='completed'
             except Exception as exc:

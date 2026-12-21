@@ -339,13 +339,21 @@
           "type": "string"
         },
         "status": {
-          "enum": [
-            "REPORTABLE",
-            "BLOCKED",
-            "NOT_ASSESSABLE"
+          "anyOf": [
+            {
+              "enum": [
+                "REPORTABLE",
+                "BLOCKED",
+                "NOT_ASSESSABLE"
+              ],
+              "type": "string"
+            },
+            {
+              "const": "NOT_RUN",
+              "type": "string"
+            }
           ],
-          "title": "Status",
-          "type": "string"
+          "title": "Status"
         },
         "numerator": {
           "anyOf": [

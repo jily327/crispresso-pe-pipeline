@@ -105,7 +105,7 @@ def table(path):
 
 
 def parse_child(root: Path, *, routed_pairs: int, one_input_record_per_pair: bool,
-                preprocessing_preserves_records: bool=False) -> dict:
+                preprocessing_preserves_records: bool=False, exact_requested: bool=True) -> dict:
     """No denominator identity across preprocessing is assumed unless contracted."""
     try:
         data=read_json(Path(root)/'CRISPResso2_info.json'); running=data['running_info']
@@ -169,17 +169,19 @@ def parse_child(root: Path, *, routed_pairs: int, one_input_record_per_pair: boo
                 return ''
             return seq
         supplementary_failures={}
-        try:
-            exact=exact_haplotypes([(_full_seq(r), integer(r['#Reads'])) for r in alleles],
-                                   {refs['Reference']['sequence']},{refs['Prime-edited']['sequence']})
-            exact.update(attrs)
-            exact['backend_unaligned_excluded_reads']=unaligned
-            exact['backend_preprocessing_count_delta']=input_reads-stats['N_TOT_READS']
-            exact['aligned_product_excluded_reads']=exact['excluded_reads']
-            exact['backend_input_excluded_reads']=input_reads-exact['denominator'] if input_reads>=stats['N_TOT_READS'] else None
-        except Exception as exc:  # noqa: BLE001 - allele interpretation fault isolated from native counts
-            exact=None
-            supplementary_failures['exact_haplotypes']=supplementary_failure(exc,'exact_haplotypes')
+        exact = None
+        if exact_requested:
+            try:
+                exact=exact_haplotypes([(_full_seq(r), integer(r['#Reads'])) for r in alleles],
+                                       {refs['Reference']['sequence']},{refs['Prime-edited']['sequence']})
+                exact.update(attrs)
+                exact['backend_unaligned_excluded_reads']=unaligned
+                exact['backend_preprocessing_count_delta']=input_reads-stats['N_TOT_READS']
+                exact['aligned_product_excluded_reads']=exact['excluded_reads']
+                exact['backend_input_excluded_reads']=input_reads-exact['denominator'] if input_reads>=stats['N_TOT_READS'] else None
+            except Exception as exc:  # noqa: BLE001 - allele interpretation fault isolated from native counts
+                exact=None
+                supplementary_failures['exact_haplotypes']=supplementary_failure(exc,'exact_haplotypes')
         # Supplementary allele interpretation (R3-02): a failure here says nothing
         # about the reconciled native counts above, so it is recorded and isolated.
         try:

@@ -60,7 +60,7 @@ def site_panels(raw, source, sample, target, *, canonical_record=None, replay_le
     panels = [panel(sample, target, 'Two-site read-pair assessment', 'Combined target',
                     'NOT_ASSESSABLE' if standard and status != 'BLOCKED' else status, source,
                     reasons=['ADVANCED_ANALYSIS_NOT_REQUESTED'] if standard and status != 'BLOCKED' else raw.get('reason_codes', ()),
-                    definition=('Standard profile runs CRISPResso aligned-allele site calling only; independent paired-Q30 and full-template raw-pair pipelines require Advanced.'
+                    definition=('Aligned-allele site calling only. Independent paired-Q30 and raw-template site assessment were not requested.'
                                 if standard else 'Forward mate is relative to the supplied WT amplicon. Counts describe observed read pairs.'),
                     evidence={k: raw[k] for k in ('analysis_profile', 'input_pairs', 'declared_negative_control', 'site_orientation',
                               'site_exclusions', 'full_template_exclusions', 'site_coordinates_0based', 'analysis_trim_5p',

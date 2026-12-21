@@ -86,7 +86,7 @@ class Observation(Value):
     population_id: str
     population_scope: str
     routing_conditioned: bool
-    status: Literal['REPORTABLE', 'BLOCKED', 'NOT_ASSESSABLE']
+    status: Literal['REPORTABLE', 'BLOCKED', 'NOT_ASSESSABLE', 'NOT_RUN']
     reasons: list[str]
     assessment_stage: str
     backend_counts_role: str
