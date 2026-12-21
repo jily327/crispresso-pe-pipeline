@@ -84,14 +84,17 @@ def main(argv: list[str] | None = None) -> int:
         workflow.add_argument("--analysis-r1-trim-5p", type=int)
         workflow.add_argument("--analysis-r2-trim-5p", type=int)
         workflow.add_argument("--analysis-profile", choices=["advanced", "standard"],
-                              help="standard: CRISPResso2-based native and allele-table analysis (supported precise_edit and single-reference indel_nuclease); "
+                              help="Legacy PEAnalyzer calculation profiles only. standard: CRISPResso2-based native and allele-table analysis (supported precise_edit and single-reference indel_nuclease); "
                                    "advanced (legacy): standard plus raw-pair verification, copy routing and multi-copy reconciliation")
-        workflow.add_argument("--qc-mode", choices=["direct","standard","strict"], help="Default: standard")
+        workflow.add_argument("--qc-mode", choices=["direct","standard","strict"], help="JADE policy. Standard (default) uses native measurements, supplementary analyses and QC warnings. Direct starts with native measurements. Strict applies legacy qualification.")
         workflow.add_argument("--workers", choices=[1,2,4,8], type=int, default=2)
         workflow.add_argument("--cache", action=argparse.BooleanOptionalAction, default=True)
         for flag in ("exact","chromosome","depth-warning","auto-orientation"):
             workflow.add_argument("--"+flag, action=argparse.BooleanOptionalAction)
-        workflow.add_argument("--background-control", metavar="BARCODE")
+        workflow.add_argument("--background-control", metavar="BARCODE", help="Separate descriptive difference against one matched biological negative control")
+        for item in ("extension","consistency","ambiguity"):
+            workflow.add_argument("--"+item+"-policy", choices=["preserve","strict"],
+                help="Preserve valid individual observations with warnings, or withhold affected percentages. Raw evidence is retained.")
         workflow.add_argument("--resume", action="store_true")
         workflow.add_argument("--force", action="append", default=[], choices=["demux", "analysis", "routing", "metrics", "statistics", "report", "all"])
     export = commands.add_parser('export-excel',help='Verify and export a completed workspace without replacing existing files')
@@ -110,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
             options["mode"] = options.pop("command")
             options["argv"] = ([str(Path(sys.argv[0]).resolve()), *sys.argv[1:]] if argv is None else [parser.prog, *argv])
             mode = options.pop("qc_mode")
-            switches = {k:options.pop(k) for k in ("exact","chromosome","depth_warning","auto_orientation","background_control")}
+            switches = {k:options.pop(k) for k in ("exact","chromosome","depth_warning","auto_orientation","background_control","extension_policy","consistency_policy","ambiguity_policy")}
             choices = {k:v for k,v in switches.items() if v is not None}
             if args.analysis_profile and (mode or choices):
                 parser.error("Use either legacy --analysis-profile or JADE QC settings")

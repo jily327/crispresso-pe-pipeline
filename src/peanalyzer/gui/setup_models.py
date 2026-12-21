@@ -78,6 +78,9 @@ class DraftContent(Model):
     auto_orientation: bool = True
     depth_warning: bool = True
     background_control: str | None = None
+    extension_policy: Literal['preserve','strict'] | None = None
+    consistency_policy: Literal['preserve','strict'] | None = None
+    ambiguity_policy: Literal['preserve','strict'] | None = None
     targets: list[PETargetDraft | NucleaseTargetDraft] = Field(default_factory=list)
     library_profile: Literal['qi_hitom_v1', 'custom'] = 'qi_hitom_v1'
     min_analyzable_reads: str = '100'

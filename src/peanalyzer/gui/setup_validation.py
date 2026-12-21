@@ -275,9 +275,8 @@ def compile_draft(content, revision, references, protected):
     if content.qc_mode and target_rows and not errors('target'):
         from peanalyzer.policy import Policy
         try:
-            policy = Policy(mode=content.qc_mode,exact=content.exact,chromosome=content.chromosome,
-                            auto_orientation=content.auto_orientation,depth_warning=content.depth_warning,
-                            background_control=content.background_control)
+            policy = Policy(mode=content.qc_mode, **{
+                field:getattr(content,field) for field in Policy.model_fields if field!='mode'})
             effective_profile, jade = policy.resolve(target_rows)
         except ValueError as exc:
             issue('mode','analysis_profile','INVALID_POLICY',str(exc))

@@ -10,10 +10,15 @@ class Policy(BaseModel):
     exact: StrictBool | None = None
     depth_warning: StrictBool = True
     background_control: str | None = None
+    extension_policy: Literal['preserve','strict'] | None = None
+    consistency_policy: Literal['preserve','strict'] | None = None
+    ambiguity_policy: Literal['preserve','strict'] | None = None
     auto_orientation: StrictBool = True
 
     @model_validator(mode='after')
     def strict(self):
+        if self.mode == 'strict' and 'preserve' in (self.extension_policy,self.consistency_policy,self.ambiguity_policy):
+            raise ValueError('Strict requires all three withholding policies')
         if self.mode == 'strict' and False in (self.chromosome, self.exact, self.auto_orientation, self.depth_warning):
             raise ValueError('Strict retains all legacy checks and calculations')
         return self
@@ -37,8 +42,13 @@ class Policy(BaseModel):
         if not pe and len(targets)>1 and not copies:
             raise ValueError('Multi-copy nuclease analysis requires chromosome reconciliation')
         settings = self.model_dump()
-        settings.update(chromosome=copies if pe or len(targets)>1 else False, exact=pe and exact,
-                        mandatory=['paired_identity','fastq_integrity','sample_identity','reconciliation'],
-                        cross_reference='legacy' if self.mode=='strict' else 'individual_only_on_disagreement',
-                        correction='raw_minus_control' if self.background_control else None)
+        for key in ('extension_policy','consistency_policy','ambiguity_policy'):
+            settings[key] = settings[key] or ('strict' if self.mode == 'strict' else 'preserve')
+        settings.update(scope_version=2, chromosome=copies if pe or len(targets)>1 else False, exact=pe and exact,
+                        mandatory=['paired_identity','fastq_integrity','sample_identity','backend_integrity','reconciliation'],
+                        cross_reference='legacy' if settings['consistency_policy']=='strict' else 'individual_only_on_disagreement',
+                        correction='raw_minus_control' if self.background_control else None,
+                        correction_scope=('Same target, definition, population and effective window. '
+                            'Descriptive subtraction only. No clipping or statistical adjustment.'
+                            if self.background_control else None))
         return ('advanced' if copies or (pe and exact) else 'standard'), settings

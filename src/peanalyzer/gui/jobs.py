@@ -152,7 +152,8 @@ class JobStore:
                 output_proposal=preview.output_proposal,plan_identity_sha256=preview.plan_identity_sha256,
                 scientific_identity_sha256=preview.scientific_identity_sha256,execution_spec_sha256=checksum,
                 input_metadata=[FieldValue(name=name,value=hashlib.sha256(value.encode()).hexdigest())
-                    for name,value in spec.compiled['files'].items()],warnings=[i for i in validation.issues if i.severity=='WARNING'],
+                    for name,value in spec.compiled['files'].items()] + [
+                        f for f in preview.configuration if f.name=='jade'],warnings=[i for i in validation.issues if i.severity=='WARNING'],
                 stages=[JobStage(**s.model_dump()) for s in preview.stages],total_stages=len(preview.stages),started_at=timestamp())
             from peanalyzer.gui.process_safety import acquire_lease
             job=Job(summary,payload,lease_fd=acquire_lease())

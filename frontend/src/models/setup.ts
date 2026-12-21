@@ -18,6 +18,9 @@ export interface DraftContent {
   auto_orientation: boolean;
   depth_warning: boolean;
   background_control: string | null;
+  extension_policy: "preserve" | "strict" | null;
+  consistency_policy: "preserve" | "strict" | null;
+  ambiguity_policy: "preserve" | "strict" | null;
   targets: Array<PETargetDraft | NucleaseTargetDraft>;
   library_profile: "qi_hitom_v1" | "custom";
   min_analyzable_reads: string;
