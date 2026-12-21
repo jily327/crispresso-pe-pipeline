@@ -6,6 +6,7 @@ establish copy identity before this WT-only alignment is authorized.
 """
 import json
 import shutil
+from peanalyzer.performance import backend_run
 import subprocess
 import tempfile
 from collections import Counter
@@ -75,7 +76,7 @@ def run_extension(root, target, extension, cohort, routing_root, core, digest):
                          copy=target.copy_name, inputs=cohort, extension=extension, started_at=utc_now(),status='running')
         try:
             with (work/'stdout.txt').open('w') as out, (work/'stderr.txt').open('w') as err:
-                run = subprocess.run(argv, cwd=work, stdout=out, stderr=err, check=False)
+                run = backend_run(argv, cwd=work, stdout=out, stderr=err, check=False)
             execution['return_code'] = run.returncode
             if run.returncode:
                 raise BackendError('COMMAND_FAILED',f'Conventional Core exited with {run.returncode}')

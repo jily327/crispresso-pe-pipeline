@@ -86,18 +86,21 @@ def publish_metrics(plan,node,runner,**kwargs):
         write_measurement_exports(output, result)
     validate_stage(plan,node,'COMPLETED',output_override=output)
     records=[a.model_copy(update={'path':node.output_path+a.path[len('output'):]}) for a in inventory(attempt,'output')]
-    integrity=authenticate(root,plan)
-    identity=binding(output);identity['path']=str(destination)
-    record=dict(version=1,node=node.model_dump(),directory=identity,output_artifacts=[a.model_dump() for a in records])
-    # One atomic authenticated record: there is no unsigned sidecar/receipt gap.
-    integrity.publications[node.stage_id]=record
-    integrity.save()
-    # Recheck the complete candidate after recording it and before publication.
-    if records!=[a.model_copy(update={'path':node.output_path+a.path[len('output'):]}) for a in inventory(attempt,'output')]:
-        raise WorkflowError('RECOVERY_PLAN_CHANGED','Metrics candidate changed during publication',node.stage_id)
-    no_symlinks(destination)
-    rename_exclusive(output,destination)
-    # Empty-directory removal cannot delete planted content. Leave it if a file
-    # appeared; it remains outside the scientific workspace and recovery scope.
-    try:attempt.rmdir()
-    except OSError:pass
+    from peanalyzer.performance import publish
+    def commit():
+        integrity=authenticate(root,plan)
+        identity=binding(output);identity['path']=str(destination)
+        record=dict(version=1,node=node.model_dump(),directory=identity,output_artifacts=[a.model_dump() for a in records])
+        # One atomic authenticated record: there is no unsigned sidecar/receipt gap.
+        integrity.publications[node.stage_id]=record
+        integrity.save()
+        # Recheck the complete candidate after recording it and before publication.
+        if records!=[a.model_copy(update={'path':node.output_path+a.path[len('output'):]}) for a in inventory(attempt,'output')]:
+            raise WorkflowError('RECOVERY_PLAN_CHANGED','Metrics candidate changed during publication',node.stage_id)
+        no_symlinks(destination)
+        rename_exclusive(output,destination)
+        # Empty-directory removal cannot delete planted content. Leave it if a file
+        # appeared; it remains outside the scientific workspace and recovery scope.
+        try:attempt.rmdir()
+        except OSError:pass
+    publish(commit)

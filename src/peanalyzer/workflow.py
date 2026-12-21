@@ -1,4 +1,4 @@
-"""Local serial M7 orchestration; all scientific work belongs to existing APIs."""
+"""Local M7 orchestration; all scientific work belongs to existing APIs."""
 import csv
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -41,7 +41,7 @@ API = dict(raw_inputs='hash_input_files', external_demux='verify_demux_output', 
     metrics_manifest='write_metrics_manifest', statistics='summarize|stats', report='generate_report')
 LIMITATIONS = [
     'Production execution supports one biological target only; multi-target DAG planning is supported, but target-specific read selection is not defined.',
-    'Local serial execution only; no scheduler, distributed execution or automatic biological interpretation.',
+    'Local execution only; no scheduler, distributed execution or automatic biological interpretation.',
     'Exclusive lock files require manual ownership review after a hard kill; no automatic stale-lock stealing.',
     'Workspace relocation is unsupported: existing stage contracts retain absolute lineage paths.',
     'Local hashes detect accidental corruption, not coordinated malicious rewriting of all provenance.',
@@ -672,7 +672,7 @@ def _check_execution_scope(plan):
             'Use one biological target per workflow. Multi-target planning remains supported.')
 
 
-def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expected_plan=None, expected_output_parent=None, expected_recovery_identity=None, **inputs):
+def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None, observer=None, expected_plan=None, expected_output_parent=None, expected_recovery_identity=None, **inputs):
     """Run/resume a workspace under one exclusive invocation lock."""
     def observe(status, node=None, reasons=(), code=None):
         # Only detached presentation values cross this boundary; no return value
@@ -683,6 +683,8 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
                     stage_kind=node.stage_kind if node else None,reason_codes=list(reasons),code=code))
             except Exception:
                 pass
+    from peanalyzer.performance import Invocation
+    invocation = None
     if force and not resume:
         raise WorkflowError('INVALID_FORCE','force requires resume')
     root = no_symlinks(inputs['output'])
@@ -745,7 +747,13 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
         atomic_json(owned(root,'workflow/plan.json'),plan)
         integrity.record('workflow/plan.json',plan)
         completed, identities = {}, {}
+        invocation = Invocation(workers, cache)
+        errors = []
         for node in plan.nodes:
+            if node.stage_kind == 'metrics_manifest' and errors:
+                active_node, error = errors[0]
+                active = active_node.stage_id
+                raise error
             active = node.stage_id
             active_node = node
             refs = {key:identities[key] for key in node.dependencies}
@@ -754,12 +762,33 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
                 result = _validate_completed(plan,node,refs)
                 reused.append(node.stage_id)
             else:
-                observe('RUNNING',node)
+                if node.stage_id not in invocation.pending and (workers == 1 or node.stage_kind != 'metrics'):
+                    observe('RUNNING',node)
                 if owned(root,node.output_path).exists():
                     raise WorkflowError('ORPHANED_STAGE_OUTPUT',node.output_path,node.stage_id)
                 stage_start = utc()
                 verify_inputs(inputs_for(plan,node))
-                status, reasons = execute_stage(plan,node,completed,supplied_argv)
+                if node.stage_kind == 'metrics' and workers > 1:
+                    if not invocation.pending:
+                        batch = [item for item in plan.nodes if item.stage_kind=='metrics'
+                                 and not owned(root,stage_manifest_path(item)).exists()]
+                        previous = completed.copy()
+                        def prepare(item):
+                            if owned(root,item.output_path).exists():
+                                raise WorkflowError('ORPHANED_STAGE_OUTPUT',item.output_path,item.stage_id)
+                            verify_inputs(inputs_for(plan,item))
+                            return execute_stage(plan,item,previous,supplied_argv)
+                        invocation.schedule(batch,prepare,observe)
+                    try:
+                        status, reasons = invocation.receive(node)
+                    except Exception as exc:
+                        errors.append((node,exc))
+                        invocation.failed.append(node.stage_id)
+                        observe('FAILED',node,code=getattr(exc,'code','STAGE_EXECUTION_FAILED'))
+                        continue
+                else:
+                    status, reasons = invocation.compute(
+                        lambda item: execute_stage(plan,item,completed,supplied_argv), node)
                 validate_stage(plan,node,status)
                 # Recheck exact source/dependency bytes before completion publication.
                 verify_inputs(inputs_for(plan,node))
@@ -826,6 +855,12 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
         raise WorkflowError('STAGE_EXECUTION_FAILED',str(exc),active) from exc
     finally:
         try:
+            if invocation is not None:
+                performance = invocation.finish()
+                if session is None and active and active not in performance['failed_jobs']:
+                    performance['failed_jobs'].append(active)
+                if 'jade' in plan.normalized_options:
+                    atomic_json(owned(root,'performance.json'),performance)
             if plan is not None and workspace_owned and root.is_dir():
                 if session is None:
                     session = Session(session_id=session_id,mode=plan.mode,resume=resume,force=sorted(set(force)),started_at=started,

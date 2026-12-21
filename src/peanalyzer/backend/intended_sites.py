@@ -8,6 +8,7 @@ import io
 import json
 import re
 import shutil
+from peanalyzer.performance import backend_run
 import subprocess
 import tempfile
 from collections import Counter
@@ -318,7 +319,7 @@ def run_core_sites(*, targets, r1, r2, input_pairs, core, runtime_digest, output
             argv.extend(['--quantification_window_coordinates', ','.join(selections)])
         start = utc_now()
         with (stage / 'core.log').open('w') as log:
-            proc = subprocess.run(argv, cwd=stage, stdout=log, stderr=subprocess.STDOUT)
+            proc = backend_run(argv, cwd=stage, stdout=log, stderr=subprocess.STDOUT)
         execution = dict(argv=argv, version_probe=core.probe, runtime_digest=runtime_digest, input_sha256=hashes,
                          started_at=start, ended_at=utc_now(), return_code=proc.returncode,
                          native_directory='CRISPResso_on_sites', analysis_mode='conventional_multi_wt_sites',

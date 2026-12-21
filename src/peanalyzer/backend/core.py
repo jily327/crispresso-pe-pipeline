@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from peanalyzer.performance import backend_run
 import subprocess
 import tempfile
 from collections import Counter
@@ -139,7 +140,7 @@ def run_confident_core(routing_root: Path, copy_name: str, output: Path, core: E
         try:
             with (work/'stdout.txt').open('w') as out,(work/'stderr.txt').open('w') as err:
                 try:
-                    result=subprocess.run(argv,cwd=work,stdout=out,stderr=err,check=False)
+                    result=backend_run(argv,cwd=work,stdout=out,stderr=err,check=False)
                 except OSError as exc:
                     raise BackendError('COMMAND_FAILED', str(exc)) from exc
             manifest['return_code']=result.returncode

@@ -6,6 +6,7 @@ Empirical integer anchor invariance is mandatory; preflight is only necessary.
 
 import json
 import shutil
+from peanalyzer.performance import backend_run
 import subprocess
 import tempfile
 from pathlib import Path
@@ -115,7 +116,7 @@ def run_comparator(analysis_root, sample_id, targets, output, core, *, runtime_i
                 backend_target(target)
                 with (work/'stdout.txt').open('w') as out,(work/'stderr.txt').open('w') as err:
                     try:
-                        run=subprocess.run(argv,cwd=work,stdout=out,stderr=err,check=False)
+                        run=backend_run(argv,cwd=work,stdout=out,stderr=err,check=False)
                     except OSError as exc:
                         raise BackendError('COMMAND_FAILED', str(exc)) from exc
                 execution['return_code']=run.returncode

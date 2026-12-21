@@ -3,6 +3,7 @@ import csv
 import io
 import json
 import shutil
+from peanalyzer.performance import backend_run
 import subprocess
 import tempfile
 import zipfile
@@ -143,7 +144,7 @@ def _single_reference(stage, verified, sample_id, target, analysis_id, core, run
         **({'analysis_profile': 'standard'} if analysis_profile == 'standard' else {}))
     atomic_json(stage/'execution.json', execution)
     with (stage/'stdout.txt').open('w') as out,(stage/'stderr.txt').open('w') as err:
-        result=subprocess.run(argv,cwd=stage,stdout=out,stderr=err,check=False)
+        result=backend_run(argv,cwd=stage,stdout=out,stderr=err,check=False)
     execution.update(return_code=result.returncode,ended_at=utc_now(),
                      status='failed' if result.returncode else 'completed')
     atomic_json(stage/'execution.json', execution)
