@@ -27,7 +27,7 @@ def classify(query, current, peers):
     return 'Not explained by provided references'
 
 
-def variations(root, targets, runs, read):
+def variations(root, targets, runs, read, *, explicit=False):
     plans = {t.copy_name:native_reference(t) for t in targets}
     for run in runs:
         if not run.run_id.startswith('comparator/') or run.recount!='PASS':
@@ -49,7 +49,11 @@ def variations(root, targets, runs, read):
             for row in iter_alleles(path.parent,info['running_info']):
                 if row['Reference_Name']=='Prime-edited':
                     query=row['Aligned_Sequence'].replace('-','')
-                    counts[classify(query,original,peers)] += int(row['#Reads'])
+                    label=classify(query,original,peers)
+                    if explicit:
+                        label={'Consistent with known reference variation':'Full-length exact concordance',
+                               'Not explained by provided references':'Not explained by supplied references'}.get(label,label)
+                    counts[label] += int(row['#Reads'])
             if sha(path)!=source.sha256:
                 raise ValueError('Source changed')
         except (OSError,ValueError,KeyError,TypeError):

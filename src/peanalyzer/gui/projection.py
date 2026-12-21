@@ -96,7 +96,8 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
             native_runs.extend(runs)
             if 'jade' in plan.normalized_options and mode=='precise_edit' and len(plan.targets)>1:
                 from .variation import variations
-                scientific_panels.extend(variations(root,plan.targets,runs,read))
+                scientific_panels.extend(variations(root,plan.targets,runs,read,
+                    explicit=plan.normalized_options['jade'].get('scope_version')==2))
         qc_path = node.output_path + '/sample_qc.json'
         if qc_path in sources:
             qc = read(qc_path)

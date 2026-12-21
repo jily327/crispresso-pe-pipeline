@@ -218,3 +218,16 @@ def test_cancel_reaps_backend_process(tmp_path):
             os.kill(int(pid.read_text()),0)
     finally:
         session.finish()
+
+
+@pytest.mark.parametrize('exact,chromosome',list(product([False,True], repeat=2)))
+def test_jade_empty_control_keeps_scope(tmp_path,exact,chromosome):
+    from test_empty_controls import pe_fixture,declare_controls,version_probe
+    options=pe_fixture(tmp_path/'inputs',samples=2,copies=1,reads=0)
+    options['crispresso']=version_probe(tmp_path/'CRISPResso')
+    declare_controls(options['samples'],{'bc001','bc002'})
+    w.execute_workflow(**options,workers=2,policy=dict(exact=exact,chromosome=chromosome))
+    w.verify_workflow_output(options['output'])
+    result=json.loads((options['output']/'metrics/bc001/T1/result.json').read_text())
+    m=result['target_metrics']['total_precise_pe']
+    assert m['status']==('NOT_ASSESSABLE' if exact else 'NOT_RUN')

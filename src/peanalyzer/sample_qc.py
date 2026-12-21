@@ -95,7 +95,7 @@ def validate_qc(plan, node, result, output):
 
 def write_empty_control(verified, output, *, sample_role, sample_id, analysis_id, targets,
                         analysis_root, runtime_digest, routing_root=None, tolerance_policies=None,
-                        analysis_profile='advanced', exact_requested=True):
+                        analysis_profile='advanced', exact_requested=True, chromosome_requested=True):
     from peanalyzer.metrics.production import collect_metrics, digest
     from peanalyzer.metrics.family import reaggregate
     from peanalyzer.workflow_storage import atomic_json
@@ -112,7 +112,8 @@ def write_empty_control(verified, output, *, sample_role, sample_id, analysis_id
     else:
         result = collect_metrics(analysis_root=analysis_root, sample_id=sample_id, targets=targets,
             analysis_id=analysis_id, comparator_root=output/'comparator', routing_root=routing_root,
-            runtime_digest=runtime_digest, empty_negative_control=True, analysis_profile=analysis_profile)
+            runtime_digest=runtime_digest, empty_negative_control=True, analysis_profile=analysis_profile,
+            exact_requested=exact_requested, chromosome_requested=chromosome_requested)
         if tolerance_policies:
             result.derived_metrics = {key: reaggregate(evidence, tolerance_policies)
                                       for key, evidence in result.product_evidence.items()}
