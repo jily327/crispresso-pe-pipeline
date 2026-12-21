@@ -134,6 +134,12 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
             from peanalyzer.policy import Policy
             analysis_profile, resolved = Policy.model_validate(policy).resolve(target_rows)
             jade = dict(jade=resolved)
+            if contrasts and target_rows[0].analysis_mode=='precise_edit':
+                from peanalyzer.statistics import load_contrasts
+                for contrast in load_contrasts(Path(contrasts))[0].contrasts:
+                    if (not resolved['exact'] and ('precise_pe' in contrast.metric_name or contrast.policy_id)
+                            or not resolved['chromosome'] and contrast.copy_name is not None):
+                        raise WorkflowError('INVALID_OPTIONS','A requested contrast needs a disabled measurement')
             if tolerance_policies and not resolved['exact']:
                 raise WorkflowError('INVALID_OPTIONS','Tolerance policies require independent measurements')
         if analysis_profile == 'standard' and not jade:
@@ -151,7 +157,14 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
         trims = PreparationConfig(r1_analysis_trim_5p=analysis_r1_trim_5p, r2_analysis_trim_5p=analysis_r2_trim_5p)
         if (analysis_r1_trim_5p is None) != (analysis_r2_trim_5p is None):
             raise WorkflowError('INVALID_OPTIONS', 'supply both analysis trim sizes')
+        from peanalyzer.performance import remember_probe
+        before_probe = time.monotonic()
+        wrapper = shutil.which(str(crispresso))
+        before_digest = sha(wrapper) if wrapper else None
         core = resolve_executable(str(crispresso))
+        if before_digest and sha(core.path) != before_digest:
+            raise WorkflowError('BACKEND_CHANGED','Executable changed during probe')
+        remember_probe(core,before_digest,before_probe)
         backend = Backend(executable=core.path, executable_sha256=sha(core.path), version=core.version, runtime_digest=runtime_digest)
         plan = Plan(mode=mode, output=str(root), expected_samples=expected_samples, expected_targets=expected_targets,
             samples=[s.model_dump(mode='json') for s in sample_rows], targets=target_rows,
@@ -737,7 +750,9 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
             raise WorkflowError('OUTPUT_EXISTS','initial workflow root must be new')
         if resume and not root.is_dir():
             raise WorkflowError('INVALID_WORKSPACE','resume requires an existing workspace')
-        candidate = build_workflow_plan(**inputs)
+        from peanalyzer.performance import capture_probe
+        with capture_probe() as probes:
+            candidate = build_workflow_plan(**inputs)
         _check_execution_scope(candidate)
         if expected_plan is not None and candidate != expected_plan:
             raise WorkflowError('ACCEPTED_PLAN_CHANGED','Resolved execution no longer matches the accepted plan')
@@ -778,6 +793,8 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
         integrity.record('workflow/plan.json',plan)
         completed, identities = {}, {}
         invocation = Invocation(workers, cache, clock_start=clock_start)
+        if len(probes)==1 and 'jade' in plan.normalized_options:
+            invocation.probe = probes[0]
         invocation.workers = min(invocation.workers,len(plan.expected_samples))
         run_started = {}
         def observe_start(status, item):
@@ -861,7 +878,11 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
         active = 'final_validation'
         active_node = None
         observe('FINAL_VALIDATION')
-        _, identities = _verify_stages(plan)
+        verification_start = time.monotonic()
+        try:
+            _, identities = _verify_stages(plan)
+        finally:
+            invocation.verification = time.monotonic()-verification_start
         session = Session(session_id=session_id,mode=plan.mode,resume=resume,force=sorted(set(force)),started_at=started,
             ended_at=utc(),executed_stages=executed,reused_stages=reused,failed_stage=None,argv=supplied_argv,cwd=os.getcwd())
         final = owned(root,'workflow_manifest.json')
@@ -882,6 +903,9 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
             statistics_mode=plan.normalized_options['statistics_mode'],report_path=str(root/'report/report.html'),
             workflow_manifest_sha256=sha(final))
     except BaseException as exc:
+        session = None
+        if invocation is not None:
+            invocation.stop.set()
         # Initial OUTPUT_EXISTS and foreign-lock failures must never alter that workspace.
         observe('FAILED',active_node,code=getattr(exc,'code','STAGE_EXECUTION_FAILED'))
         if plan is not None and workspace_owned:

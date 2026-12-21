@@ -56,7 +56,8 @@ def publish_metrics(plan,node,runner,**kwargs):
     if count==0:
         write_empty_control(verified, output, sample_role=roles[node.sample_id], **kwargs)
     else:
-        core = resolve_executable(plan.backend_identity.executable)
+        from peanalyzer.performance import qualified_core
+        core = qualified_core(plan.backend_identity, resolve_executable)
         try:
             runner(output=output,core=core,**kwargs)
         except BaseException as error:

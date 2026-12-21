@@ -93,14 +93,18 @@ def inventory(root, relative):
     path = owned(root, relative)
     if not path.exists():
         raise WorkflowError('MISSING_STAGE_OUTPUT', relative)
+    # Check each path once through artifact() and hash every file on every pass.
+    # Never memoize file content, including during authenticated publication.
     paths = [path] if path.is_file() else sorted(path.rglob('*'), key=lambda p: p.as_posix())
     result = []
     for item in paths:
-        no_symlinks(item)
-        if item.is_file():
+        mode = item.lstat().st_mode
+        if stat.S_ISREG(mode):
             result.append(artifact(root, item))
-        elif not item.is_dir():
-            raise WorkflowError('INVALID_ARTIFACT', f'unsupported file type: {item}')
+        else:
+            no_symlinks(item)
+            if not stat.S_ISDIR(mode):
+                raise WorkflowError('INVALID_ARTIFACT', f'unsupported file type: {item}')
     return result
 
 

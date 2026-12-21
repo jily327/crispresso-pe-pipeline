@@ -190,6 +190,8 @@ def invoke(argv):
     write_json(control/'request.json',dict(argv=list(argv),leases=leases,umask=mask))
     write_json(control/'invocation.json',record)
     owner=new_lease(control/'owner.lease')
+    from peanalyzer.telemetry import Monitor
+    monitor = Monitor()
     created=None;child=None;code=125
     try:
         env=dict(os.environ)
@@ -207,8 +209,10 @@ def invoke(argv):
         if session:write_json(session/(nonce+'.json'),record)
         checked_state(docker,record)
         child=subprocess.Popen([executable,'--host=unix://'+docker.path,'start','--attach',created['Id']],env=env)
+        monitor.watch(docker, record, checked_state)
         code=child.wait()
     finally:
+        monitor.finish()
         os.close(owner)  # Also released by the kernel on SIGKILL/owner death.
         if created is not None:
             # No trap is needed for SIGKILL: the container independently watches
