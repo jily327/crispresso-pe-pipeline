@@ -101,8 +101,9 @@ def test_discordant_individual_results_no_pooling():
 def test_offline_parallel_equivalence_and_workbook(case,tmp_path):
     options,_=case
     baseline=None
-    for workers,cache in [(1,False),(2,True),(4,False),(8,True)]:
-        root=tmp_path/f'run-{workers}'
+    from itertools import product
+    for workers,cache in product((1,2,4,8), (True,False)):
+        root=tmp_path/f'run-{workers}-{cache}'
         report=w.execute_workflow(**dict(options,output=root),policy={},workers=workers,cache=cache)
         assert len(report['executed_stages'])==len(set(report['executed_stages']))
         w.verify_workflow_output(root)
@@ -125,3 +126,45 @@ def test_offline_parallel_equivalence_and_workbook(case,tmp_path):
     with pytest.raises(ValueError):
         export_completed(root)
     assert (root/JADE).read_bytes()==saved
+
+
+def test_legacy_advanced_matches_strict_offline(case,tmp_path):
+    options,_ = case
+    outputs = []
+    for name,profile in [('legacy',dict(analysis_profile='advanced')),('strict',dict(policy={'mode':'strict'}))]:
+        root = tmp_path/name
+        w.execute_workflow(**dict(options,output=root),**profile)
+        w.verify_workflow_output(root)
+        snapshot = science(root)
+        snapshot.pop('figures')
+        outputs.append(snapshot)
+    assert outputs[0] == outputs[1]
+
+
+def test_probe_remains_version_checked(monkeypatch):
+    from peanalyzer.backend import pooled
+    seen = []
+    def run(argv, **kwargs):
+        seen.append(kwargs['timeout'])
+        return SimpleNamespace(stdout='CRISPResso 2.3.4',stderr='',returncode=0)
+    monkeypatch.setattr(pooled.shutil,'which',lambda command: '/opt/test/'+command)
+    monkeypatch.setattr(pooled.subprocess,'run',run)
+    for command in ('CRISPResso','peanalyzer-crispresso'):
+        assert pooled.resolve_executable(command).version == '2.3.4'
+    assert seen==[60,240]
+    with pytest.raises(pooled.BackendError,match='required 2.3.5'):
+        pooled.resolve_executable('peanalyzer-crispresso',required_version='2.3.5')
+
+
+def test_early_clock_includes_setup():
+    import time
+    profile = Invocation(1,False,clock_start=(time.monotonic()-5,time.process_time())).finish()
+    assert 5 <= profile['setup_seconds'] <= profile['wall_seconds']
+
+
+def test_excel_count_precision():
+    from peanalyzer.gui.jade_tables import count_cell
+    assert count_cell('0') == 0
+    assert count_cell(None) is None
+    assert count_cell('9007199254740993') == '9007199254740993'
+    assert count_cell(9007199254740993) == '9007199254740993'

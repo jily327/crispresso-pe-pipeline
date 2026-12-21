@@ -6,6 +6,7 @@ import io
 import os
 from pathlib import Path
 import shutil
+import time
 import uuid
 
 import yaml
@@ -704,6 +705,7 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
             except Exception:
                 pass
     from peanalyzer.performance import Invocation
+    clock_start = time.monotonic(), time.process_time()
     invocation = None
     if force and not resume:
         raise WorkflowError('INVALID_FORCE','force requires resume')
@@ -767,11 +769,12 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
         atomic_json(owned(root,'workflow/plan.json'),plan)
         integrity.record('workflow/plan.json',plan)
         completed, identities = {}, {}
-        invocation = Invocation(workers, cache)
+        invocation = Invocation(workers, cache, clock_start=clock_start)
         invocation.workers = min(invocation.workers,len(plan.expected_samples))
         run_started = {}
         def observe_start(status, item):
-            run_started[item.stage_id]=utc()
+            if status == "RUNNING":
+                run_started[item.stage_id]=utc()
             observe(status,item)
         if invocation.limits:
             import warnings

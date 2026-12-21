@@ -185,6 +185,13 @@ def write_summary(root, view, plan, *, sample_order=None):
                 for i in range(1,10):
                     sheet.column_dimensions[get_column_letter(i)].width = 16 if i!=7 else 24
                 sheet.row_dimensions[1].height = 55
+                from openpyxl.worksheet.hyperlink import Hyperlink
+                for cell in sheet['K'][1:]:
+                    if cell.value:
+                        target = 'CRISPResso' if 'Individual observations available' in str(cell.value) else 'QC'
+                        cell.hyperlink = Hyperlink(ref=cell.coordinate,location=f"'{target}'!A1",tooltip=f"Open {target}")
+                        cell.font = Font(color='145A46',underline='single')
+                        sheet.row_dimensions[cell.row].height = min(180, 22*(1+len(str(cell.value))//34))
             if name=='Parameters':
                 sheet.column_dimensions['A'].width=54
                 sheet.column_dimensions['B'].width=95

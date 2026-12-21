@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { Run } from '../pages/Run';
+import { Run, sampleMinutes } from '../pages/Run';
 import { Review } from '../pages/SetupWizard';
 import type { JobView } from '../models/jobs';
 import type { PlanPreview } from '../models/setup';
@@ -76,4 +76,13 @@ it('does not render an old verification phase over a terminal failure',async()=>
   calls.api.mockImplementation(async(path:string)=>path.includes('/events?')?{items:[{sequence:1,status:'FINAL_VALIDATION',state:'RUNNING'}],next_sequence:1,has_more:false}:structuredClone(job));
   render(<Run jobId="opaque-job" onOpen={vi.fn()}/>);await screen.findByText('Final verification failed');
   expect(screen.queryByRole('heading',{name:'Final verification in progress'})).not.toBeInTheDocument();
+});
+
+it('estimates sample time only from sufficient completed work',()=>{
+  const events=['RUNNING','REUSED','COMPLETED','COMPLETED','COMPLETED'].map((status,i)=>({
+    status,stage_kind:'metrics',stage_id:'sample-'+i,timestamp:'2026-01-01T00:0'+i+':00Z'
+  }));
+  expect(sampleMinutes(events.slice(0,-1),3)).toBeNull();
+  expect(sampleMinutes(events,3)).toBe(4);
+  expect(sampleMinutes(events,0)).toBeNull();
 });

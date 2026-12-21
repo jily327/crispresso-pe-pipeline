@@ -59,3 +59,7 @@ python scripts/jade_benchmark.py "$HOME/jade-benchmark" --baseline "$HOME/jade-b
 ```
 
 Each run generates a synthetic four-sample two-copy fixture and compares scientific observations, counts, QC, statistics, routing and prepared reads, excluding presentation graphics and run-bound hashes. The harness stops on disagreements. For release testing run the complete regression suite using the installed wheel as in the repository CI.
+
+### Reading the benchmark and progress display
+
+The wall clock starts before input validation and the backend version check. For the installed Docker wrapper the version probe allows four minutes for container creation. Unmanaged probes retain the original one-minute timeout. The version requirement and image digest stay fixed. The setup time is part of the workflow total. Excel publication follows workflow verification and has its own time in jade-reporting.json. Add it only when comparing end-to-end exports. The sample-time estimate appears after at least three completed samples and thirty seconds of observed processing. Reused stages do not count as new work. Reporting and final verification are excluded.

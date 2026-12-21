@@ -6,6 +6,18 @@ import { Fields, Table } from '../components/Common';
 import type {RecoveryView} from '../models/recovery';
 import type { JobEvent, JobEvents, JobView } from '../models/jobs';
 
+// Estimate the remaining sample phase only. Reused work contributes no throughput.
+export function sampleMinutes(events: Pick<JobEvent,'stage_kind'|'stage_id'|'timestamp'|'status'>[], left:number) {
+  if(left<1)return null;
+  const metrics=events.filter(e=>e.stage_kind==='metrics'&&e.stage_id);
+  const started=metrics.find(e=>e.status==='RUNNING');
+  const completed=metrics.filter(e=>e.status==='COMPLETED');
+  if(!started||new Set(completed.map(e=>e.stage_id)).size<3)return null;
+  const elapsed=Date.parse(completed[completed.length-1].timestamp)-Date.parse(started.timestamp);
+  if(!Number.isFinite(elapsed)||elapsed<30000)return null;
+  return Math.ceil(elapsed/60000*left/completed.length);
+}
+
 export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>Promise<void>,onRecovery?:(view:RecoveryView)=>void}) {
   const [job,setJob]=useState<JobView|null>(null),[events,setEvents]=useState<JobEvent[]>([]),[error,setError]=useState('');
   const [desktopMessage,setDesktopMessage]=useState('');
@@ -27,14 +39,19 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>
     void poll();return()=>{active=false;clearTimeout(timer)};
   },[jobId]);
   const verifying=job?.state==='RUNNING'&&(events.some(e=>['FINAL_VALIDATION','VIEWER_VERIFICATION'].includes(e.status))||(job.total_stages>0&&job.finished_stages===job.total_stages));
+  const samples=job?.stages.filter(s=>s.kind==='metrics')??[];
+  const done=samples.filter(s=>['COMPLETED','REUSED','SKIPPED_SCIENTIFIC_GATE'].includes(s.status)).length;
+  const minutes=job?.state==='RUNNING'?sampleMinutes(events,samples.length-done):null;
+  const prepared=new Set(events.filter(e=>e.status==='METRICS_PREPARED').map(e=>e.stage_id));
+  const active=samples.filter(s=>s.status==='RUNNING'&&!prepared.has(s.stage_id));
   async function cancel(){setBusy(true);setConfirm(false);try{setJob(await api<JobView>(`jobs/${jobId}/cancel`,{}));setError('')}catch(e){setError(String(e))}finally{setBusy(false);cancelButton.current?.focus()}}
   return <main id="run-main" className="setup"><p className="eyebrow">RUN ANALYSIS</p><h1 ref={heading} tabIndex={-1}>{job?.analysis_name||'Connecting to analysis'}</h1>
     {error&&<p role="alert" className="error-panel">{error}</p>}
     {job&&<><p>Target {job.target_name} · {job.analysis_mode==='precise_edit'?'Precise Edit':'Indel / Nuclease'}</p>
       <p role="status" aria-live="polite"><strong>{job.state}</strong> · {job.finished_stages} / {job.total_stages} stages finished · Elapsed {job.elapsed_seconds} seconds</p>
       <progress aria-label="Workflow progress" value={job.finished_stages} max={job.total_stages}/>
-      <p>Samples complete {job.stages.filter(s=>s.kind==='metrics'&&['COMPLETED','REUSED'].includes(s.status)).length} / {job.stages.filter(s=>s.kind==='metrics').length} · Active sample workers {job.stages.filter(s=>s.kind==='metrics'&&s.status==='RUNNING').length}</p>
-
+      <p>Samples complete {done} / {samples.length} · Active sample workers {active.length}</p>
+      {minutes!==null&&<p>Estimated sample processing remaining · about {minutes} min, excluding reporting and final verification</p>}
       {verifying?<section aria-label="Final workspace verification"><h2>Final verification in progress</h2><p>Scientific analysis: {job.finished_stages} / {job.total_stages} stages complete · verifying completed workspace integrity. Results open only after verification succeeds.</p></section>:<p>Current stage: {job.stages.filter(s=>s.status==='RUNNING').map(s=>s.stage_id).join(', ')||job.current_stage_id||'No scientific stage active'}</p>}<p>Output: {job.output_proposal}</p>
       <dl className="identities"><dt>Job ID</dt><dd>{job.job_id}</dd><dt>Scientific identity SHA-256</dt><dd>{job.scientific_identity_sha256}</dd><dt>Plan identity SHA-256</dt><dd>{job.plan_identity_sha256}</dd><dt>Accepted execution specification SHA-256</dt><dd>{job.execution_spec_sha256}</dd></dl>
       {job.warnings.length>0&&<section aria-label="Accepted setup warnings"><h2>Setup warnings</h2><ul>{job.warnings.map((w,i)=><li key={i}>{w.code}: {w.message}</li>)}</ul></section>}

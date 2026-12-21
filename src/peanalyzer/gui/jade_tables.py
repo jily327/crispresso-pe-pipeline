@@ -18,6 +18,14 @@ def fraction(n, d):
     return n/d if d is not None and d>0 and n is not None and 0 <= n <= d else None
 
 
+def count_cell(value):
+    """Preserve counts longer than Excel's 15-digit numeric precision as text."""
+    if value is None:
+        return None
+    text = str(value)
+    return int(text) if text.isdecimal() and len(text)<=15 else text
+
+
 def individual(rows):
     """Reconstruct the unpooled native observation from reconciled integer fields."""
     groups = defaultdict(list)
@@ -109,11 +117,10 @@ def projection(view, plan, samples, definitions):
         row[9] = state(row[9],warnings)
         row[10] = ', '.join(warnings) or None
         for i in [7,8,11,12]:
-            if row[i] is not None and str(row[i]).isdigit() and len(str(row[i]))<=15:
-                row[i] = int(row[i])
+            row[i] = count_cell(row[i])
         if control:
             row.extend([control, row[6]-other.fraction if valid else None,
-                        'Descriptive only' if valid else 'Missing or incompatible control, role or population'])
+                        'Selected control' if sid==control else 'Descriptive only' if valid else 'Missing or incompatible control, role or population'])
         for warning in warnings:
             qc.append([sid,target,'All',metric,row[9],warning,
                        'Use separate reference results only.' if row[6] is None else 'Review QC before comparing samples.'])
@@ -143,7 +150,11 @@ def projection(view, plan, samples, definitions):
             orientation=native_reference(target)
             params.append([target.copy_name+' / orientation',orientation.orientation])
             matches=aligner().align(target.wt_sequence,target.prime_edited_sequence)
-            edits=intended_edits(target,matches[0]) if len(matches)==1 else None
+            try:
+                unique = len(matches)==1
+            except OverflowError:
+                unique = False
+            edits=intended_edits(target,matches[0]) if unique else None
             params.append([target.copy_name+' / intended edits (supplied WT, zero-based)',str(edits) if edits is not None else 'Ambiguous alignment'])
             for panel in view.scientific_panels:
                 if panel.method=='Effective CRISPResso window' and panel.population=='Target population · '+target.copy_name:
@@ -164,17 +175,24 @@ def projection(view, plan, samples, definitions):
     if not pe and 'Original CRISPResso2' in original:
         sheets['CRISPResso']=original['Original CRISPResso2']
     if pe:
+        for row in refs:
+            for column in (4,5,7):
+                row[column]=count_cell(row[column])
         sheets['CRISPResso']=([['Barcode','Target','Anchor run','Status','Prime-edited','Aligned','Native PE %',
                                'Unmodified PE','Unmodified PE %','Execution','Extraction','Recount','Runtime','Reasons'],*refs],{7,9})
         precise = [r[:12] for r in original['Independent measurements'][0] if r[0] is not None]
         for row in precise[1:]:
             row[9]=state(row[9])
+            for column in (4,5,6,8):
+                row[column]=count_cell(row[column])
         sheets['Precise PE']=(precise,{4,8})
     copies=[['Barcode','Target','Assigned copy','Metric','Status','Numerator','Denominator','Fraction','Reasons']]
     for o in view.observations:
         if o.copy_name:
             copies.append([o.sample_id,o.target,o.copy_name,o.metric_name,state(o.status),*values(o)[1:],values(o)[0],', '.join(o.reasons) or None])
     if len(copies)>1:
+        for row in copies[1:]:
+            row[5:7]=map(count_cell,row[5:7])
         sheets['Chromosome']=(copies,{8})
     if not pe and 'Nuclease summary' in original:
         sheets['Indel']=original['Nuclease summary']

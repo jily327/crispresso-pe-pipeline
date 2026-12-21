@@ -108,10 +108,11 @@ def publish(action):
 
 
 class Invocation:
-    def __init__(self, workers, cache):
+    def __init__(self, workers, cache, *, clock_start=None):
         self.workers, self.limits = capacity(workers)
         self.requested, self.cache = workers, cache
-        self.start, self.cpu = time.monotonic(), time.process_time()
+        self.start, self.cpu = clock_start or (time.monotonic(), time.process_time())
+        self.setup_seconds = time.monotonic() - self.start
         self.entries, self.times, self.pending = {}, {}, {}
         self.hits = self.misses = self.backend_failed = 0
         self.backend = self.supplement = 0.
@@ -153,7 +154,9 @@ class Invocation:
                 raise ValueError('Duplicate stage')
             def work(n=node):
                 observe('RUNNING', n)
-                return self.prepare(fn, n)
+                result = self.prepare(fn, n)
+                observe("METRICS_PREPARED", n)
+                return result
             self.pending[node.stage_id] = self.pool.submit(work)
 
     def receive(self, node):
@@ -170,7 +173,9 @@ class Invocation:
         cpu = time.process_time()-self.cpu
         stages = {k:sum(v for name,v in self.times.items() if name.split('::')[0]==k)
                   for k in ('demux','analysis','routing','metrics','statistics','report')}
-        return dict(wall_seconds=wall, cumulative_stage_seconds=stages, job_seconds=self.times,
+        return dict(wall_seconds=wall, setup_seconds=self.setup_seconds, cumulative_stage_seconds=stages,
+            wall_scope="workflow including validation and backend probe, excluding subsequent Excel export",
+            excel_timing_source="jade-reporting.json", job_seconds=self.times,
             backend_cumulative_seconds=self.backend, supplementary_seconds=self.supplement, supplementary_scope="prepared exact products, evidence and observability (cumulative)",
             host_python=dict(cpu_seconds=cpu, cpu_percent=100*cpu/wall,
                              process_peak_rss_kib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss),
