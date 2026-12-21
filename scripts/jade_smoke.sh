@@ -11,6 +11,6 @@ if [[ "${1:-}" == --docker ]]; then
   peanalyzer-crispresso --version
   output=$(mktemp -d "$HOME/jade-smoke.XXXXXXXX")
   echo "Synthetic results: $output"
-  python scripts/jade_benchmark.py "$output" --workers 2 --cache on
-  jade export-excel --output "$output/1.2.0-w2-cache1/workflow"
+  python scripts/jade_benchmark.py "$output" --samples 4 --workers 2 --cache on --repeats 1
+  jade export-excel --output "$output"/JADE-A-*/01-strict-w2-cache1/workflow
 fi
