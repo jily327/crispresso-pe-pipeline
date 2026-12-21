@@ -6,7 +6,6 @@ never an input to scientific validation or to permission to stop a container.
 import json
 import os
 import stat
-import threading
 import time
 
 FD_ENV = 'JADE_STATS_FD'
@@ -14,8 +13,6 @@ FD_ENV = 'JADE_STATS_FD'
 
 class Monitor:
     def __init__(self):
-        self.samples = []
-        self.done = threading.Event()
         self.fd = None
         self.created = None
         self.start = time.monotonic()
@@ -27,44 +24,24 @@ class Monitor:
         except (KeyError, ValueError, OSError):
             pass
 
-    def watch(self, docker, record, check):
+    def attached(self):
         self.created = time.monotonic()
-        if self.fd is None:
-            return
-        def sample():
-            try:
-                state = check(docker, record)
-                if state.get('id') != record['id']:
-                    return
-                uri = '/containers/'+record['id']+'/stats?stream=false&one-shot=true'
-                while not self.done.wait(1):
-                    _, data = docker.request('GET', uri, timeout=2)
-                    if data.get('id') != record['id']:
-                        return
-                    cpu = data.get('cpu_stats',{}).get('cpu_usage',{}).get('total_usage')
-                    memory = data.get('memory_stats',{}).get('usage')
-                    if not (type(cpu) is int and cpu > 0):
-                        cpu = None
-                    if not (type(memory) is int and memory > 0):
-                        memory = None
-                    if cpu or memory:
-                        self.samples.append([time.monotonic(),cpu,memory])
-                        if len(self.samples)>4096:
-                            # Bound the series, retaining its peak memory and latest CPU.
-                            self.samples = [max(self.samples,key=lambda row:row[2] or 0),self.samples[-1]]
-            except Exception:
-                return
-        try:
-            threading.Thread(target=sample, daemon=True).start()
-        except RuntimeError:
-            pass
 
-    def finish(self):
-        self.done.set()
+    def finish(self, control):
+        if self.fd is None or self.created is None:
+            return
+        record=dict(samples=[],create=self.created-self.start,attach=time.monotonic()-self.created)
         try:
-            if self.fd is not None and self.created is not None:
-                os.write(self.fd,json.dumps(dict(samples=list(self.samples),
-                    create=self.created-self.start,attach=time.monotonic()-self.created)).encode())
+            with (control/'usage.json').open('rb') as stream:
+                data=json.loads(stream.read(524288))
+            if type(data.get('samples')) is list:
+                candidate=dict(record,samples=data['samples'],peak=data.get('peak'))
+                summary([candidate])
+                record=candidate
+        except Exception:
+            pass
+        try:
+            os.write(self.fd,json.dumps(record).encode())
         except Exception:
             pass
 
@@ -73,6 +50,8 @@ def summary(records):
     """A sampled lower bound, never a sum of non-concurrent individual peaks."""
     cpu, mem, buckets = [], [], {}
     for record in records:
+        if type(record.get('peak')) is int and record['peak']>0:
+            mem.append(record['peak'])
         times = [row[1] for row in record['samples'] if row[1]]
         if times:
             cpu.append(max(times))
@@ -89,6 +68,7 @@ def summary(records):
         docker_timed_jobs=len(records), docker_cpu_observed_jobs=len(cpu),
         docker_create_seconds=sum(r['create'] for r in records) if records else None,
         docker_attached_seconds=sum(r['attach'] for r in records) if records else None,
-        docker_scope='Own guarded jobs only, excluding probe. Docker stats sampled about once per second. '
-            'CPU sums last available cumulative counters. Memory is maximum usage per container and '
-            'maximum of sums in one-second buckets. Short jobs or late peaks can be missed.')
+        docker_scope='Guarded jobs only, excluding version probe. Linux getrusage inside each container '
+            'measures backend and reaped descendants, excluding the daemon, guard and filesystem cache. '
+            'CPU is user plus system time. Peak is the largest individual process RSS. Aggregate memory '
+            'is the maximum one-second sum of sampled main backend RSS, not a whole-container total.')

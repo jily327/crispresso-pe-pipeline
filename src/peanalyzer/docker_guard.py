@@ -48,9 +48,40 @@ def stop_backend(process):
         process.wait()
 
 
+def sample_rss(pid, samples):
+    # Docker stats can expose shared hierarchy counters under rootless Docker.
+    # Observe only our own live child. No cgroup, sibling or daemon enumeration.
+    try:
+        now=time.monotonic()
+        if samples and now-samples[-1][0]<0.5:
+            return
+        for line in Path('/proc',str(pid),'status').read_text().splitlines():
+            if line.startswith('VmRSS:'):
+                value=int(line.split()[1])*1024
+                if value>0:
+                    samples.append([now,None,value])
+                    if len(samples)>4096:
+                        samples[:]=[max(samples,key=lambda row:row[2]),samples[-1]]
+                break
+    except Exception:
+        pass
+
+
+def save_usage(control,samples):
+    try:
+        import resource
+        usage=resource.getrusage(resource.RUSAGE_CHILDREN)
+        cpu=int((usage.ru_utime+usage.ru_stime)*1e9)
+        samples.append([time.monotonic(),cpu or None,None])
+        save(control/'usage.json',dict(samples=samples,peak=usage.ru_maxrss*1024 or None))
+    except Exception:
+        pass
+
+
 def main(control):
     control=Path(control)
     request=json.loads((control/'request.json').read_text())
+    samples=[]
     leases=request['leases'];process=None;cancelled=False;reason='backend_exit'
     def cancel(sig,frame):
         nonlocal cancelled
@@ -70,12 +101,16 @@ def main(control):
                 reason='OWNER_LOST' if not cancelled else 'SIGNAL'
                 stop_backend(process)
                 return 143
+            if request.get('measure'):
+                sample_rss(process.pid,samples)
             time.sleep(.05)
         return process.returncode if process.returncode>=0 else 128-process.returncode
     finally:
         stop_backend(process)
         # A record is evidence, not the host supervisor's termination authority.
         # The host independently queries the daemon before acknowledging cleanup.
+        if request.get('measure') and process is not None:
+            save_usage(control,samples)
         save(control/'finished.json',dict(reason=reason,backend_returncode=process.returncode if process else None))
 
 

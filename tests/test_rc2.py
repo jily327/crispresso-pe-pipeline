@@ -231,3 +231,25 @@ def test_jade_empty_control_keeps_scope(tmp_path,exact,chromosome):
     result=json.loads((options['output']/'metrics/bc001/T1/result.json').read_text())
     m=result['target_metrics']['total_precise_pe']
     assert m['status']==('NOT_ASSESSABLE' if exact else 'NOT_RUN')
+
+
+def test_private_guard_usage_and_unavailable_metadata(tmp_path,monkeypatch):
+    from peanalyzer import docker_guard as guard
+    from peanalyzer.telemetry import Monitor,FD_ENV,summary
+    import tempfile,sys,subprocess,os
+    samples=[]
+    guard.sample_rss(os.getpid(),samples)
+    assert samples and samples[0][2]>0
+    subprocess.run([sys.executable,'-c','pass'],check=True)
+    guard.save_usage(tmp_path,samples)
+    for missing in (False,True):
+        with tempfile.TemporaryFile() as stream:
+            monkeypatch.setenv(FD_ENV,str(stream.fileno()))
+            monitor=Monitor()
+            monitor.attached()
+            monitor.finish(tmp_path/'missing' if missing else tmp_path)
+            stream.seek(0)
+            stats=summary([json.load(stream)])
+            assert (stats['docker_cpu_seconds'] is None)==missing
+            assert (stats['docker_peak_memory_bytes'] is None)==missing
+            assert stats['docker_timed_jobs']==1
