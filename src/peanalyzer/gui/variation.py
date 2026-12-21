@@ -7,6 +7,11 @@ from peanalyzer.workflow_storage import owned, sha
 from .scientific_projection import panel
 
 
+LIMITATION = ('Full-length exact concordance with supplied intended references only. '
+              'A match does not establish chromosome origin. A mismatch does not establish an editing byproduct. '
+              'Partial alignments and complex changes may be unassessable. Native counts are unchanged.')
+
+
 def classify(query, current, peers):
     if not peers or not query or len(query)!=len(current) or set(query)-set('ACGT'):
         return 'Not assessable'
@@ -51,4 +56,4 @@ def variations(root, targets, runs, read):
             counts.clear()
         yield panel(run.sample_id,run.target,'Reference variation',run.run_id,
                     'ASSESSED' if counts else 'NOT_ASSESSABLE',source,evidence=dict(counts),
-                    definition='Prime-edited assignments, full-length sequence concordance with other supplied intended products. No origin or causal inference.')
+                    definition=LIMITATION)

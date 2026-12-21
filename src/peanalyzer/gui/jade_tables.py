@@ -55,13 +55,102 @@ def individual(rows):
                first.extraction_status,first.recount_status,first.runtime_identity_status,', '.join(reasons) or None]
 
 
+
+def reference_rows(plan, rows, observations):
+    """One presentation for both GUI and Excel. Never certify an aggregate here."""
+    from peanalyzer.pe_reference import native_reference
+    opts = plan.normalized_options['jade']
+    groups = {(r[0],r[1],r[2]): r for r in individual(rows)}
+    errors = {t.copy_name:native_reference(t).error for t in plan.targets}
+    reasons = defaultdict(set)
+    for o in observations:
+        reasons[o.sample_id,o.target].update(o.reasons)
+    for sample in plan.samples:
+        for target in plan.targets:
+            key = (sample['barcode_id'],target.target_name,'comparator/'+target.copy_name)
+            error = errors[target.copy_name]
+            row = groups.setdefault(key,[*key,'NOT_RUN',None,None,None,None,None,'NOT_RUN',
+                                         'NOT_RUN','NOT_RUN',None,'NO_EXECUTION_RECORD'])
+            if error and row[3]=='NOT_RUN':
+                row[-1]=error
+    by_target=defaultdict(list)
+    for row in groups.values():
+        by_target[row[0],row[1]].append(row)
+    for key, anchors in by_target.items():
+        active = []
+        codes = reasons[key]
+        if any(errors.values()):
+            active.append(('extension_policy','REFERENCE_INCOMPATIBLE'))
+        if (len({tuple(r[4:6]) for r in anchors if r[6] is not None})>1
+                or 'ANCHOR_DEPENDENT_NATIVE_RESULT' in codes):
+            active.append(('consistency_policy','ANCHOR_DEPENDENT_RESULT'))
+        if any(c.startswith(('NONUNIQUE_', 'AMBIGUOUS_REFERENCE','MIXED_REFERENCE_STRANDS')) for c in codes):
+            active.append(('ambiguity_policy','REFERENCE_ALIGNMENT_AMBIGUOUS'))
+        for row in anchors:
+            if row[6] is None:
+                continue
+            flags = set(row[-1].split(', ') if row[-1] else [])
+            if row[12] != 'VERIFIED':
+                flags.add('UNQUALIFIED_RUNTIME')
+            flags.update(code for _,code in active)
+            if any(opts.get(k)=='strict' for k,_ in active):
+                # Raw integers, execution, extraction, recount and original files remain visible.
+                row[3],row[6],row[8]='BLOCKED',None,None
+                flags.add('INDIVIDUAL_PERCENTAGE_WITHHELD')
+            elif flags:
+                row[3]='WARNING'
+            row[-1]=', '.join(sorted(flags)) or None
+    return [groups[k] for k in sorted(groups)]
+
+
+def effective_window(view, observation):
+    from .summary_tables import window_text
+    if view.mode=='indel_nuclease':
+        return window_text(view,observation.sample_id,observation.target)
+    windows=[]
+    for panel in view.scientific_panels:
+        if (panel.method=='Effective CRISPResso window' and panel.population.startswith('Target population · ')
+                and panel.sample_id==observation.sample_id and panel.target==observation.target):
+            fields={f.name:f.value for f in panel.evidence}
+            coords=fields.get('original_wt_positions')
+            if not coords or coords in ('null','[]'):
+                return None
+            windows.append((panel.population,fields.get('coordinate_system'),coords))
+    return sorted(windows) or None
+
+
+def difference(primary, controls, barcode, window):
+    """Select one explicit control by barcode. No pooling, substitution or clipping."""
+    matches=[o for o in controls if o.sample_id==barcode]
+    if not matches:
+        return None,'CONTROL_MISSING'
+    if len(matches)!=1:
+        return None,'CONTROL_AMBIGUOUS'
+    other=matches[0]
+    if primary is None or primary.sample_role!='experimental' or other.sample_role!='biological_negative_control':
+        return None,'CONTROL_ROLE_MISMATCH'
+    if (primary.target,primary.metric_name,primary.definition)!=(other.target,other.metric_name,other.definition):
+        return None,'CONTROL_DEFINITION_MISMATCH'
+    for o in (primary,other):
+        if (o.population_scope!='target_all_prepared' or o.copy_name is not None or o.routing_conditioned
+                or o.policy_id is not None):
+            return None,'CONTROL_POPULATION_MISMATCH'
+        if (o.status!='REPORTABLE' or o.fraction is None or o.numerator is None or o.denominator is None
+                or fraction(int(o.numerator),int(o.denominator)) is None):
+            return None,'CONTROL_OR_SAMPLE_UNAVAILABLE'
+    current=window(primary)
+    if not current or current!=window(other):
+        return None,'CONTROL_WINDOW_MISMATCH'
+    return primary.fraction-other.fraction,None
+
+
 def projection(view, plan, samples, definitions):
     original = tables(view, samples, definitions)
     opts = getattr(plan,'normalized_options',{}).get('jade')
     if not opts:
         return original
     pe = view.mode=='precise_edit'
-    refs = list(individual(view.measurement_rows))
+    refs = reference_rows(plan,view.measurement_rows,view.observations) if pe else []
     summary, _ = original.pop('Summary')
     original.pop('Definitions')
     summary[0] = list(summary[0])
@@ -70,16 +159,6 @@ def projection(view, plan, samples, definitions):
     if pe:
         summary[0].append('Unmodified PE reads')
     qc = [['Sample','Target','Reference','Measurement','Status','Reason code','Interpretation']]
-    if pe:
-        for sample in samples:
-            sid = sample['barcode_id']
-            for target in plan.targets:
-                key=[sid,target.target_name,'comparator/'+target.copy_name]
-                if not any(r[:3]==key for r in refs):
-                    from peanalyzer.pe_reference import native_reference
-                    reason=native_reference(target).error or 'NO_EXECUTION_RECORD'
-                    refs.append([*key,'NOT_RUN',None,None,None,None,None,'NOT_RUN','NOT_RUN','NOT_RUN',None,reason])
-        refs.sort(key=lambda row:row[:3])
     control = opts.get('background_control')
     if control:
         summary[0].extend(['Control barcode','Raw minus control','Correction status'])
@@ -96,6 +175,8 @@ def projection(view, plan, samples, definitions):
         anchors = [r for r in refs if r[:2]==[sid,target]]
         if pe:
             candidates = {r[8] for r in anchors}
+            if any('INDIVIDUAL_PERCENTAGE_WITHHELD' in (r[-1] or '') for r in anchors):
+                warnings.append('Individual percentages withheld. Raw counts in CRISPResso.')
             extra = next(iter(candidates)) if row[6] is not None and len(candidates)==1 and len(anchors)==len(plan.targets) and all(r[4:6]==[int(row[7]),int(row[8])] for r in anchors) else None
             if len({tuple(r[4:6]) for r in anchors if r[6] is not None})>1:
                 warnings.append('ANCHOR_DEPENDENT_RESULT')
@@ -108,19 +189,16 @@ def projection(view, plan, samples, definitions):
         if pe:
             row.append(anchors[0][7] if anchors and extra is not None else None)
         if control:
-            other = observed.get((control,target,metric))
-            valid = (other and primary and primary.sample_role=='experimental'
-                     and other.sample_role=='biological_negative_control' and other.target==primary.target
-                     and other.definition==primary.definition and row[6] is not None and values(other)[0] is not None)
-            if not valid and sid!=control:
-                warnings.append('INCOMPATIBLE_OR_MISSING_CONTROL')
+            controls=[v for (_,_,key),v in observed.items() if key==metric]
+            corrected,issue=difference(primary,controls,control,lambda o: effective_window(view,o))
+            if sid!=control and issue:
+                warnings.append(issue)
         row[9] = state(row[9],warnings)
         row[10] = ', '.join(warnings) or None
         for i in [7,8,11,12]:
             row[i] = count_cell(row[i])
         if control:
-            row.extend([control, row[6]-other.fraction if valid else None,
-                        'Selected control' if sid==control else 'Descriptive only' if valid else 'Missing or incompatible control, role or population'])
+            row.extend([control,corrected,'Selected control' if sid==control else issue or 'Descriptive only'])
         for warning in warnings:
             qc.append([sid,target,'All',metric,row[9],warning,
                        'Use separate reference results only.' if row[6] is None else 'Review QC before comparing samples.'])
@@ -129,7 +207,7 @@ def projection(view, plan, samples, definitions):
             'FAILED':'Backend execution or extraction failed. No numeric interpretation.',
             'NOT_RUN':'The anchor did not run. Inspect reference compatibility and input depth.',
             'NOT_ASSESSABLE':'No assessable aligned reads.',
-            'BLOCKED':'Inconsistent or missing counts. No certified percentage.'
+            'BLOCKED':('Strict policy withholds this percentage. Raw counts remain available.' if 'INDIVIDUAL_PERCENTAGE_WITHHELD' in (r[-1] or '') else 'Inconsistent or missing counts. No certified percentage.')
         }.get(r[3],'All prepared pairs, separate run. No chromosome attribution.')
         qc.append([r[0],r[1],r[2],metric,r[3],r[-1],impact])
     for panel in view.scientific_panels:
@@ -205,6 +283,13 @@ def projection(view, plan, samples, definitions):
     if len(variation)>1:
         sheets['Reference variation']=(variation,set())
     definitions[0]=('JADE version',plan.software_identity.pipeline_version)
+    if opts.get('scope_version')==2:
+        from .variation import LIMITATION
+        definitions[2]=('Analysis type',view.mode)
+        definitions[8]=('JADE analysis mode',opts['mode'].title())
+        definitions.extend([('Reference concordance',LIMITATION),
+            ('Not requested','NOT_RUN means the measurement was not requested or execution did not start. Check the reason.'),
+            ('Exact PE requested',str(opts['exact'])),('Chromosome analysis requested',str(opts['chromosome']))])
     definitions.extend([('Individual runs','Each anchor uses all prepared pairs. Never sum, average or infer chromosome origin.'),
                         ('Unmodified PE','Unmodified Prime-edited reads inside the effective window / aligned reads.'),
                         ('Background','Optional unbounded raw minus matched biological negative control. Descriptive only. No uncertainty adjustment.'),

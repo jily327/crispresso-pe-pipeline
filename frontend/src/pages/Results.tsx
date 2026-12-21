@@ -19,7 +19,9 @@ function Nuclease({ detail }: { detail: NucleaseDetail }) {
 }
 export function Overview(p: Props) {
   const jade=JSON.parse(p.view.provenance?.find(f=>f.name==='jade')?.value||'null');
-  const isStandardPE = p.view.mode === 'precise_edit' && p.view.analysis_profile === 'standard';
+  const isStandardPE = p.view.mode === 'precise_edit' && (jade?!jade.exact:p.view.analysis_profile === 'standard');
+  type Row={sample:string,run:string,status:string,numerator:string|null,denominator:string|null,percentage:string|null,execution:string,qc:string|null};
+  const anchors:Row[]=JSON.parse(p.view.provenance?.find(f=>f.name==='individual_references')?.value||'[]');
   const primary = p.view.mode === 'precise_edit' ? 'target_crispresso_native_pe' : 'indel_fraction';
   const targetRows = p.view.observations.filter(o=>!o.routing_conditioned && o.copy_name===null && o.policy_id==null);
   const mainSeries = new Set(targetRows.filter(o=>o.metric_name===primary).map(o=>o.series_id));
@@ -38,21 +40,23 @@ export function Overview(p: Props) {
     {!rows.length && <p className="callout">Missing primary result</p>}
     {!!warnings.length && <p className="callout">Check qualification and QC · {warnings.join(' · ')}</p>}
     <div className="metric-grid">{rows.map(o => <MetricCard key={o.observation_id} row={o} onDownload={p.onDownload}/>)}</div>
-    {catalog.some(r=>r.native_execution_id?.startsWith('comparator/')) &&
-      <Table caption="Individual reference runs · all prepared pairs, never pooled" headers={['Anchor','Assigned reads','Aligned reads','Status','QC']}>
-        {catalog.filter(r=>r.measurement==='Native execution and reconciliation' && r.native_execution_id?.startsWith('comparator/')).map(r=>{
-          const same=catalog.filter(v=>v.native_execution_id===r.native_execution_id);
-          const valid=r.extraction_status==='PASS'&&r.recount_status==='PASS';
-          return <tr key={r.native_execution_id}><th>{r.native_execution_id}</th><td>{valid?same.find(v=>v.reference==='Prime-edited'&&v.measurement==='Reads_aligned')?.integer_count??'—':'—'}</td>
-            <td>{valid?same.find(v=>v.measurement==='aligned_reads')?.integer_count??'—':'—'}</td><td>{r.execution_status}</td><td>{r.reasons.join(', ')||r.runtime_identity_status}</td></tr>})}
-      </Table>}
+    {anchors.length>0&&<>
+      <p>Each anchor uses all prepared pairs. These are separate observations. Never sum, average or interpret them as chromosome assignments.</p>
+      <Table caption="Individual reference runs · all prepared pairs, never pooled" headers={['Reference','Numerator','Denominator','Native %','Status','Execution','QC']}>
+        {anchors.filter(r=>r.sample===p.sample).map(r=><tr key={r.run}>
+          <th>{r.run}</th><td>{r.numerator??'—'}</td><td>{r.denominator??'—'}</td>
+          <td>{r.percentage??'—'}</td><td><Status value={r.status}/></td><td>{r.execution}</td><td>{r.qc??'—'}</td>
+        </tr>)}
+      </Table>
+      {anchors.filter(r=>r.sample===p.sample).length>1&&<p>Full-length exact concordance is supplementary. A match does not establish chromosome origin. A mismatch does not establish an editing byproduct. Partial alignments and complex changes may be unassessable. Native counts are unchanged.</p>}
+    </>}
     <Groups groups={p.view.groups.filter(g => mainSeries.has(g.series_id))}/>
-    {isStandardPE && <p className="callout">{jade?'Direct native analysis. ':'Standard — CRISPResso2-based analysis. '}Independent Exact PE % · Not requested</p>}
+    {isStandardPE && <p className="callout">{jade?'NOT_RUN · ':'Standard — CRISPResso2-based analysis. '}Independent Exact PE % · Not requested</p>}
     {!isStandardPE && !!extra.length && <section aria-label="Supplementary independent measurements">
       <p className="callout">Supplementary only. Exact intended PE and the CRISPResso Prime-edited reference fraction describe different populations and denominators. Neither metric is a lower bound for the other.</p>
       {extra.map(o => <MetricCard key={o.observation_id} row={o} onDownload={p.onDownload}/>)}
     </section>}
-    <MeasurementCatalog rows={catalog} runs={(p.view.native_runs||[]).filter(v=>v.sample_id===p.sample)} onDownload={p.onDownload} standardProfile={p.view.analysis_profile==='standard'}/>
+    <MeasurementCatalog rows={catalog} runs={(p.view.native_runs||[]).filter(v=>v.sample_id===p.sample)} onDownload={p.onDownload} standardProfile={isStandardPE}/>
     {detail && <Nuclease detail={detail}/>}
     <ScientificResults panels={(p.view.scientific_panels||[]).filter(v=>v.sample_id===p.sample)} onDownload={p.onDownload}/></>;
 }
@@ -63,7 +67,8 @@ function Alleles(p: Props) {
 }
 function PrimaryPESamples(p:Props & {query:string;status:string}) {
   // Join stored observations by biological sample and target. Never derive a fraction.
-  const isStandard = p.view.analysis_profile === 'standard';
+  const jade=JSON.parse(p.view.provenance?.find(f=>f.name==='jade')?.value||'null');
+  const isStandard = jade?!jade.exact:p.view.analysis_profile === 'standard';
   const allPrimary=p.view.observations.filter(o=>!o.routing_conditioned&&o.copy_name===null&&['total_precise_pe','target_crispresso_native_pe'].includes(o.metric_name));
   const primary=allPrimary.filter(o=>o.biological_eligible!==false);
   const qcControls=allPrimary.filter(o=>o.biological_eligible===false);

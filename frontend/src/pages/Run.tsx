@@ -1,3 +1,4 @@
+import {policySummary} from '../components/PolicyDetails';
 import {ExportIntegrity} from '../components/ExportIntegrity';
 import { useEffect, useRef, useState } from 'react';
 import {OpenOutput} from '../components/OpenOutput';
@@ -39,6 +40,7 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>
     void poll();return()=>{active=false;clearTimeout(timer)};
   },[jobId]);
   const verifying=job?.state==='RUNNING'&&(events.some(e=>['FINAL_VALIDATION','VIEWER_VERIFICATION'].includes(e.status))||(job.total_stages>0&&job.finished_stages===job.total_stages));
+  const policy=job?.input_metadata.find(f=>f.name==='jade');
   const samples=job?.stages.filter(s=>s.kind==='metrics')??[];
   const done=samples.filter(s=>['COMPLETED','REUSED','SKIPPED_SCIENTIFIC_GATE'].includes(s.status)).length;
   const minutes=job?.state==='RUNNING'?sampleMinutes(events,samples.length-done):null;
@@ -49,6 +51,7 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>
     {error&&<p role="alert" className="error-panel">{error}</p>}
     {job&&<><p>Target {job.target_name} · {job.analysis_mode==='precise_edit'?'Precise Edit':'Indel / Nuclease'}</p>
       <p role="status" aria-live="polite"><strong>{job.state}</strong> · {job.finished_stages} / {job.total_stages} stages finished · Elapsed {job.elapsed_seconds} seconds</p>
+      {policy&&<p>{policySummary(JSON.parse(policy.value!),job.analysis_mode==='precise_edit')}</p>}
       <progress aria-label="Workflow progress" value={job.finished_stages} max={job.total_stages}/>
       <p>Samples complete {done} / {samples.length} · Active sample workers {active.length}</p>
       {minutes!==null&&<p>Estimated sample processing remaining · about {minutes} min, excluding reporting and final verification</p>}

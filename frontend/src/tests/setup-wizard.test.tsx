@@ -5,7 +5,7 @@ import { SetupWizard, TargetAnnotations, Review } from '../pages/SetupWizard';
 import type { DraftView, DraftValidation, PlanPreview } from '../models/setup';
 const calls=vi.hoisted(()=>({api:vi.fn()}));
 vi.mock('../api/client',()=>({api:calls.api,ViewerFailure:class extends Error{}}));
-const empty:DraftView={draft_id:'opaque',revision:0,validation:null,content:{analysis_name:'',input_mode:'run',r1:null,r2:null,demux:null,samples:[],analysis_mode:null,analysis_profile:null,qc_mode:null,workers:2,cache:true,chromosome:null,exact:null,auto_orientation:true,depth_warning:true,background_control:null,targets:[],library_profile:'qi_hitom_v1',trim_r1:'',trim_r2:'',min_analyzable_reads:'1000',output_root:null,workspace_name:''}};
+const empty:DraftView={draft_id:'opaque',revision:0,validation:null,content:{analysis_name:'',input_mode:'run',r1:null,r2:null,demux:null,samples:[],analysis_mode:null,analysis_profile:null,qc_mode:null,workers:2,cache:true,chromosome:null,exact:null,auto_orientation:true,depth_warning:true,extension_policy:null,consistency_policy:null,ambiguity_policy:null,background_control:null,targets:[],library_profile:'qi_hitom_v1',trim_r1:'',trim_r2:'',min_analyzable_reads:'1000',output_root:null,workspace_name:''}};
 const preview:PlanPreview={preview_contract:'analysis-plan-preview-v1',executable:false,analysis_name:'Backend study',analysis_mode:'indel_nuclease',analysis_profile:'advanced',source_mode:'run',sample_count:'7',sample_ids:['backend-sample'],samples:[{name:'biological design',value:'Authoritative metadata'}],inputs:[],target_name:'backend-target',copy_count:'1',targets:[{target_name:'backend-target',copy_name:'single',wt_sequence:'ACGT',intended_sequence:null,annotation:[{name:'selected_window',value:'"W1"'},{name:'coordinates',value:'"31-32_39-40"'}],scientific_configuration:[{name:'ignore_substitutions',value:'false'}],configuration_notes:['Current insertion semantics require both anchors.']}],configuration:[],stages:[],output_proposal:null,scientific_identity_sha256:'scientific-digest',plan_identity_sha256:'plan-digest',backend_identity:[],deferred:['Scientific execution']};
 let current:DraftView;
 beforeEach(()=>{current=structuredClone(empty);calls.api.mockReset();vi.spyOn(window,'confirm').mockReturnValue(true);calls.api.mockImplementation(async(path:string,body?:any,method?:string)=>{
@@ -74,4 +74,25 @@ it('defaults to standard, keeps advanced options collapsed and submits explicit 
   await user.click(screen.getByRole('button',{name:'4. Configuration'}));
   await user.click(screen.getByRole('button',{name:'Validate & Review'}));
   await waitFor(()=>expect(current.content).toMatchObject({qc_mode:'direct',workers:4,exact:true,analysis_profile:null}));
+});
+
+it('shows effective settings and restores recommended defaults without losing input',async()=>{
+  const user=await ready();
+  await user.type(screen.getByLabelText('Analysis name'),'Retained');
+  await user.click(screen.getByRole('button',{name:'2. Mode'}));
+  await user.click(screen.getByRole('radio',{name:/Precise Edit/}));
+  await user.click(screen.getByText('Advanced settings'));
+  expect(screen.getByLabelText(/FASTQ integrity/)).toBeDisabled();
+  await user.click(screen.getByLabelText('Independent Exact PE'));
+  expect(screen.getByText(/Chromosome analysis ON · Independent Exact PE OFF/)).toBeVisible();
+  for(const label of ['PegRNA extension mismatch','Cross-reference inconsistency','Reference alignment ambiguity']){
+    const rule=screen.getByRole('combobox',{name:label});
+    await user.selectOptions(rule,'strict');
+    expect(rule).toHaveValue('strict');
+  }
+  await user.selectOptions(screen.getByRole('combobox',{name:'Analysis mode'}),'strict');
+  expect(screen.getByLabelText('Independent Exact PE')).toBeDisabled();
+  await user.click(screen.getByRole('button',{name:'Restore recommended defaults'}));
+  expect(screen.getByText(/JADE Standard .*Chromosome analysis ON · Independent Exact PE ON/)).toBeVisible();
+  expect(screen.getByRole('combobox',{name:'PegRNA extension mismatch'})).toHaveValue('preserve');
 });

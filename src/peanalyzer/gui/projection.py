@@ -236,6 +236,14 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
         limitations=manifest.limitations,statistics_source_sha256=manifest.statistics_result.sha256,report_manifest_sha256=manifest.report_manifest.sha256))
     if 'jade' in plan.normalized_options:
         provenance.extend(fields({'jade':plan.normalized_options['jade']}))
+        if mode=='precise_edit':
+            from .jade_tables import reference_rows
+            anchors = reference_rows(plan,measurement_rows,observations)
+            provenance.extend(fields({'individual_references':[
+                dict(sample=r[0],target=r[1],run=r[2],status=r[3],
+                     numerator=str(r[4]) if r[4] is not None else None,
+                     denominator=str(r[5]) if r[5] is not None else None,
+                     percentage=percentage(r[6]),execution=r[9],qc=r[-1]) for r in anchors]}))
     native = False
     for source in sources.values():
         if source.name.startswith('metrics/') and source.name.endswith('/CRISPResso2_info.json'):
