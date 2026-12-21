@@ -30,7 +30,7 @@ fi
 cd "$HOME"
 env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH docker --host=unix:///var/run/docker.sock info >/dev/null
 "$core_command" --version >/dev/null
-printf 'Starting PEAnalyzer %s\n' "$package_version"
+printf 'Starting JADE %s\n' "$package_version"
 printf 'Analysis library: %s\n' "$library_root"
 
 # Keep the token-bearing URL in a private, unique log instead of using a static file.
@@ -57,7 +57,7 @@ for ((attempt=0; attempt<150; attempt++)); do
     break
   fi
   if ! kill -0 "$server_pid" 2>/dev/null; then
-    echo 'ERROR: PEAnalyzer exited before publishing its local URL.' >&2
+    echo 'ERROR: JADE exited before publishing its local URL.' >&2
     wait "$server_pid"
     exit $?
   fi
@@ -65,7 +65,7 @@ for ((attempt=0; attempt<150; attempt++)); do
 done
 
 if [[ -n "$url" ]]; then
-  printf 'PEAnalyzer local URL: %s\n' "$url"
+  printf 'JADE local URL: %s\n' "$url"
   if command -v powershell.exe >/dev/null 2>&1; then
     # The URL is server-generated: localhost + port + URL-safe hash token only.
     # Start-Process uses the Windows default URL handler (no shell execution).

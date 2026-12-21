@@ -20,7 +20,7 @@ it('displays authoritative counts, stages, warnings and identities without perce
   expect(screen.getByText(/7 \/ 19 stages finished/)).toBeVisible();expect(screen.getByText(/123.4 seconds/)).toBeVisible();
   expect(screen.getByText('SKIPPED_SCIENTIFIC_GATE')).toBeVisible();expect(screen.getByText('BACKEND_REASON')).toBeVisible();
   expect(screen.getByText(/Copy family remains blocked/)).toBeVisible();expect(screen.getByText('science')).toBeVisible();
-  expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();expect(document.body.textContent).not.toContain('%');
+  expect(screen.getByRole('progressbar')).toHaveAttribute('value','7');expect(screen.getByRole('progressbar')).toHaveAttribute('max','19');expect(document.body.textContent).not.toContain('%');
   expect(calls.api.mock.calls.every(([path,body])=>path.startsWith('jobs/opaque-job')&&body===undefined)).toBe(true);
 });
 it('requires deliberate cancellation confirmation and submits no process or scientific parameters',async()=>{

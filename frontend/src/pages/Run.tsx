@@ -32,6 +32,9 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>
     {error&&<p role="alert" className="error-panel">{error}</p>}
     {job&&<><p>Target {job.target_name} · {job.analysis_mode==='precise_edit'?'Precise Edit':'Indel / Nuclease'}</p>
       <p role="status" aria-live="polite"><strong>{job.state}</strong> · {job.finished_stages} / {job.total_stages} stages finished · Elapsed {job.elapsed_seconds} seconds</p>
+      <progress aria-label="Workflow progress" value={job.finished_stages} max={job.total_stages}/>
+      <p>Samples complete {job.stages.filter(s=>s.kind==='metrics'&&['COMPLETED','REUSED'].includes(s.status)).length} / {job.stages.filter(s=>s.kind==='metrics').length} · Active sample workers {job.stages.filter(s=>s.kind==='metrics'&&s.status==='RUNNING').length}</p>
+      <p>Current stage · {job.stages.filter(s=>s.status==='RUNNING').map(s=>s.stage_id).join(', ')||job.state}</p>
       {verifying?<section aria-label="Final workspace verification"><h2>Final verification in progress</h2><p>Scientific analysis: {job.finished_stages} / {job.total_stages} stages complete · verifying completed workspace integrity. Results open only after verification succeeds.</p></section>:<p>Current stage: {job.current_stage_id||'No scientific stage active'}</p>}<p>Output: {job.output_proposal}</p>
       <dl className="identities"><dt>Job ID</dt><dd>{job.job_id}</dd><dt>Scientific identity SHA-256</dt><dd>{job.scientific_identity_sha256}</dd><dt>Plan identity SHA-256</dt><dd>{job.plan_identity_sha256}</dd><dt>Accepted execution specification SHA-256</dt><dd>{job.execution_spec_sha256}</dd></dl>
       {job.warnings.length>0&&<section aria-label="Accepted setup warnings"><h2>Setup warnings</h2><ul>{job.warnings.map((w,i)=><li key={i}>{w.code}: {w.message}</li>)}</ul></section>}

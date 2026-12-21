@@ -498,7 +498,7 @@ def _install_offline_nuclease_subprocess(monkeypatch):
         stderr.write(receipt)
         return subprocess.CompletedProcess(argv, 0)
 
-    monkeypatch.setattr(nuclease_backend.subprocess, 'run', fake_run)
+    monkeypatch.setattr(nuclease_backend, 'backend_run', fake_run)
 
 
 @pytest.mark.parametrize('window_mode', ['explicit', 'W1', 'W2', 'W3', 'W4'])

@@ -37,6 +37,14 @@ export function Overview(p: Props) {
     {!rows.length && <p className="callout">Missing primary result</p>}
     {!!warnings.length && <p className="callout">Check qualification and QC · {warnings.join(' · ')}</p>}
     <div className="metric-grid">{rows.map(o => <MetricCard key={o.observation_id} row={o} onDownload={p.onDownload}/>)}</div>
+    {catalog.some(r=>r.native_execution_id?.startsWith('comparator/')) &&
+      <Table caption="Individual reference runs · all prepared pairs, never pooled" headers={['Anchor','Assigned reads','Aligned reads','Status','QC']}>
+        {catalog.filter(r=>r.measurement==='Native execution and reconciliation' && r.native_execution_id?.startsWith('comparator/')).map(r=>{
+          const same=catalog.filter(v=>v.native_execution_id===r.native_execution_id);
+          const valid=r.extraction_status==='PASS'&&r.recount_status==='PASS';
+          return <tr key={r.native_execution_id}><th>{r.native_execution_id}</th><td>{valid?same.find(v=>v.reference==='Prime-edited'&&v.measurement==='Reads_aligned')?.integer_count??'—':'—'}</td>
+            <td>{valid?same.find(v=>v.measurement==='aligned_reads')?.integer_count??'—':'—'}</td><td>{r.execution_status}</td><td>{r.reasons.join(', ')||r.runtime_identity_status}</td></tr>})}
+      </Table>}
     <Groups groups={p.view.groups.filter(g => mainSeries.has(g.series_id))}/>
     {isStandardPE && <p className="callout">Standard — CRISPResso2-based analysis. Independent Exact PE % · Not requested</p>}
     {!isStandardPE && !!extra.length && <section aria-label="Supplementary independent measurements">

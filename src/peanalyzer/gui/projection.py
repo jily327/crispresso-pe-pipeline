@@ -94,6 +94,9 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
             rows, runs = project_catalog(node.output_path, result, read, sources)
             measurement_rows.extend(rows)
             native_runs.extend(runs)
+            if 'jade' in plan.normalized_options and mode=='precise_edit' and len(plan.targets)>1:
+                from .variation import variations
+                scientific_panels.extend(variations(root,plan.targets,runs,read))
         qc_path = node.output_path + '/sample_qc.json'
         if qc_path in sources:
             qc = read(qc_path)

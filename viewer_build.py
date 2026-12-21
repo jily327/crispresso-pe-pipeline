@@ -23,6 +23,7 @@ def source_identity():
         'package.json', 'package-lock.json', 'vite.config.ts', 'tsconfig.json', 'index.html')]
     inputs += [p for p in (frontend / 'src').rglob('*') if 'tests' not in p.relative_to(frontend / 'src').parts]
     # Bind the record/check procedure too; tests are not production build inputs.
+    inputs += [frontend/'public/jade.svg']
     inputs += [ROOT / 'viewer_build.py']
     return hashes(inputs, ROOT)
 

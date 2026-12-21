@@ -33,7 +33,7 @@ def individual(rows):
         reasons = sorted({code for r in items for code in r.reasons})
         label = 'NOT_RUN' if first.execution_status=='NOT_RUN' else 'FAILED'
         if valid:
-            label = 'NOT_ASSESSABLE' if d==0 else ('WARNING' if reasons else 'PASS') if fraction(n,d)!=None else 'BLOCKED'
+            label = 'NOT_ASSESSABLE' if d==0 else ('WARNING' if reasons else 'PASS') if fraction(n,d) is not None else 'BLOCKED'
         yield [sid,target,run,label,n,d,fraction(n,d),u,fraction(u,d),first.execution_status,
                first.extraction_status,first.recount_status,first.runtime_identity_status,', '.join(reasons) or None]
 
@@ -67,14 +67,14 @@ def projection(view, plan, samples, definitions):
         anchors = [r for r in refs if r[:2]==[sid,target]]
         if pe:
             candidates = {r[8] for r in anchors}
-            extra = next(iter(candidates)) if row[6]!=None and len(candidates)==1 and len(anchors)==len(plan.targets) else None
-            if len({tuple(r[4:6]) for r in anchors if r[6]!=None})>1:
+            extra = next(iter(candidates)) if row[6] is not None and len(candidates)==1 and len(anchors)==len(plan.targets) else None
+            if len({tuple(r[4:6]) for r in anchors if r[6] is not None})>1:
                 warnings.append('ANCHOR_DEPENDENT_RESULT')
-            if any(r[6]!=None for r in anchors) and row[6] is None:
+            if any(r[6] is not None for r in anchors) and row[6] is None:
                 warnings.append('Individual observations available in CRISPResso. Do not pool.')
         else:
             sub = observed.get((sid,target,'substitution_only_fraction'))
-            extra = values(sub)[0] if sub and primary and sub.population_id==primary.population_id and row[6]!=None else None
+            extra = values(sub)[0] if sub and primary and sub.population_id==primary.population_id and row[6] is not None else None
         row.append(extra)
         row[9] = state(row[9],warnings)
         row[10] = ', '.join(warnings) or None
@@ -85,7 +85,7 @@ def projection(view, plan, samples, definitions):
             other = observed.get((control,target,metric))
             valid = (other and primary and primary.sample_role=='experimental'
                      and other.sample_role=='biological_negative_control'
-                     and other.definition==primary.definition and row[6]!=None and values(other)[0]!=None)
+                     and other.definition==primary.definition and row[6] is not None and values(other)[0] is not None)
             row.extend([control, row[6]-other.fraction if valid else None,
                         'Descriptive only' if valid else 'Missing or incompatible control, role or population'])
         for warning in warnings:
@@ -122,6 +122,14 @@ def projection(view, plan, samples, definitions):
         sheets['Chromosome']=(copies,{8})
     if not pe and 'Nuclease summary' in original:
         sheets['Indel']=original['Nuclease summary']
+    variation = [['Barcode','Target','Anchor','Status','Classification','Reads','Interpretation']]
+    for panel in view.scientific_panels:
+        if panel.method=='Reference variation':
+            for f in panel.evidence or [None]:
+                variation.append([panel.sample_id,panel.target,panel.population,panel.status,
+                                  f.name if f else 'Not assessable',int(f.value) if f else None,panel.definition])
+    if len(variation)>1:
+        sheets['Reference variation']=(variation,set())
     definitions[0]=('JADE version',plan.software_identity.pipeline_version)
     definitions.extend([('Individual runs','Each anchor uses all prepared pairs. Never sum, average or infer chromosome origin.'),
                         ('Unmodified PE','Unmodified Prime-edited reads inside the effective window / aligned reads.'),
