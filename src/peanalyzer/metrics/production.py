@@ -227,7 +227,7 @@ def combined_status(records):
 
 def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparator_root,
                     routing_root=None, copy_roots=None, runtime_digest=None, tolerance_policies=None,
-                    empty_negative_control=False, analysis_profile='advanced'):
+                    empty_negative_control=False, analysis_profile='advanced', exact_requested=True):
     """Build M4 JSON from existing verified runs; never accepts cached metrics.json.
 
     One invocation describes one biological target and one prepared sample. The
@@ -246,7 +246,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         raise ValueError('analysis_profile must be advanced or standard')
     advanced = analysis_profile == 'advanced'
     supplementary_failures = {}
-    exact_reasons = [] if advanced else [NOT_REQUESTED]
+    exact_reasons = [] if advanced and exact_requested else [NOT_REQUESTED]
     targets = [Target.model_validate(t.model_dump() if isinstance(t, Target) else t) for t in targets]
     tolerance_policies=prepare_policies(tolerance_policies,targets)
     if not targets or not analysis_id or len({t.target_name for t in targets}) != 1:
@@ -293,7 +293,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
         global_reasons.append('PREPARED_INPUT_VERIFICATION_FAILED')
         paths = None
     if paths is not None:
-        if advanced:
+        if advanced and exact_requested:
             # Raw-pair reconstruction is a parallel independent measurement; its
             # failure withholds total_precise_pe only (R3-02).
             try:
@@ -534,7 +534,7 @@ def collect_metrics(*, analysis_root, sample_id, targets, analysis_id, comparato
 
 def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
                 routing_root=None, runtime_digest=RUNTIME_DIGEST, tolerance_policies=None,
-                analysis_profile='advanced'):
+                analysis_profile='advanced', exact_requested=True):
     """Execute conventional all-read anchors and verified copy Core; publish M4 JSON.
 
     Routing must already exist. Unsupported/missing copies stay explicit in the
@@ -558,7 +558,7 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
     # Pre-collection establishes all fail-closed input/geometry/configuration gates.
     initial = collect_metrics(analysis_root=analysis_root, sample_id=sample_id, targets=targets,
         analysis_id=analysis_id, comparator_root=output/'comparator', routing_root=routing_root,
-        runtime_digest=runtime_digest, analysis_profile=analysis_profile)
+        runtime_digest=runtime_digest, analysis_profile=analysis_profile, exact_requested=exact_requested)
     failures = {}
     def record_unstarted_failure(root, exc):
         # Preserve failures before a runner creates its execution manifest.
@@ -605,7 +605,7 @@ def run_metrics(*, analysis_root, sample_id, targets, analysis_id, output, core,
                 failures['extension_alleles/'+target.copy_name] = str(exc)
     result = collect_metrics(analysis_root=analysis_root, sample_id=sample_id, targets=targets,
         analysis_id=analysis_id, comparator_root=output/'comparator', routing_root=routing_root,
-        copy_roots=copy_roots, runtime_digest=runtime_digest, analysis_profile=analysis_profile)
+        copy_roots=copy_roots, runtime_digest=runtime_digest, analysis_profile=analysis_profile, exact_requested=exact_requested)
     if tolerance_policies:
         result.derived_metrics={key:reaggregate(evidence,tolerance_policies) for key,evidence in result.product_evidence.items()}
     (output/'execution_failures.json').write_text(json.dumps(failures, indent=2)+'\n')

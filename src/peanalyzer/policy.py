@@ -1,0 +1,37 @@
+"""User reporting choices, independent of the historical calculation profiles."""
+from typing import Literal
+from pydantic import BaseModel, ConfigDict, StrictBool, model_validator
+
+
+class Policy(BaseModel):
+    model_config = ConfigDict(extra='forbid', frozen=True)
+    mode: Literal['direct', 'standard', 'strict'] = 'standard'
+    chromosome: StrictBool | None = None
+    exact: StrictBool | None = None
+    depth_warning: StrictBool = True
+    background_control: str | None = None
+    auto_orientation: StrictBool = True
+
+    @model_validator(mode='after')
+    def strict(self):
+        if self.mode == 'strict' and False in (self.chromosome, self.exact, self.auto_orientation, self.depth_warning):
+            raise ValueError('Strict retains all legacy checks and calculations')
+        return self
+
+    def resolve(self, targets):
+        pe = targets[0].analysis_mode == 'precise_edit'
+        if pe and not self.auto_orientation:
+            from peanalyzer.pe_reference import native_reference
+            if any(native_reference(t).orientation == 'reverse' for t in targets):
+                raise ValueError('A reverse-strand reference requires automatic orientation')
+        enabled = self.mode != 'direct'
+        copies = enabled if self.chromosome is None else self.chromosome
+        exact = enabled if self.exact is None else self.exact
+        if not pe and len(targets)>1 and not copies:
+            raise ValueError('Multi-copy nuclease analysis requires chromosome reconciliation')
+        settings = self.model_dump()
+        settings.update(chromosome=copies if pe or len(targets)>1 else False, exact=pe and exact,
+                        mandatory=['paired_identity','fastq_integrity','sample_identity','reconciliation'],
+                        cross_reference='legacy' if self.mode=='strict' else 'individual_only_on_disagreement',
+                        correction='raw_minus_control' if self.background_control else None)
+        return ('advanced' if copies or (pe and exact) else 'standard'), settings

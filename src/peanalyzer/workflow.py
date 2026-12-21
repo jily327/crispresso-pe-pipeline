@@ -79,7 +79,7 @@ def verify_inputs(inputs):
 
 def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, runtime_digest,
         r1=None, r2=None, demux_root=None, barcodes=None, contrasts=None, tolerance_policies=None,
-        title=DEFAULT_TITLE, analysis_r1_trim_5p=None, analysis_r2_trim_5p=None, analysis_profile='advanced'):
+        title=DEFAULT_TITLE, analysis_r1_trim_5p=None, analysis_r2_trim_5p=None, analysis_profile='advanced', policy=None):
     """Resolve and validate a deterministic DAG without writing any workspace files.
 
     ``analysis_profile='standard'`` (precise_edit only) records the profile in the
@@ -128,7 +128,14 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
                 inputs[role] = input_record(external / record.path, role, snapshot=False)
         if any(Path(i.source_path).is_relative_to(root) for i in inputs.values()):
             raise WorkflowError('EXTERNAL_INPUT_PROTECTION', 'input files cannot be inside the workflow workspace')
-        if analysis_profile == 'standard':
+        jade = {}
+        if policy is not None:
+            from peanalyzer.policy import Policy
+            analysis_profile, resolved = Policy.model_validate(policy).resolve(target_rows)
+            jade = dict(jade=resolved)
+            if tolerance_policies and not resolved['exact']:
+                raise WorkflowError('INVALID_OPTIONS','Tolerance policies require independent measurements')
+        if analysis_profile == 'standard' and not jade:
             for t_name in expected_targets:
                 group = [t for t in target_rows if t.target_name == t_name]
                 if group[0].analysis_mode == 'indel_nuclease':
@@ -148,7 +155,7 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
         plan = Plan(mode=mode, output=str(root), expected_samples=expected_samples, expected_targets=expected_targets,
             samples=[s.model_dump(mode='json') for s in sample_rows], targets=target_rows,
             nodes=dag(mode, expected_samples, expected_targets), inputs=inputs,
-            normalized_options=dict(title=title, native_runs_contract='native-runs-v1', min_prepared_pairs_qc=settings.qc.min_analyzable_reads, preparation=trims.model_dump(mode='json'),
+            normalized_options=dict(**jade, title=title, native_runs_contract='native-runs-v1', min_prepared_pairs_qc=settings.qc.min_analyzable_reads, preparation=trims.model_dump(mode='json'),
                 demux_config=settings.model_dump(mode='json'), external_demux=str(external) if external else None,
                 routing_policy=asdict(RoutingPolicy()), routing_policy_identity=policy_identity(RoutingPolicy()),
                 statistics_mode='stats' if contrasts is not None else 'summarize',
@@ -214,7 +221,8 @@ PROFILE_GATE = dict(contract='analysis-profile-v1', analysis_profile='standard',
 
 
 def standard_profile(plan):
-    return plan.normalized_options.get('analysis_profile') == 'standard'
+    return (plan.normalized_options.get('analysis_profile') == 'standard'
+            or plan.normalized_options.get('jade', {}).get('chromosome') is False)
 
 
 def parameters_for(plan, node):
@@ -227,6 +235,7 @@ def parameters_for(plan, node):
         return dict(sample_id=node.sample_id, targets=[scientific_target(t) for t in targets_for(plan, node)],
                     **({'min_prepared_pairs_qc': options['min_prepared_pairs_qc']} if kind == 'metrics' and 'min_prepared_pairs_qc' in options else {}),
                     **({'policy': options['routing_policy'], 'policy_identity': options['routing_policy_identity']} if kind == 'routing' and targets_for(plan,node)[0].analysis_mode == 'precise_edit' else {}),
+                    **({'jade':options['jade']} if 'jade' in options else {}),
                     **({'analysis_profile': options['analysis_profile']} if 'analysis_profile' in options else {}))
     if kind == 'statistics':
         parameters = {'mode': options['statistics_mode']}
@@ -375,7 +384,16 @@ def validate_stage(plan, node, status, *, output_override=None):
                                else result.provenance['prepared_sample'])
             from peanalyzer.measurement_exports import verify_measurement_exports
             verify_measurement_exports(output, result)
-        if read_json(output / 'execution_failures.json'):
+        failures = read_json(output / 'execution_failures.json')
+        # A failed supplementary run cannot erase a validated native observation.
+        # Failure evidence remains in the signed inventory. Never waive verification.
+        if failures and plan.normalized_options.get('jade',{}).get('mode') in ('direct','standard'):
+            if site_targets[0].analysis_mode=='precise_edit':
+                runs = read_json(output/'native_runs.json')['runs']
+                if any(r['id'].startswith('comparator/') and r['execution_status']=='COMPLETED'
+                       and r['extraction_status']=='PASS' for r in runs):
+                    return
+        if failures:
             raise WorkflowError('BACKEND_EXECUTION_FAILED',
                 f'Sample {node.sample_id}, target {node.target_name}: backend could not analyse the reads. '
                 'Inspect execution_failures.json in the retained metrics attempt. Check read quality, mate overlap and sample selection in Setup/Review; no sample was omitted.',node.stage_id)
@@ -484,13 +502,14 @@ def execute_stage(plan, node, completed, argv):
             publish_metrics(plan,node,run_nuclease_metrics,analysis_root=root/'analysis',sample_id=node.sample_id,targets=targets_for(plan,node),
                 analysis_id='m7-'+digest([node.sample_id,node.target_name]),
                 runtime_digest=plan.backend_identity.runtime_digest,
-                **({'analysis_profile': 'standard'} if standard_profile(plan) else {}))
+                **({'analysis_profile': 'standard'} if plan.normalized_options.get('analysis_profile') == 'standard' else {}))
             return status,reasons
         publish_metrics(plan,node,run_metrics,analysis_root=root / 'analysis', sample_id=node.sample_id, targets=targets_for(plan,node),
             analysis_id='m7-' + digest([node.sample_id, node.target_name]),
             routing_root=root / route.node.output_path if route.status == 'COMPLETED' else None,
             runtime_digest=plan.backend_identity.runtime_digest, tolerance_policies=policies,
-            **({'analysis_profile': 'standard'} if standard_profile(plan) else {}))
+            **({'exact_requested':plan.normalized_options['jade']['exact']} if 'jade' in plan.normalized_options else {}),
+            **({'analysis_profile': 'standard'} if plan.normalized_options.get('analysis_profile') == 'standard' else {}))
     elif kind == 'metrics_manifest':
         text = _manifest_csv(plan)
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -748,6 +767,9 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
         integrity.record('workflow/plan.json',plan)
         completed, identities = {}, {}
         invocation = Invocation(workers, cache)
+        if invocation.limits:
+            import warnings
+            warnings.warn(f'Using {invocation.workers} workers due to {", ".join(invocation.limits)}')
         errors = []
         for node in plan.nodes:
             if node.stage_kind == 'metrics_manifest' and errors:

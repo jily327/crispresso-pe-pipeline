@@ -83,9 +83,15 @@ def main(argv: list[str] | None = None) -> int:
         workflow.add_argument("--title", default=DEFAULT_TITLE)
         workflow.add_argument("--analysis-r1-trim-5p", type=int)
         workflow.add_argument("--analysis-r2-trim-5p", type=int)
-        workflow.add_argument("--analysis-profile", choices=["advanced", "standard"], default="advanced",
+        workflow.add_argument("--analysis-profile", choices=["advanced", "standard"],
                               help="standard: CRISPResso2-based native and allele-table analysis (supported precise_edit and single-reference indel_nuclease); "
-                                   "advanced (default for CLI): standard plus raw-pair verification, copy routing and multi-copy reconciliation")
+                                   "advanced (legacy): standard plus raw-pair verification, copy routing and multi-copy reconciliation")
+        workflow.add_argument("--qc-mode", choices=["direct","standard","strict"], help="Default: standard")
+        workflow.add_argument("--workers", choices=[1,2,4,8], type=int, default=2)
+        workflow.add_argument("--cache", action=argparse.BooleanOptionalAction, default=True)
+        for flag in ("exact","chromosome","depth-warning","auto-orientation"):
+            workflow.add_argument("--"+flag, action=argparse.BooleanOptionalAction)
+        workflow.add_argument("--background-control", metavar="BARCODE")
         workflow.add_argument("--resume", action="store_true")
         workflow.add_argument("--force", action="append", default=[], choices=["demux", "analysis", "routing", "metrics", "statistics", "report", "all"])
     args = parser.parse_args(argv)
@@ -101,6 +107,24 @@ def main(argv: list[str] | None = None) -> int:
             options = vars(args).copy()
             options["mode"] = options.pop("command")
             options["argv"] = ([str(Path(sys.argv[0]).resolve()), *sys.argv[1:]] if argv is None else [parser.prog, *argv])
+            mode = options.pop("qc_mode")
+            switches = {k:options.pop(k) for k in ("exact","chromosome","depth_warning","auto_orientation","background_control")}
+            choices = {k:v for k,v in switches.items() if v is not None}
+            if args.analysis_profile and (mode or choices):
+                parser.error("Use either legacy --analysis-profile or JADE QC settings")
+            if args.analysis_profile is None:
+                options.pop("analysis_profile")
+                if args.resume and not mode and not choices:
+                    from peanalyzer.workflow_storage import read_json, owned
+                    from peanalyzer.policy import Policy
+                    old = read_json(owned(args.output,"workflow/plan.json"))["normalized_options"]
+                    options["analysis_profile"] = old.get("analysis_profile","advanced")
+                    if "jade" in old:
+                        options["policy"] = {k:v for k,v in old["jade"].items() if k in Policy.model_fields}
+                        if old["analysis_modes"]==["indel_nuclease"]:
+                            options["policy"].update(exact=None,chromosome=options["analysis_profile"]=="advanced")
+                else:
+                    options["policy"] = dict(mode=mode or "standard",**choices)
             with sigterm_cleanup():
                 report = execute_workflow(**options)
         elif args.command == "haplotypes":
@@ -121,12 +145,48 @@ def main(argv: list[str] | None = None) -> int:
                 raise MetadataError(str(exc)) from exc
         elif args.command == "report":
             from peanalyzer.reporting import generate_report
+            mode = options.pop("qc_mode")
+            switches = {k:options.pop(k) for k in ("exact","chromosome","depth_warning","auto_orientation","background_control")}
+            choices = {k:v for k,v in switches.items() if v is not None}
+            if args.analysis_profile and (mode or choices):
+                parser.error("Use either legacy --analysis-profile or JADE QC settings")
+            if args.analysis_profile is None:
+                options.pop("analysis_profile")
+                if args.resume and not mode and not choices:
+                    from peanalyzer.workflow_storage import read_json, owned
+                    from peanalyzer.policy import Policy
+                    old = read_json(owned(args.output,"workflow/plan.json"))["normalized_options"]
+                    options["analysis_profile"] = old.get("analysis_profile","advanced")
+                    if "jade" in old:
+                        options["policy"] = {k:v for k,v in old["jade"].items() if k in Policy.model_fields}
+                        if old["analysis_modes"]==["indel_nuclease"]:
+                            options["policy"].update(exact=None,chromosome=options["analysis_profile"]=="advanced")
+                else:
+                    options["policy"] = dict(mode=mode or "standard",**choices)
             with sigterm_cleanup():
                 manifest = generate_report(result_path=args.result, output=args.output, title=args.title)
             report = dict(output=str(args.output), report_contract_version=manifest.report_contract_version,
                           source_result_sha256=manifest.source_result_sha256, artifacts=len(manifest.artifacts))
         elif args.command in ("summarize", "stats"):
             options = dict(manifest_path=args.manifest, samples_path=args.samples, output=args.output)
+            mode = options.pop("qc_mode")
+            switches = {k:options.pop(k) for k in ("exact","chromosome","depth_warning","auto_orientation","background_control")}
+            choices = {k:v for k,v in switches.items() if v is not None}
+            if args.analysis_profile and (mode or choices):
+                parser.error("Use either legacy --analysis-profile or JADE QC settings")
+            if args.analysis_profile is None:
+                options.pop("analysis_profile")
+                if args.resume and not mode and not choices:
+                    from peanalyzer.workflow_storage import read_json, owned
+                    from peanalyzer.policy import Policy
+                    old = read_json(owned(args.output,"workflow/plan.json"))["normalized_options"]
+                    options["analysis_profile"] = old.get("analysis_profile","advanced")
+                    if "jade" in old:
+                        options["policy"] = {k:v for k,v in old["jade"].items() if k in Policy.model_fields}
+                        if old["analysis_modes"]==["indel_nuclease"]:
+                            options["policy"].update(exact=None,chromosome=options["analysis_profile"]=="advanced")
+                else:
+                    options["policy"] = dict(mode=mode or "standard",**choices)
             with sigterm_cleanup():
                 result = summarize(**options) if args.command == "summarize" else stats(
                     **options, contrasts_path=args.contrasts, max_permutations=args.max_permutations,
@@ -136,6 +196,24 @@ def main(argv: list[str] | None = None) -> int:
                           statistics_contract_version=result.statistics_contract_version)
         else:
             logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
+            mode = options.pop("qc_mode")
+            switches = {k:options.pop(k) for k in ("exact","chromosome","depth_warning","auto_orientation","background_control")}
+            choices = {k:v for k,v in switches.items() if v is not None}
+            if args.analysis_profile and (mode or choices):
+                parser.error("Use either legacy --analysis-profile or JADE QC settings")
+            if args.analysis_profile is None:
+                options.pop("analysis_profile")
+                if args.resume and not mode and not choices:
+                    from peanalyzer.workflow_storage import read_json, owned
+                    from peanalyzer.policy import Policy
+                    old = read_json(owned(args.output,"workflow/plan.json"))["normalized_options"]
+                    options["analysis_profile"] = old.get("analysis_profile","advanced")
+                    if "jade" in old:
+                        options["policy"] = {k:v for k,v in old["jade"].items() if k in Policy.model_fields}
+                        if old["analysis_modes"]==["indel_nuclease"]:
+                            options["policy"].update(exact=None,chromosome=options["analysis_profile"]=="advanced")
+                else:
+                    options["policy"] = dict(mode=mode or "standard",**choices)
             with sigterm_cleanup():
                 report = demultiplex(r1=args.r1, r2=args.r2, samples_path=args.samples,
                                      barcodes_path=args.barcodes, config=load_config(args.config), output=args.output,
