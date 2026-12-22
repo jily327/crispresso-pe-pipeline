@@ -9,7 +9,7 @@ Keep the v1.1.1 installation, old workspaces and any current symlink intact. Ext
 ```bash
 set -eu
 sha256sum -c SHA256SUMS
-new="$HOME/jade-1.2.0-RC2"
+new="$HOME/jade-1.2.0-RC3"
 mkdir -m 700 "$new"
 python3.12 -m venv "$new/venv"
 source "$new/venv/bin/activate"
@@ -52,6 +52,16 @@ The overview shows reconciled integer numerators, denominators, native percentag
 Reference variation compares full Prime-edited allele sequences against supplied intended references in backend orientation. It reports full-length exact concordance, ambiguous agreement, not explained by supplied references or not assessable. A mismatch does not establish an editing byproduct. Partial and compound variation interpretation remains outside this screen. It cannot attribute chromosome origin or biological causation, and partial alignments and mixed edits may be uninformative. Inspect alignment and allele evidence. No original counts are reclassified. Parameters retains zero-based positions and orientation evidence.
 
 Each metrics cell preserves native_runs.json and measurements.json and the original files. The signed stage inventory binds their hashes. Runtime qualification, execution, recount and scientific eligibility have separate meanings. Missing, blocked or failed combined results are never filled from exact estimates. performance.json gives elapsed and cumulative seconds separately. Host CPU time and process high-water RSS describe the Python process only. Null means unknown, including container resource use where telemetry is unavailable. jade-reporting.json tracks workbook publication separately. Keep edited exports elsewhere. Use `jade export-excel --output PATH` to regenerate a missing workbook. It will not overwrite a pre-existing one.
+
+## Completion, warnings and recovery
+
+A completed Direct or Standard workflow can retain verified individual results when a different backend invocation failed. Check the completion warning and open QC. The CLI writes a warning to stderr and a `partial_backend_failures` object to JSON with distinct sample counts, identifiers, runs and reason codes. In Excel, check Summary, QC and CRISPResso before interpreting an affected sample. A failed execution is distinct from a skipped reference, a disabled measurement, low depth or a blocked aggregate.
+
+After resolving a backend problem, use the original installation and repeat the original `jade run` or `jade analyze` command with the same inputs, options and output, adding `--resume --force metrics`. This recomputes the metrics stage and dependent outputs. A normal resume may reuse completed work, including a completed stage with partial failures. Keep older installations for their own workspaces. Use a separate empty destination when changing builds.
+
+After a successful run or recovery, JADE verifies the summary against the completed workspace. It keeps matching exports and retains a superseded workbook, including edits, as `JADE_Summary.superseded-YYYYMMDDTHHMMSSZ.xlsx` with a numeric suffix on collision. Even a resume without new calculations can change the verified snapshot. You can move these archives elsewhere. Opening existing results does not refresh a workbook. If export fails, the workbook may be outdated or unavailable even when analysis succeeds. Close Excel, check permissions, move any old workbook to a safe location and run `jade export-excel --output PATH`. Do not rely on an unverified copy.
+
+On GUI cancellation, allow up to 30 seconds for active worker cleanup and a separate five seconds for remaining descendants after worker exit. Wait for confirmed termination before using Inspect Recovery. Do not delete or steal a workspace lock.
 
 ## Repeatable local performance comparison
 
