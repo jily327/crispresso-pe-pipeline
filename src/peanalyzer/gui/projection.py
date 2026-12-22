@@ -94,6 +94,10 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
             rows, runs = project_catalog(node.output_path, result, read, sources)
             measurement_rows.extend(rows)
             native_runs.extend(runs)
+            if 'jade' in plan.normalized_options and mode=='precise_edit' and len(plan.targets)>1:
+                from .variation import variations
+                scientific_panels.extend(variations(root,plan.targets,runs,read,
+                    explicit=plan.normalized_options['jade'].get('scope_version')==2))
         qc_path = node.output_path + '/sample_qc.json'
         if qc_path in sources:
             qc = read(qc_path)
@@ -231,6 +235,20 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
         sample_role_policy=stats.provenance.invocation_parameters.get('biological_role_policy') or 'PRE_POLICY_ARCHIVE',
         input_identities={k:dict(sha256=v.sha256,size_bytes=str(v.size_bytes)) for k,v in manifest.input_inventory.items()},
         limitations=manifest.limitations,statistics_source_sha256=manifest.statistics_result.sha256,report_manifest_sha256=manifest.report_manifest.sha256))
+    if 'jade' in plan.normalized_options:
+        provenance.extend(fields({'jade':plan.normalized_options['jade']}))
+        from .measurement_catalog import backend_notice
+        notice = backend_notice(plan.samples, native_runs)
+        if notice:
+            provenance.extend(fields({'partial_backend_failures':notice.model_dump()}))
+        if mode=='precise_edit':
+            from .jade_tables import reference_rows
+            anchors = reference_rows(plan,measurement_rows,observations)
+            provenance.extend(fields({'individual_references':[
+                dict(sample=r[0],target=r[1],run=r[2],status=r[3],
+                     numerator=str(r[4]) if r[4] is not None else None,
+                     denominator=str(r[5]) if r[5] is not None else None,
+                     percentage=percentage(r[6]),execution=r[9],qc=r[-1]) for r in anchors]}))
     native = False
     for source in sources.values():
         if source.name.startswith('metrics/') and source.name.endswith('/CRISPResso2_info.json'):

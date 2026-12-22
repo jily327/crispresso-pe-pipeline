@@ -1,6 +1,7 @@
 """Original Core multi-WT run on the complete prepared sample, before classification."""
 import json
 import shutil
+from peanalyzer.performance import backend_run
 import subprocess
 
 from peanalyzer.backend.comparator import normalize_include_idxs
@@ -35,7 +36,7 @@ def run_native_panel(stage, verified, sample_id, targets, core, runtime_digest):
     execution.update(argv=argv,cwd=str(stage),status='running')
     atomic_json(stage/'execution.json', execution)
     with (stage/'stdout.txt').open('w') as out, (stage/'stderr.txt').open('w') as err:
-        code = subprocess.run(argv,cwd=stage,stdout=out,stderr=err,check=False).returncode
+        code = backend_run(argv,cwd=stage,stdout=out,stderr=err,check=False).returncode
     execution.update(return_code=code,ended_at=utc_now(),status='failed' if code else 'completed')
     if code:
         execution['reason_code'] = 'NATIVE_MULTI_WT_COMMAND_FAILED'

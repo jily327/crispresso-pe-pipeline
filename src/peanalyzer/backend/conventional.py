@@ -1,6 +1,7 @@
 """Conventional multi-WT Core run on original-order, complete prepared pairs."""
 import json
 import shutil
+from peanalyzer.performance import backend_run
 import subprocess
 from pathlib import Path
 
@@ -40,7 +41,7 @@ def run_conventional_panel(verified, sample_id, targets, core, runtime_digest, o
             if sha256_file(dest) != entry['sha256']:
                 raise ValueError('Prepared input changed before conventional multi-reference run')
         with (work/'stdout.txt').open('w') as stdout, (work/'stderr.txt').open('w') as stderr:
-            proc = subprocess.run(args, cwd=work, stdout=stdout, stderr=stderr)
+            proc = backend_run(args, cwd=work, stdout=stdout, stderr=stderr)
         ex.update(status='failed' if proc.returncode else 'completed', return_code=proc.returncode)
         if proc.returncode:
             raise BackendError('COMMAND_FAILED', f'Conventional multi-reference Core exited with {proc.returncode}')

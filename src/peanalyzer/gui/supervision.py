@@ -5,6 +5,9 @@ import time
 from peanalyzer.gui.process_safety import prctl, process_identity, census, signal_owned
 
 
+SCIENCE_UNWIND_SECONDS = 30.0
+
+
 class SignalPhases:
     """One successful delivery per birth/phase; rate-limit failed attempts."""
     def __init__(self,retry_interval=.25):
@@ -20,7 +23,7 @@ class SignalPhases:
         self.sent.add(birth);self.retry_at.pop(birth,None)
 
 
-def supervise(action,emit,parent_pid,parent_start,grace=5.0,uncertainty_timeout=30.0):
+def supervise(action,emit,parent_pid,parent_start,grace=5.0,uncertainty_timeout=30.0,*,unwind_grace=None):
     cancelled=False
     def stop(sig,frame):
         nonlocal cancelled
@@ -68,7 +71,10 @@ def supervise(action,emit,parent_pid,parent_start,grace=5.0,uncertainty_timeout=
             except OSError as exc:
                 error('reap',exc);reap_failed=True;break
             if not pid:break
-            if pid==child:result=os.waitstatus_to_exitcode(status)
+            if pid==child:
+                result=os.waitstatus_to_exitcode(status)
+                # Start a separate, short deadline for adopted descendants.
+                deadline=time.monotonic()+grace
         try:owned=census(os.getpid(),known);last_owned=owned
         except Exception as exc:
             error('census',exc);census_failed=True
@@ -81,7 +87,8 @@ def supervise(action,emit,parent_pid,parent_start,grace=5.0,uncertainty_timeout=
             # already observed, using pidfds, while the guardian retains its lease.
             owned=dict(owned);owned[child]=child_birth
         if cancelled or result is not None or containment_failed:
-            if deadline is None:deadline=time.monotonic()+grace
+            if deadline is None:
+                deadline=time.monotonic()+(grace if unwind_grace is None else unwind_grace)
             sig=signal.SIGKILL if time.monotonic()>=deadline else signal.SIGTERM
             for item in owned.values():
                 try:signals.send(item,sig,time.monotonic())

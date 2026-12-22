@@ -195,7 +195,7 @@ export interface Observation {
   population_id: string;
   population_scope: string;
   routing_conditioned: boolean;
-  status: "REPORTABLE" | "BLOCKED" | "NOT_ASSESSABLE";
+  status: "REPORTABLE" | "BLOCKED" | "NOT_ASSESSABLE" | "NOT_RUN";
   reasons: Array<string>;
   assessment_stage: string;
   backend_counts_role: string;

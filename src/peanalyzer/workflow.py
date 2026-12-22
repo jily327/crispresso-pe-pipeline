@@ -1,4 +1,4 @@
-"""Local serial M7 orchestration; all scientific work belongs to existing APIs."""
+"""Local M7 orchestration; all scientific work belongs to existing APIs."""
 import csv
 from dataclasses import asdict
 from datetime import datetime, timezone
@@ -6,6 +6,7 @@ import io
 import os
 from pathlib import Path
 import shutil
+import time
 import uuid
 
 import yaml
@@ -41,7 +42,7 @@ API = dict(raw_inputs='hash_input_files', external_demux='verify_demux_output', 
     metrics_manifest='write_metrics_manifest', statistics='summarize|stats', report='generate_report')
 LIMITATIONS = [
     'Production execution supports one biological target only; multi-target DAG planning is supported, but target-specific read selection is not defined.',
-    'Local serial execution only; no scheduler, distributed execution or automatic biological interpretation.',
+    'Local execution only; no scheduler, distributed execution or automatic biological interpretation.',
     'Exclusive lock files require manual ownership review after a hard kill; no automatic stale-lock stealing.',
     'Workspace relocation is unsupported: existing stage contracts retain absolute lineage paths.',
     'Local hashes detect accidental corruption, not coordinated malicious rewriting of all provenance.',
@@ -79,7 +80,7 @@ def verify_inputs(inputs):
 
 def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, runtime_digest,
         r1=None, r2=None, demux_root=None, barcodes=None, contrasts=None, tolerance_policies=None,
-        title=DEFAULT_TITLE, analysis_r1_trim_5p=None, analysis_r2_trim_5p=None, analysis_profile='advanced'):
+        title=DEFAULT_TITLE, analysis_r1_trim_5p=None, analysis_r2_trim_5p=None, analysis_profile='advanced', policy=None):
     """Resolve and validate a deterministic DAG without writing any workspace files.
 
     ``analysis_profile='standard'`` (precise_edit only) records the profile in the
@@ -128,7 +129,20 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
                 inputs[role] = input_record(external / record.path, role, snapshot=False)
         if any(Path(i.source_path).is_relative_to(root) for i in inputs.values()):
             raise WorkflowError('EXTERNAL_INPUT_PROTECTION', 'input files cannot be inside the workflow workspace')
-        if analysis_profile == 'standard':
+        jade = {}
+        if policy is not None:
+            from peanalyzer.policy import Policy
+            analysis_profile, resolved = Policy.model_validate(policy).resolve(target_rows)
+            jade = dict(jade=resolved)
+            if contrasts and target_rows[0].analysis_mode=='precise_edit':
+                from peanalyzer.statistics import load_contrasts
+                for contrast in load_contrasts(Path(contrasts))[0].contrasts:
+                    if (not resolved['exact'] and ('precise_pe' in contrast.metric_name or contrast.policy_id)
+                            or not resolved['chromosome'] and contrast.copy_name is not None):
+                        raise WorkflowError('INVALID_OPTIONS','A requested contrast needs a disabled measurement')
+            if tolerance_policies and not resolved['exact']:
+                raise WorkflowError('INVALID_OPTIONS','Tolerance policies require independent measurements')
+        if analysis_profile == 'standard' and not jade:
             for t_name in expected_targets:
                 group = [t for t in target_rows if t.target_name == t_name]
                 if group[0].analysis_mode == 'indel_nuclease':
@@ -143,12 +157,19 @@ def build_workflow_plan(*, mode, samples, targets, config, output, crispresso, r
         trims = PreparationConfig(r1_analysis_trim_5p=analysis_r1_trim_5p, r2_analysis_trim_5p=analysis_r2_trim_5p)
         if (analysis_r1_trim_5p is None) != (analysis_r2_trim_5p is None):
             raise WorkflowError('INVALID_OPTIONS', 'supply both analysis trim sizes')
+        from peanalyzer.performance import remember_probe
+        before_probe = time.monotonic()
+        wrapper = shutil.which(str(crispresso))
+        before_digest = sha(wrapper) if wrapper else None
         core = resolve_executable(str(crispresso))
+        if before_digest and sha(core.path) != before_digest:
+            raise WorkflowError('BACKEND_CHANGED','Executable changed during probe')
+        remember_probe(core,before_digest,before_probe)
         backend = Backend(executable=core.path, executable_sha256=sha(core.path), version=core.version, runtime_digest=runtime_digest)
         plan = Plan(mode=mode, output=str(root), expected_samples=expected_samples, expected_targets=expected_targets,
             samples=[s.model_dump(mode='json') for s in sample_rows], targets=target_rows,
             nodes=dag(mode, expected_samples, expected_targets), inputs=inputs,
-            normalized_options=dict(title=title, native_runs_contract='native-runs-v1', min_prepared_pairs_qc=settings.qc.min_analyzable_reads, preparation=trims.model_dump(mode='json'),
+            normalized_options=dict(**jade, title=title, native_runs_contract='native-runs-v1', min_prepared_pairs_qc=settings.qc.min_analyzable_reads, preparation=trims.model_dump(mode='json'),
                 demux_config=settings.model_dump(mode='json'), external_demux=str(external) if external else None,
                 routing_policy=asdict(RoutingPolicy()), routing_policy_identity=policy_identity(RoutingPolicy()),
                 statistics_mode='stats' if contrasts is not None else 'summarize',
@@ -214,7 +235,8 @@ PROFILE_GATE = dict(contract='analysis-profile-v1', analysis_profile='standard',
 
 
 def standard_profile(plan):
-    return plan.normalized_options.get('analysis_profile') == 'standard'
+    return (plan.normalized_options.get('analysis_profile') == 'standard'
+            or plan.normalized_options.get('jade', {}).get('chromosome') is False)
 
 
 def parameters_for(plan, node):
@@ -227,6 +249,7 @@ def parameters_for(plan, node):
         return dict(sample_id=node.sample_id, targets=[scientific_target(t) for t in targets_for(plan, node)],
                     **({'min_prepared_pairs_qc': options['min_prepared_pairs_qc']} if kind == 'metrics' and 'min_prepared_pairs_qc' in options else {}),
                     **({'policy': options['routing_policy'], 'policy_identity': options['routing_policy_identity']} if kind == 'routing' and targets_for(plan,node)[0].analysis_mode == 'precise_edit' else {}),
+                    **({'jade':options['jade']} if 'jade' in options else {}),
                     **({'analysis_profile': options['analysis_profile']} if 'analysis_profile' in options else {}))
     if kind == 'statistics':
         parameters = {'mode': options['statistics_mode']}
@@ -355,6 +378,13 @@ def validate_stage(plan, node, status, *, output_override=None):
             profile = 'advanced'
         else:
             profile = expected_profile
+        policy = plan.normalized_options.get('jade', {})
+        if site_targets[0].analysis_mode == 'precise_edit' and policy.get('scope_version') == 2:
+            disabled = not policy['exact']
+            precise = [result.target_metrics.total_precise_pe, *(c.precise for c in result.copies.values())]
+            if (any((r.status == 'NOT_RUN') != disabled for r in precise)
+                    or (result.anchor_evidence.get('exact_requested') is False) != disabled):
+                raise WorkflowError('METRICS_PROFILE_MISMATCH', node.stage_id)
         if profile != expected_profile:
             raise WorkflowError('METRICS_PROFILE_MISMATCH', node.stage_id)
         if ('orientation_contract' in plan.normalized_options['routing_policy_identity']
@@ -367,7 +397,7 @@ def validate_stage(plan, node, status, *, output_override=None):
             else:
                 verify_workflow_sites(output, result, site_targets,
                     require_canonical=plan.normalized_options.get('native_runs_contract') == 'native-runs-v1',
-                    expected_profile=profile)
+                    expected_profile='standard' if result.anchor_evidence.get('exact_requested') is False else profile)
         if plan.normalized_options.get('native_runs_contract') == 'native-runs-v1':
             from peanalyzer.backend.native_runs import verify_native_runs
             verify_native_runs(output, node.sample_id, node.target_name, site_targets,
@@ -375,7 +405,17 @@ def validate_stage(plan, node, status, *, output_override=None):
                                else result.provenance['prepared_sample'])
             from peanalyzer.measurement_exports import verify_measurement_exports
             verify_measurement_exports(output, result)
-        if read_json(output / 'execution_failures.json'):
+        failures = read_json(output / 'execution_failures.json')
+        # A failed supplementary run cannot erase a validated native observation.
+        # Failure evidence remains in the signed inventory. Never waive verification.
+        if failures and plan.normalized_options.get('jade',{}).get('mode') in ('direct','standard'):
+            if site_targets[0].analysis_mode=='precise_edit':
+                runs = read_json(output/'native_runs.json')['runs']
+                if any(r['id'].startswith('comparator/') and r['execution_status']=='COMPLETED'
+                       and r['extraction_status']=='PASS' and r['recount_status']=='PASS'
+                       and r['copy'] in result.anchor_evidence.get('backend_metrics',{}) for r in runs):
+                    return
+        if failures:
             raise WorkflowError('BACKEND_EXECUTION_FAILED',
                 f'Sample {node.sample_id}, target {node.target_name}: backend could not analyse the reads. '
                 'Inspect execution_failures.json in the retained metrics attempt. Check read quality, mate overlap and sample selection in Setup/Review; no sample was omitted.',node.stage_id)
@@ -484,13 +524,15 @@ def execute_stage(plan, node, completed, argv):
             publish_metrics(plan,node,run_nuclease_metrics,analysis_root=root/'analysis',sample_id=node.sample_id,targets=targets_for(plan,node),
                 analysis_id='m7-'+digest([node.sample_id,node.target_name]),
                 runtime_digest=plan.backend_identity.runtime_digest,
-                **({'analysis_profile': 'standard'} if standard_profile(plan) else {}))
+                **({'analysis_profile': 'standard'} if plan.normalized_options.get('analysis_profile') == 'standard' else {}))
             return status,reasons
         publish_metrics(plan,node,run_metrics,analysis_root=root / 'analysis', sample_id=node.sample_id, targets=targets_for(plan,node),
             analysis_id='m7-' + digest([node.sample_id, node.target_name]),
             routing_root=root / route.node.output_path if route.status == 'COMPLETED' else None,
             runtime_digest=plan.backend_identity.runtime_digest, tolerance_policies=policies,
-            **({'analysis_profile': 'standard'} if standard_profile(plan) else {}))
+            **({'exact_requested':plan.normalized_options['jade']['exact'],
+                'chromosome_requested':plan.normalized_options['jade']['chromosome']} if 'jade' in plan.normalized_options else {}),
+            **({'analysis_profile': 'standard'} if plan.normalized_options.get('analysis_profile') == 'standard' else {}))
     elif kind == 'metrics_manifest':
         text = _manifest_csv(plan)
         output.parent.mkdir(parents=True, exist_ok=True)
@@ -672,7 +714,7 @@ def _check_execution_scope(plan):
             'Use one biological target per workflow. Multi-target planning remains supported.')
 
 
-def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expected_plan=None, expected_output_parent=None, expected_recovery_identity=None, **inputs):
+def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None, observer=None, expected_plan=None, expected_output_parent=None, expected_recovery_identity=None, **inputs):
     """Run/resume a workspace under one exclusive invocation lock."""
     def observe(status, node=None, reasons=(), code=None):
         # Only detached presentation values cross this boundary; no return value
@@ -683,6 +725,9 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
                     stage_kind=node.stage_kind if node else None,reason_codes=list(reasons),code=code))
             except Exception:
                 pass
+    from peanalyzer.performance import Invocation
+    clock_start = time.monotonic(), time.process_time()
+    invocation = None
     if force and not resume:
         raise WorkflowError('INVALID_FORCE','force requires resume')
     root = no_symlinks(inputs['output'])
@@ -705,7 +750,9 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
             raise WorkflowError('OUTPUT_EXISTS','initial workflow root must be new')
         if resume and not root.is_dir():
             raise WorkflowError('INVALID_WORKSPACE','resume requires an existing workspace')
-        candidate = build_workflow_plan(**inputs)
+        from peanalyzer.performance import capture_probe
+        with capture_probe() as probes:
+            candidate = build_workflow_plan(**inputs)
         _check_execution_scope(candidate)
         if expected_plan is not None and candidate != expected_plan:
             raise WorkflowError('ACCEPTED_PLAN_CHANGED','Resolved execution no longer matches the accepted plan')
@@ -745,7 +792,24 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
         atomic_json(owned(root,'workflow/plan.json'),plan)
         integrity.record('workflow/plan.json',plan)
         completed, identities = {}, {}
+        invocation = Invocation(workers, cache, clock_start=clock_start)
+        if len(probes)==1 and 'jade' in plan.normalized_options:
+            invocation.probe = probes[0]
+        invocation.workers = min(invocation.workers,len(plan.expected_samples))
+        run_started = {}
+        def observe_start(status, item):
+            if status == "RUNNING":
+                run_started[item.stage_id]=utc()
+            observe(status,item)
+        if invocation.limits:
+            import warnings
+            warnings.warn(f'Using {invocation.workers} workers due to {", ".join(invocation.limits)}')
+        errors = []
         for node in plan.nodes:
+            if node.stage_kind == 'metrics_manifest' and errors:
+                active_node, error = errors[0]
+                active = active_node.stage_id
+                raise error
             active = node.stage_id
             active_node = node
             refs = {key:identities[key] for key in node.dependencies}
@@ -754,12 +818,34 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
                 result = _validate_completed(plan,node,refs)
                 reused.append(node.stage_id)
             else:
-                observe('RUNNING',node)
+                if node.stage_id not in invocation.pending and (workers == 1 or node.stage_kind != 'metrics'):
+                    observe('RUNNING',node)
                 if owned(root,node.output_path).exists():
                     raise WorkflowError('ORPHANED_STAGE_OUTPUT',node.output_path,node.stage_id)
                 stage_start = utc()
                 verify_inputs(inputs_for(plan,node))
-                status, reasons = execute_stage(plan,node,completed,supplied_argv)
+                if node.stage_kind == 'metrics' and workers > 1:
+                    if not invocation.pending:
+                        batch = [item for item in plan.nodes if item.stage_kind=='metrics'
+                                 and not owned(root,stage_manifest_path(item)).exists()]
+                        previous = completed.copy()
+                        def prepare(item):
+                            if owned(root,item.output_path).exists():
+                                raise WorkflowError('ORPHANED_STAGE_OUTPUT',item.output_path,item.stage_id)
+                            verify_inputs(inputs_for(plan,item))
+                            return execute_stage(plan,item,previous,supplied_argv)
+                        invocation.schedule(batch,prepare,observe_start)
+                    try:
+                        status, reasons = invocation.receive(node)
+                        stage_start = run_started[node.stage_id]
+                    except Exception as exc:
+                        errors.append((node,exc))
+                        invocation.failed.append(node.stage_id)
+                        observe('FAILED',node,code=getattr(exc,'code','STAGE_EXECUTION_FAILED'))
+                        continue
+                else:
+                    status, reasons = invocation.compute(
+                        lambda item: execute_stage(plan,item,completed,supplied_argv), node)
                 validate_stage(plan,node,status)
                 # Recheck exact source/dependency bytes before completion publication.
                 verify_inputs(inputs_for(plan,node))
@@ -792,7 +878,11 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
         active = 'final_validation'
         active_node = None
         observe('FINAL_VALIDATION')
-        _, identities = _verify_stages(plan)
+        verification_start = time.monotonic()
+        try:
+            _, identities = _verify_stages(plan)
+        finally:
+            invocation.verification = time.monotonic()-verification_start
         session = Session(session_id=session_id,mode=plan.mode,resume=resume,force=sorted(set(force)),started_at=started,
             ended_at=utc(),executed_stages=executed,reused_stages=reused,failed_stage=None,argv=supplied_argv,cwd=os.getcwd())
         final = owned(root,'workflow_manifest.json')
@@ -813,6 +903,9 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
             statistics_mode=plan.normalized_options['statistics_mode'],report_path=str(root/'report/report.html'),
             workflow_manifest_sha256=sha(final))
     except BaseException as exc:
+        session = None
+        if invocation is not None:
+            invocation.stop.set()
         # Initial OUTPUT_EXISTS and foreign-lock failures must never alter that workspace.
         observe('FAILED',active_node,code=getattr(exc,'code','STAGE_EXECUTION_FAILED'))
         if plan is not None and workspace_owned:
@@ -826,6 +919,19 @@ def execute_workflow(*, resume=False, force=(), argv=None, observer=None, expect
         raise WorkflowError('STAGE_EXECUTION_FAILED',str(exc),active) from exc
     finally:
         try:
+            if invocation is not None:
+                performance = invocation.finish()
+                if session is None and active and active not in performance['failed_jobs']:
+                    performance['failed_jobs'].append(active)
+                if 'jade' in plan.normalized_options:
+                    performance.update(session_id=session_id,package_code_sha256=plan.software_identity.package_code_sha256,
+                        version=plan.software_identity.pipeline_version,mode=plan.normalized_options['jade']['mode'],
+                        status='COMPLETED' if session is not None else 'FAILED')
+                    try:
+                        atomic_json(owned(root,'performance.json'),performance)
+                    except (OSError,ValueError) as exc:
+                        import warnings
+                        warnings.warn(f'Could not record performance: {exc}')
             if plan is not None and workspace_owned and root.is_dir():
                 if session is None:
                     session = Session(session_id=session_id,mode=plan.mode,resume=resume,force=sorted(set(force)),started_at=started,

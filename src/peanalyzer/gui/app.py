@@ -42,7 +42,7 @@ def create_app(registrations=(), token=None, *, setup_files=(), setup_archives=(
         yield
         import asyncio
         await asyncio.to_thread(jobs.close)
-    app=FastAPI(lifespan=lifespan,title='PEAnalyzer verified result viewer',docs_url=None,redoc_url=None,openapi_url=None)
+    app=FastAPI(lifespan=lifespan,title='JADE verified result viewer',docs_url=None,redoc_url=None,openapi_url=None)
     app.state.store=store
     app.state.jobs=jobs
     app.state.recovery=recovery
@@ -155,6 +155,23 @@ def create_app(registrations=(), token=None, *, setup_files=(), setup_archives=(
     @app.get('/api/v1/workspaces/{workspace_id}/export')
     def export_status(workspace_id:str):
         return store.export_status(workspace_id)
+
+    @app.get('/api/v1/workspaces/{workspace_id}/workbook')
+    def workbook(workspace_id:str):
+        from hashlib import sha256
+        from peanalyzer.workflow_storage import owned, load
+        from peanalyzer.workflow_models import Plan
+        from peanalyzer.gui.summary_workbook import filename
+        item=store.get(workspace_id)
+        status=store.export_status(workspace_id)
+        if status['state'] not in ('CONTENTS_MATCH','UNCHANGED'):
+            return error('UNVERIFIED_EXPORT','Workbook unavailable or changed')
+        name=filename(load(owned(item.root,'workflow/plan.json'),Plan))
+        data=owned(item.root,name).read_bytes()
+        if sha256(data).hexdigest()!=status['sha256']:
+            return error('UNVERIFIED_EXPORT','Workbook changed')
+        return Response(data,media_type='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                        headers={'Content-Disposition':f'attachment; filename="{name}"'})
 
     @app.get('/api/v1/workspaces/{workspace_id}/observations',response_model=ObservationPage)
     def observations(workspace_id:str,offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=200),

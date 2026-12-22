@@ -9,7 +9,7 @@ const catalogGroups = [
     openByDefault: true,
   },
   {
-    heading: 'PEAnalyzer-derived CRISPResso allele measurements',
+    heading: 'JADE-derived CRISPResso allele measurements',
     sources: ['PEAnalyzer-derived CRISPResso allele measurements'],
     note: 'Group 2 · Transparent interpretations of CRISPResso2 detailed allele tables (exact haplotypes, insertion classes, extension alleles, nuclease windows).',
     openByDefault: false,

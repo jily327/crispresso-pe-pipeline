@@ -109,7 +109,10 @@ def make_document(output, result):
     evidence = getattr(result, 'anchor_evidence', None) or {}
     nuclease_exec = getattr(getattr(result, 'provenance', None), 'execution', None) or {}
     is_standard = evidence.get('analysis_profile') == 'standard' or nuclease_exec.get('analysis_profile') == 'standard'
-    if evidence.get('analysis_profile') == 'standard':
+    if evidence.get('exact_requested') is False:
+        add(QC,'Independent Exact PE','Not requested. Native reconciliation remains mandatory.',
+            'all_prepared_pairs', status='NOT_RUN',reasons=['EXACT_PE_NOT_REQUESTED'],observation='Not requested')
+    elif evidence.get('analysis_profile') == 'standard':
         add(QC,'Analysis profile','Standard CRISPResso2-based profile: raw-pair reconstruction, observability, copy routing, '
             'copy Core, extension and raw-pair two-site pipelines were not requested or executed.','all_prepared_pairs',
             status='NOT_REQUESTED',reasons=['ADVANCED_ANALYSIS_NOT_REQUESTED'],observation='standard')

@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react';
-import {api} from '../api/client';
+import {api,workbook} from '../api/client';
 type ExportState={state:string,message:string,warning:string|null};
 export function ExportIntegrity({workspaceId}:{workspaceId:string}){
   const [value,setValue]=useState<ExportState|null>(null),[error,setError]=useState('');
@@ -18,8 +18,9 @@ export function ExportIntegrity({workspaceId}:{workspaceId:string}){
   return <section className="callout" aria-label="Excel summary integrity">
     <strong>Excel summary integrity</strong>
     <p aria-live="polite">{error||value?.message||'Checking the separate Excel export…'}</p>
-    {value?.warning&&<p className="field-issues">{value.warning}</p>}
+    {value?.warning&&<p role="alert" className="field-issues">{value.warning}</p>}
     <p>Scientific verification is independent of workbook edits and its Excel lock file.</p>
+    {value&&['CONTENTS_MATCH','UNCHANGED'].includes(value.state)&&<button className="primary" onClick={()=>workbook(workspaceId).catch(()=>setError('Could not download the verified export. Recheck integrity.'))}>Open Excel summary · download</button>}
     <button onClick={()=>setRevision(r=>r+1)}>Check summary integrity</button>
   </section>;
 }

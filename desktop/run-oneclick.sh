@@ -28,9 +28,12 @@ if [[ ! -x "$guarded_entry" || "$(readlink -f -- "$core_command")" != "$(readlin
 fi
 # Work from Linux home; avoid inheriting /mnt/c paths for the Docker wrapper.
 cd "$HOME"
-env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH docker --host=unix:///var/run/docker.sock info >/dev/null
+env -u DOCKER_HOST -u DOCKER_CONTEXT -u DOCKER_TLS -u DOCKER_TLS_VERIFY -u DOCKER_CERT_PATH docker --host=unix:///var/run/docker.sock info >/dev/null || {
+  echo 'Start Docker Desktop from the Start menu (including per-user installations). Check WSL integration for this distribution and retry.' >&2
+  exit 1
+}
 "$core_command" --version >/dev/null
-printf 'Starting PEAnalyzer %s\n' "$package_version"
+printf 'Starting JADE %s\n' "$package_version"
 printf 'Analysis library: %s\n' "$library_root"
 
 # Keep the token-bearing URL in a private, unique log instead of using a static file.
@@ -39,7 +42,7 @@ chmod 600 "$launch_log"
 
 "$python_bin" -u -m peanalyzer.gui --workspace-library-root "$library_root" \
   --setup-output-root "$output_root" --run-crispresso "$core_command" "$@" \
-  > >(tee "$launch_log") 2>&1 &
+  > "$launch_log" 2>&1 &
 server_pid=$!
 cleanup() {
   kill "$server_pid" 2>/dev/null || true
@@ -57,7 +60,7 @@ for ((attempt=0; attempt<150; attempt++)); do
     break
   fi
   if ! kill -0 "$server_pid" 2>/dev/null; then
-    echo 'ERROR: PEAnalyzer exited before publishing its local URL.' >&2
+    echo 'ERROR: JADE exited before publishing its local URL. If the port is occupied, try --port 8876.' >&2
     wait "$server_pid"
     exit $?
   fi
@@ -65,14 +68,26 @@ for ((attempt=0; attempt<150; attempt++)); do
 done
 
 if [[ -n "$url" ]]; then
-  printf 'PEAnalyzer local URL: %s\n' "$url"
+  if ! kill -0 "$server_pid" 2>/dev/null; then
+    echo "JADE failed to start. If the port is occupied, try --port 8876." >&2
+    exit 1
+  fi
+  show_private_url() {
+    if [[ -t 1 ]]; then
+      printf 'Private session URL (do not share): %s\n' "$url"
+    else
+      echo 'Open the launcher interactively to display the private link.' >&2
+    fi
+  }
   if command -v powershell.exe >/dev/null 2>&1; then
     # The URL is server-generated: localhost + port + URL-safe hash token only.
     # Start-Process uses the Windows default URL handler (no shell execution).
     if ! powershell.exe -NoProfile -NonInteractive -Command "Start-Process -FilePath '$url'" >/dev/null 2>&1; then
+      show_private_url
       echo 'Browser auto-open failed; open the printed local URL manually.' >&2
     fi
   else
+    show_private_url
     echo 'Windows PowerShell interop is unavailable; open the printed local URL manually.' >&2
   fi
 else

@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from peanalyzer.performance import backend_run
 import subprocess
 import tempfile
 from collections import Counter
@@ -103,7 +104,7 @@ def verify_routing_output(root: Path) -> dict:
     return {**data,'copy_routing_eligibility':eligibility}
 
 
-def run_confident_core(routing_root: Path, copy_name: str, output: Path, core: Executable, *, runtime_identity: dict | None=None) -> dict:
+def run_confident_core(routing_root: Path, copy_name: str, output: Path, core: Executable, *, runtime_identity: dict | None=None, exact_requested=True) -> dict:
     data=verify_routing_output(routing_root)
     if not data['policy_identity']['qualified']:
         raise ValueError('production Core requires qualified routing policy')
@@ -139,12 +140,12 @@ def run_confident_core(routing_root: Path, copy_name: str, output: Path, core: E
         try:
             with (work/'stdout.txt').open('w') as out,(work/'stderr.txt').open('w') as err:
                 try:
-                    result=subprocess.run(argv,cwd=work,stdout=out,stderr=err,check=False)
+                    result=backend_run(argv,cwd=work,stdout=out,stderr=err,check=False)
                 except OSError as exc:
                     raise BackendError('COMMAND_FAILED', str(exc)) from exc
             manifest['return_code']=result.returncode
             if result.returncode: raise BackendError('COMMAND_FAILED',f'Core exit {result.returncode}')
-            metrics=parse_child(work/'output/CRISPResso_on_confident',routed_pairs=cohort['pairs'],one_input_record_per_pair=True)
+            metrics=parse_child(work/'output/CRISPResso_on_confident',routed_pairs=cohort['pairs'],one_input_record_per_pair=True,exact_requested=exact_requested)
             info=read_json(work/'output/CRISPResso_on_confident/CRISPResso2_info.json')
             audit_window(metrics, plan, info['results']['refs'], args=info['running_info']['args']['value'])
             (work/'metrics.json').write_text(json.dumps(metrics,indent=2)+'\n')

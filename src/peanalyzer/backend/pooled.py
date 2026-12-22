@@ -56,7 +56,10 @@ def resolve_executable(command: str, required_version: str = VERSION) -> Executa
     path = str(Path(path).resolve())
     argv, start = [path, "--version"], utc_now()
     try:
-        result = subprocess.run(argv, capture_output=True, text=True, timeout=60, check=False)
+        # The pinned wrapper creates a container even for --version. Under load,
+        # Docker Desktop and rootless daemons can spend over a minute in create.
+        timeout = 240 if Path(path).name == "peanalyzer-crispresso" else 60
+        result = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, check=False)
     except (OSError, subprocess.SubprocessError) as exc:
         raise BackendError("VERSION_PROBE_FAILED", str(exc)) from exc
     text = result.stdout + result.stderr

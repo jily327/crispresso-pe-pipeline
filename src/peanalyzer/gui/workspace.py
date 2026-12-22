@@ -38,14 +38,14 @@ def snapshot(root, inputs=(), external_roots=(), *, scientific=False):
     for path in sorted(root.rglob('*')):
         no_symlinks(path)
         key=path.relative_to(root).as_posix()
-        from peanalyzer.gui.export_integrity import PRESENTATION_FILES
+        from peanalyzer.gui.export_integrity import is_presentation_file
         try:
             mode=path.stat().st_mode
         except FileNotFoundError:
-            if scientific and key in PRESENTATION_FILES:
+            if scientific and is_presentation_file(key):
                 continue  # Excel may remove its regular lock between enumeration and stat.
             raise
-        if scientific and key in PRESENTATION_FILES and stat.S_ISREG(mode):
+        if scientific and is_presentation_file(key) and stat.S_ISREG(mode):
             continue
         if stat.S_ISDIR(mode):
             result[key+'/']='directory'
@@ -138,7 +138,7 @@ class WorkspaceStore:
         with self.lock:
             return [Registration(registration_id=k,label=v[0]) for k,v in self.registrations.items()]
 
-    def register_completed(self,label,path,*,finalize=False,sample_order=None):
+    def register_completed(self,label,path,*,finalize=False,sample_order=None,after_run=False):
         """Publish only after the unchanged M10 verification/projection boundary."""
         with self.lock:
             key=uuid.uuid4().hex
@@ -146,20 +146,26 @@ class WorkspaceStore:
             try:
                 if finalize:
                     from peanalyzer import __version__
-                    from peanalyzer.gui.summary_workbook import FILENAME, write_summary, verify_summary
+                    from peanalyzer.gui.summary_workbook import filename, ensure_summary, record_export, JADE
                     view=self.open(key,publish=False)
                     plan=Plan.model_validate(read_json(owned(path,'workflow/plan.json')))
                     # Historical opens and already-published snapshots are read-only.
                     if (plan.software_identity.pipeline_version==__version__
-                            and not any(item.root==path for item in self.opened.values())):
+                            and (after_run or not any(item.root==path for item in self.opened.values()))):
+                        import time
+                        start=time.monotonic()
                         try:
-                            if (path/FILENAME).exists() or (path/FILENAME).is_symlink():
-                                verify_summary(path,view,plan)
-                            else:
-                                write_summary(path,view,plan,sample_order=sample_order)
+                            if after_run:
+                                self.exports.records.pop(path,None)
+                                self.exports.warnings.pop(path,None)
+                            if ensure_summary(path,view,plan,sample_order=sample_order,after_run=after_run):
                                 self.exports.generated(path)
+                            if filename(plan)==JADE:
+                                record_export(path,dict(status='PASS',workbook=JADE,excel_seconds=time.monotonic()-start))
                         except Exception as exc:
                             self.exports.warn(path,exc)
+                            if filename(plan)==JADE:
+                                record_export(path,dict(status='FAILED',error=type(exc).__name__,excel_seconds=time.monotonic()-start))
                 # Reverify science even when the optional export failed.
 
                 return self.open(key)
@@ -192,8 +198,8 @@ class WorkspaceStore:
                 stage=StageManifest.model_validate(json.loads(read_bound(root,ref)))
                 for item in stage.output_artifacts:
                     records[item.path]=item
-            from peanalyzer.gui.export_integrity import PRESENTATION_FILES
-            if set(records)&PRESENTATION_FILES:
+            from peanalyzer.gui.export_integrity import is_presentation_file
+            if any(map(is_presentation_file, records)):
                 raise ViewerError('UNSAFE_EXPORT_COLLISION','Scientific inventory cannot use reserved presentation filenames')
             inventory=sources(records)
             def read(path):

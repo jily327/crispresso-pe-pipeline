@@ -187,14 +187,17 @@ def invoke(argv):
     for root in roots:
         mounts.append(dict(Type='bind',Source=root,Target=root))
     mask=os.umask(0);os.umask(mask)
-    write_json(control/'request.json',dict(argv=list(argv),leases=leases,umask=mask))
+    from peanalyzer.telemetry import Monitor
+    monitor = Monitor()
+    write_json(control/'request.json',dict(argv=list(argv),leases=leases,umask=mask,
+                                         measure=monitor.fd is not None and not probe))
     write_json(control/'invocation.json',record)
     owner=new_lease(control/'owner.lease')
     created=None;child=None;code=125
     try:
         env=dict(os.environ)
         for key in ('DOCKER_HOST','DOCKER_CONTEXT','DOCKER_TLS','DOCKER_TLS_VERIFY','DOCKER_CERT_PATH'):env.pop(key,None)
-        command=[executable,'--host=unix://'+docker.path,'create','--pull=never',
+        command=[executable,'--host=unix://'+docker.path,'create','--pull=never','--cpus=1',
             '--name',name,'--network','none','--user',user,'--workdir',cwd,
             '--init','--rm','--label',LABEL+'='+nonce,'--entrypoint',PYTHON]
         for mount in mounts:command.extend(['--mount',mount_argument(mount)])
@@ -207,8 +210,10 @@ def invoke(argv):
         if session:write_json(session/(nonce+'.json'),record)
         checked_state(docker,record)
         child=subprocess.Popen([executable,'--host=unix://'+docker.path,'start','--attach',created['Id']],env=env)
+        monitor.attached()
         code=child.wait()
     finally:
+        monitor.finish(control)
         os.close(owner)  # Also released by the kernel on SIGKILL/owner death.
         if created is not None:
             # No trap is needed for SIGKILL: the container independently watches

@@ -10,6 +10,17 @@ export interface DraftContent {
   samples: Array<DraftSample>;
   analysis_mode: "precise_edit" | "indel_nuclease" | null;
   analysis_profile: "standard" | "advanced" | null;
+  qc_mode: "direct" | "standard" | "strict" | null;
+  workers: 1 | 2 | 4 | 8;
+  cache: boolean;
+  chromosome: boolean | null;
+  exact: boolean | null;
+  auto_orientation: boolean;
+  depth_warning: boolean;
+  background_control: string | null;
+  extension_policy: "preserve" | "strict" | null;
+  consistency_policy: "preserve" | "strict" | null;
+  ambiguity_policy: "preserve" | "strict" | null;
   targets: Array<PETargetDraft | NucleaseTargetDraft>;
   library_profile: "qi_hitom_v1" | "custom";
   min_analyzable_reads: string;

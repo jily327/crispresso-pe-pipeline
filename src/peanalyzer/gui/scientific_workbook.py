@@ -88,13 +88,17 @@ def write_table(book, name, rows, percentages, *, precise_display=False):
         sheet.column_dimensions[get_column_letter(j)].width = width
 
 
+class WorkbookMismatch(ValueError):
+    """A positive difference from a successfully computed projection."""
+
+
 def verify_table(sheet, rows, percentages, *, precise_display=False):
     for i, (observed, expected) in enumerate(zip_longest(sheet.iter_rows(), rows), 1):
         if observed is None or expected is None or len(observed) != len(expected):
-            raise ValueError(f'Workbook {sheet.title} dimensions differ')
+            raise WorkbookMismatch(f'Workbook {sheet.title} dimensions differ')
         for j, (cell, value) in enumerate(zip(observed, expected), 1):
             if cell.data_type == 'f':
-                raise ValueError(f'Formula in {sheet.title} at row {i}')
+                raise WorkbookMismatch(f'Formula in {sheet.title} at row {i}')
             if isinstance(value, float):
                 valid = cell.data_type == 'n' and type(cell.value) in (float, int) and isclose(
                     cell.value, value, rel_tol=1e-14, abs_tol=0 if precise_display else 1e-15)
@@ -103,4 +107,4 @@ def verify_table(sheet, rows, percentages, *, precise_display=False):
             else:
                 valid = cell.value == value and (value is None or type(cell.value) is type(value))
             if not valid:
-                raise ValueError(f'Workbook {sheet.title} disagrees with the verified projection at row {i}, column {j}')
+                raise WorkbookMismatch(f'Workbook {sheet.title} disagrees with the verified projection at row {i}, column {j}')

@@ -38,3 +38,11 @@ export async function sampleTemplate() {
   const link=document.createElement('a');link.href=url;link.download='PEAnalyzer-samples-v1.xlsx';link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
+export async function workbook(workspace:string){
+  const response=await checked(`workspaces/${workspace}/workbook`);
+  const url=URL.createObjectURL(await response.blob());
+  const link=document.createElement('a'); link.href=url;
+  link.download=response.headers.get('Content-Disposition')?.includes('JADE_')?'JADE_Summary.xlsx':'PEAnalyzer_Summary.xlsx';
+  link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+}

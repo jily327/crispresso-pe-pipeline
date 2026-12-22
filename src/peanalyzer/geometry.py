@@ -62,7 +62,8 @@ def intended_edits(target, alignment):
 
 
 def geometry(targets: list[Target], **options) -> dict:
-    return _geometry(targets, legacy=False, **options)
+    from peanalyzer.performance import cached_geometry
+    return cached_geometry(targets, options, lambda: _geometry(targets, legacy=False, **options))
 
 
 def geometry_v101(targets: list[Target], **options) -> dict:

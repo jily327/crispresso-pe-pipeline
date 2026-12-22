@@ -30,7 +30,7 @@ def sigterm_cleanup():
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="peanalyzer", description="Prime-editing metadata, demultiplexing and biological-sample statistics")
+    parser = argparse.ArgumentParser(prog="jade" if Path(sys.argv[0]).name=="jade" else "peanalyzer", description="Prime-editing metadata, demultiplexing and biological-sample statistics")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     commands = parser.add_subparsers(dest="command", required=True)
     validate = commands.add_parser("validate", help="validate metadata without running sequence analysis")
@@ -83,11 +83,22 @@ def main(argv: list[str] | None = None) -> int:
         workflow.add_argument("--title", default=DEFAULT_TITLE)
         workflow.add_argument("--analysis-r1-trim-5p", type=int)
         workflow.add_argument("--analysis-r2-trim-5p", type=int)
-        workflow.add_argument("--analysis-profile", choices=["advanced", "standard"], default="advanced",
-                              help="standard: CRISPResso2-based native and allele-table analysis (supported precise_edit and single-reference indel_nuclease); "
-                                   "advanced (default for CLI): standard plus raw-pair verification, copy routing and multi-copy reconciliation")
+        workflow.add_argument("--analysis-profile", choices=["advanced", "standard"],
+                              help="Legacy PEAnalyzer calculation profiles only. standard: CRISPResso2-based native and allele-table analysis (supported precise_edit and single-reference indel_nuclease); "
+                                   "advanced (legacy): standard plus raw-pair verification, copy routing and multi-copy reconciliation")
+        workflow.add_argument("--qc-mode", choices=["direct","standard","strict"], help="JADE policy. Standard (default) uses native measurements, supplementary analyses and QC warnings. Direct starts with native measurements. Strict applies legacy qualification.")
+        workflow.add_argument("--workers", choices=[1,2,4,8], type=int, default=2)
+        workflow.add_argument("--cache", action=argparse.BooleanOptionalAction, default=True)
+        for flag in ("exact","chromosome","depth-warning","auto-orientation"):
+            workflow.add_argument("--"+flag, action=argparse.BooleanOptionalAction)
+        workflow.add_argument("--background-control", metavar="BARCODE", help="Separate descriptive difference against one matched biological negative control")
+        for item in ("extension","consistency","ambiguity"):
+            workflow.add_argument("--"+item+"-policy", choices=["preserve","strict"],
+                help="Preserve valid individual observations with warnings, or withhold affected percentages. Raw evidence is retained.")
         workflow.add_argument("--resume", action="store_true")
         workflow.add_argument("--force", action="append", default=[], choices=["demux", "analysis", "routing", "metrics", "statistics", "report", "all"])
+    export = commands.add_parser('export-excel',help='Verify and export a completed workspace without replacing existing files')
+    export.add_argument('--output',type=Path,required=True)
     args = parser.parse_args(argv)
     from peanalyzer.demux import DemuxError, demultiplex
     from peanalyzer.fastq import FastqError
@@ -101,8 +112,58 @@ def main(argv: list[str] | None = None) -> int:
             options = vars(args).copy()
             options["mode"] = options.pop("command")
             options["argv"] = ([str(Path(sys.argv[0]).resolve()), *sys.argv[1:]] if argv is None else [parser.prog, *argv])
+            mode = options.pop("qc_mode")
+            switches = {k:options.pop(k) for k in ("exact","chromosome","depth_warning","auto_orientation","background_control","extension_policy","consistency_policy","ambiguity_policy")}
+            choices = {k:v for k,v in switches.items() if v is not None}
+            if args.analysis_profile and (mode or choices):
+                parser.error("Use either legacy --analysis-profile or JADE QC settings")
+            if args.analysis_profile is None:
+                options.pop("analysis_profile")
+                if args.resume and not mode and not choices:
+                    from peanalyzer.workflow_storage import read_json, owned
+                    from peanalyzer.policy import Policy
+                    old = read_json(owned(args.output,"workflow/plan.json"))["normalized_options"]
+                    options["analysis_profile"] = old.get("analysis_profile","advanced")
+                    if "jade" in old:
+                        options["policy"] = Policy.replay(old)
+                else:
+                    options["policy"] = dict(mode=mode or "standard",**choices)
             with sigterm_cleanup():
                 report = execute_workflow(**options)
+            if not args.resume or 'policy' in options:
+                # Historical sessions can only be opened using their original policy.
+                import time
+                from peanalyzer.workflow_storage import atomic_json, owned
+                start = time.monotonic()
+                try:
+                    from peanalyzer.gui.summary_workbook import export_completed
+                    reporting = dict(status='PASS',workbook=export_completed(args.output,after_run=True,completion=report))
+                except Exception as exc:
+                    reporting = dict(status='FAILED',error=str(exc))
+                    print(f'Warning: Analysis completed. Excel summary may be outdated or unavailable. {exc}', file=sys.stderr)
+                reporting['excel_seconds'] = time.monotonic()-start
+                report['reporting'] = reporting
+                notice = report.get('partial_backend_failures')
+                if notice:
+                    print(f"Analysis completed with warnings. {notice['affected_samples']} of "
+                          f"{notice['total_samples']} samples affected by failed backend execution.", file=sys.stderr)
+                    for item in notice['failures']:
+                        print(f"{item['sample_name']} ({item['sample_id']}) — {item['target']} — "
+                              f"{item['run_id']} — {', '.join(item['reason_codes'])}", file=sys.stderr)
+                    print('Valid results have been preserved. Review QC and CRISPResso before interpretation.',
+                          file=sys.stderr)
+                if 'policy' in options:
+                    from peanalyzer.gui.summary_workbook import record_export
+                    record_export(args.output, reporting)
+        elif args.command=='export-excel':
+            from peanalyzer.gui.summary_workbook import export_completed
+            try:
+                report = dict(workbook=export_completed(args.output))
+                from peanalyzer.gui.summary_workbook import record_export, JADE
+                if report['workbook']==JADE:
+                    record_export(args.output,dict(status='PASS',**report))
+            except Exception as exc:
+                parser.error(str(exc))
         elif args.command == "haplotypes":
             from peanalyzer.haplotypes import measure_haplotypes
             try:
@@ -142,7 +203,7 @@ def main(argv: list[str] | None = None) -> int:
                                      command_argv=([str(Path(sys.argv[0]).resolve()), *sys.argv[1:]] if argv is None
                                                    else [parser.prog, *argv]))
     except (MetadataError, FastqError, DemuxError, AggregationError, ReportingError, WorkflowError, OSError) as exc:
-        label = {"haplotypes": "Haplotype measurement", "validate": "Validation", "demux": "Demultiplexing", "compare-nuclease-windows": "Window comparison", "summarize": "Summarization", "stats": "Statistics", "report": "Reporting", "run": "Workflow", "analyze": "Workflow"}[args.command]
+        label = {"export-excel":"Excel export", "haplotypes": "Haplotype measurement", "validate": "Validation", "demux": "Demultiplexing", "compare-nuclease-windows": "Window comparison", "summarize": "Summarization", "stats": "Statistics", "report": "Reporting", "run": "Workflow", "analyze": "Workflow"}[args.command]
         print(f"{label} failed: {exc}", file=sys.stderr)
         return 2
     print(json.dumps(report, indent=2, sort_keys=True))

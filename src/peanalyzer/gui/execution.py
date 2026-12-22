@@ -105,6 +105,10 @@ def materialize(spec,refs):
         title=spec.content.analysis_name,analysis_r1_trim_5p=science['preparation']['r1_analysis_trim_5p'],
         analysis_r2_trim_5p=science['preparation']['r2_analysis_trim_5p'],
         **({'analysis_profile':'standard'} if science.get('analysis_profile')=='standard' else {}))
+    if 'jade' in science:
+        from peanalyzer.policy import Policy
+        options['policy'] = dict(mode=spec.content.qc_mode, **{
+            k:getattr(spec.content,k) for k in Policy.model_fields if k!='mode'})
     if science['source_mode']=='run':options.update(r1=refs.resolve(spec.content.r1,'fastq'),r2=refs.resolve(spec.content.r2,'fastq'))
     else:options['demux_root']=refs.resolve(spec.content.demux,'demux')
     return options
@@ -118,6 +122,8 @@ def bind_plan(spec,plan):
         preparation=options['preparation'],statistics=options['statistics_mode'],
         routing_policy=options['routing_policy_identity'] if science['mode']=='precise_edit' else ('single_copy_identity' if len(plan.targets)==1 else 'conservative_flanking_markers_v1'),
         **({'analysis_profile':options['analysis_profile']} if 'analysis_profile' in options else {}))
+    if 'jade' in options:
+        actual['jade']=options['jade']
     if set(actual)!=set(science)-{'inputs','backend','catalog_sha256'} or any(actual[key]!=science[key] for key in actual):
         raise WorkflowError('SCIENTIFIC_IDENTITY_CHANGED','M7 normalization differs from the accepted setup compiler.')
     if plan.output!=spec.output:raise WorkflowError('OUTPUT_CHANGED','M7 output differs from the accepted destination.')

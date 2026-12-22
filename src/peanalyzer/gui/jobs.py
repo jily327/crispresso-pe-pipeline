@@ -152,7 +152,8 @@ class JobStore:
                 output_proposal=preview.output_proposal,plan_identity_sha256=preview.plan_identity_sha256,
                 scientific_identity_sha256=preview.scientific_identity_sha256,execution_spec_sha256=checksum,
                 input_metadata=[FieldValue(name=name,value=hashlib.sha256(value.encode()).hexdigest())
-                    for name,value in spec.compiled['files'].items()],warnings=[i for i in validation.issues if i.severity=='WARNING'],
+                    for name,value in spec.compiled['files'].items()] + [
+                        f for f in preview.configuration if f.name=='jade'],warnings=[i for i in validation.issues if i.severity=='WARNING'],
                 stages=[JobStage(**s.model_dump()) for s in preview.stages],total_stages=len(preview.stages),started_at=timestamp())
             from peanalyzer.gui.process_safety import acquire_lease
             job=Job(summary,payload,lease_fd=acquire_lease())
@@ -293,8 +294,10 @@ class JobStore:
                 payload=json.loads(job.payload)
                 with self.lock:
                     if job.view.state in TERMINAL:return
-                    opened=self.workspaces.register_completed(job.view.analysis_name,Path(payload['output']),finalize=True,
+                    opened=self.workspaces.register_completed(job.view.analysis_name,Path(payload['output']),finalize=True,after_run=True,
                         sample_order=[s['barcode_id'].strip() for s in payload['content']['samples']] if 'content' in payload else None)
+                    from .measurement_catalog import completion_notice
+                    job.view.partial_backend_failures=completion_notice(opened)
                     job.view.workspace_id=opened.workspace_id
         except Exception as exc:
             failure=ErrorDetail(code=getattr(exc,'code','WORKER_FAILED'),message='Analysis could not be completed and verified.',
@@ -356,4 +359,6 @@ class JobStore:
             self.closing=True
             active=self.jobs.get(self.active)
             if active:self.cancel(active.view.job_id)
-        if active and active.thread:active.thread.join(self.grace_seconds+15)
+        if active and active.thread:
+            from peanalyzer.gui.supervision import SCIENCE_UNWIND_SECONDS
+            active.thread.join(SCIENCE_UNWIND_SECONDS+self.grace_seconds+15)

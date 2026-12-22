@@ -266,6 +266,9 @@ def summarize_groups(observations):
     """Give each biological sample one vote; retain missing metric inventories."""
     members, series, rows = defaultdict(dict), {}, defaultdict(dict)
     for row in observations:
+        # Retain disabled observations as inventory, never form a statistical group for them.
+        if 'EXACT_PE_NOT_REQUESTED' in row.reason_codes:
+            continue
         condition, key = condition_key(row), series_key(row)
         series[key] = subset(row, Series)
         if not biological_role(row.sample_role):

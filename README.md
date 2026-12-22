@@ -1,4 +1,10 @@
-# crispresso-pe-pipeline
+# JADE 1.2.0 · Jo's Analyzer for DNA Editing
+
+[Install, upgrade and roll back](docs/jade-1.2.md) · [Implementation matrix](docs/jade-matrix.md)
+
+New CLI and desktop runs default to Standard with two requested sample workers. Open JADE_Summary.xlsx in the output directory for the native result, denominator, warnings and separate reference observations. The peanalyzer command and Python imports remain available.
+
+## Previous versions
 
 The **1.1.1 candidate** prioritizes native results in both profiles and adds PE and nuclease Excel summaries. See the [reporting and workbook guide](docs/desktop-1.0.md#peanalyzer_summaryxlsx).
 

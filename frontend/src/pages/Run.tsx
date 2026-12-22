@@ -1,3 +1,5 @@
+import {BackendWarning} from '../components/BackendWarning';
+import {policySummary} from '../components/PolicyDetails';
 import {ExportIntegrity} from '../components/ExportIntegrity';
 import { useEffect, useRef, useState } from 'react';
 import {OpenOutput} from '../components/OpenOutput';
@@ -6,7 +8,19 @@ import { Fields, Table } from '../components/Common';
 import type {RecoveryView} from '../models/recovery';
 import type { JobEvent, JobEvents, JobView } from '../models/jobs';
 
-export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>Promise<void>,onRecovery?:(view:RecoveryView)=>void}) {
+// Estimate the remaining sample phase only. Reused work contributes no throughput.
+export function sampleMinutes(events: Pick<JobEvent,'stage_kind'|'stage_id'|'timestamp'|'status'>[], left:number) {
+  if(left<1)return null;
+  const metrics=events.filter(e=>e.stage_kind==='metrics'&&e.stage_id);
+  const started=metrics.find(e=>e.status==='RUNNING');
+  const completed=metrics.filter(e=>e.status==='COMPLETED');
+  if(!started||new Set(completed.map(e=>e.stage_id)).size<3)return null;
+  const elapsed=Date.parse(completed[completed.length-1].timestamp)-Date.parse(started.timestamp);
+  if(!Number.isFinite(elapsed)||elapsed<30000)return null;
+  return Math.ceil(elapsed/60000*left/completed.length);
+}
+
+export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string,focusQC?:boolean)=>Promise<void>,onRecovery?:(view:RecoveryView)=>void}) {
   const [job,setJob]=useState<JobView|null>(null),[events,setEvents]=useState<JobEvent[]>([]),[error,setError]=useState('');
   const [desktopMessage,setDesktopMessage]=useState('');
   const [confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false);
@@ -27,12 +41,24 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>
     void poll();return()=>{active=false;clearTimeout(timer)};
   },[jobId]);
   const verifying=job?.state==='RUNNING'&&(events.some(e=>['FINAL_VALIDATION','VIEWER_VERIFICATION'].includes(e.status))||(job.total_stages>0&&job.finished_stages===job.total_stages));
+  const policy=job?.input_metadata.find(f=>f.name==='jade');
+  const samples=job?.stages.filter(s=>s.kind==='metrics')??[];
+  const done=samples.filter(s=>['COMPLETED','REUSED','SKIPPED_SCIENTIFIC_GATE'].includes(s.status)).length;
+  const minutes=job?.state==='RUNNING'?sampleMinutes(events,samples.length-done):null;
+  const prepared=new Set(events.filter(e=>e.status==='METRICS_PREPARED').map(e=>e.stage_id));
+  const active=samples.filter(s=>s.status==='RUNNING'&&!prepared.has(s.stage_id));
   async function cancel(){setBusy(true);setConfirm(false);try{setJob(await api<JobView>(`jobs/${jobId}/cancel`,{}));setError('')}catch(e){setError(String(e))}finally{setBusy(false);cancelButton.current?.focus()}}
   return <main id="run-main" className="setup"><p className="eyebrow">RUN ANALYSIS</p><h1 ref={heading} tabIndex={-1}>{job?.analysis_name||'Connecting to analysis'}</h1>
     {error&&<p role="alert" className="error-panel">{error}</p>}
     {job&&<><p>Target {job.target_name} · {job.analysis_mode==='precise_edit'?'Precise Edit':'Indel / Nuclease'}</p>
       <p role="status" aria-live="polite"><strong>{job.state}</strong> · {job.finished_stages} / {job.total_stages} stages finished · Elapsed {job.elapsed_seconds} seconds</p>
-      {verifying?<section aria-label="Final workspace verification"><h2>Final verification in progress</h2><p>Scientific analysis: {job.finished_stages} / {job.total_stages} stages complete · verifying completed workspace integrity. Results open only after verification succeeds.</p></section>:<p>Current stage: {job.current_stage_id||'No scientific stage active'}</p>}<p>Output: {job.output_proposal}</p>
+      {job.state==='COMPLETED'&&job.workspace_id&&<BackendWarning notice={job.partial_backend_failures}
+        onQC={()=>onOpen(job.workspace_id!,true).catch(e=>setError(String(e)))}/>}
+      {policy&&<p>{policySummary(JSON.parse(policy.value!),job.analysis_mode==='precise_edit')}</p>}
+      <progress aria-label="Workflow progress" value={job.finished_stages} max={job.total_stages}/>
+      <p>Samples complete {done} / {samples.length} · Active sample workers {active.length}</p>
+      {minutes!==null&&<p>Estimated sample processing remaining · about {minutes} min, excluding reporting and final verification</p>}
+      {verifying?<section aria-label="Final workspace verification"><h2>Final verification in progress</h2><p>Scientific analysis: {job.finished_stages} / {job.total_stages} stages complete · verifying completed workspace integrity. Results open only after verification succeeds.</p></section>:<p>Current stage: {job.stages.filter(s=>s.status==='RUNNING').map(s=>s.stage_id).join(', ')||job.current_stage_id||'No scientific stage active'}</p>}<p>Output: {job.output_proposal}</p>
       <dl className="identities"><dt>Job ID</dt><dd>{job.job_id}</dd><dt>Scientific identity SHA-256</dt><dd>{job.scientific_identity_sha256}</dd><dt>Plan identity SHA-256</dt><dd>{job.plan_identity_sha256}</dd><dt>Accepted execution specification SHA-256</dt><dd>{job.execution_spec_sha256}</dd></dl>
       {job.warnings.length>0&&<section aria-label="Accepted setup warnings"><h2>Setup warnings</h2><ul>{job.warnings.map((w,i)=><li key={i}>{w.code}: {w.message}</li>)}</ul></section>}
       <Table caption="Authoritative stage progress" headers={['Stage','Status','Backend reasons']}>{job.stages.map(s=><tr key={s.stage_id}><th scope="row">{s.stage_id} · {s.label}</th><td>{s.status}</td><td>{s.reason_codes.join(', ')||'None'}</td></tr>)}</Table>
@@ -42,7 +68,7 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>
       {job.state==='CANCELLED'&&<p>Analysis cancelled. Partial output is retained and is not published as a verified result.</p>}
       {job.error&&<section role="alert" className="error-panel"><h2>{job.error.message}</h2><details><summary>Technical details</summary><p>State: {job.state} · Code: {job.error.code} · Stage: {job.error.stage_id||'Before scientific stages / final verification'}</p><pre>{job.error.detail}</pre></details></section>}
       {job.state==='COMPLETED'&&job.workspace_id&&<button className="primary" disabled={busy} onClick={async()=>{setBusy(true);try{await onOpen(job.workspace_id!)}catch(e){setError(String(e))}finally{setBusy(false)}}}>Open Results</button>}
-      {job.state==='COMPLETED'&&job.workspace_id&&<><OpenOutput workspaceId={job.workspace_id}/><p aria-live="polite">{desktopMessage}</p>{job.analysis_mode==='precise_edit'&&<ExportIntegrity workspaceId={job.workspace_id}/>}</>}
+      {job.state==='COMPLETED'&&job.workspace_id&&<><OpenOutput workspaceId={job.workspace_id}/><p aria-live="polite">{desktopMessage}</p><ExportIntegrity workspaceId={job.workspace_id}/></>}
       <details><summary>Ordered job events</summary><ol>{events.map(e=><li key={e.sequence}>{e.sequence} · {e.timestamp} · {e.state} · {e.stage_id} · {e.status}{e.code&&` · ${e.code}`}</li>)}</ol></details>
       <details><summary>Canonical input metadata hashes</summary><Fields values={job.input_metadata} caption="Execution inputs"/></details>
       {onRecovery&&['FAILED','CANCELLED'].includes(job.state)&&<button disabled={busy} onClick={async()=>{setBusy(true);try{onRecovery(await api<RecoveryView>(`jobs/${jobId}/recovery`,{}))}catch(e){setError(e instanceof ViewerFailure?`${e.detail.code}: ${e.detail.detail}`:String(e))}finally{setBusy(false)}}}>Inspect Recovery</button>}

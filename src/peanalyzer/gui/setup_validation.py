@@ -115,6 +115,9 @@ def compile_draft(content, revision, references, protected):
         except ValueError as exc:
             fallback='tigr_target_sequence' if row.analysis_mode=='indel_nuclease' and row.profile=='tigr_tas_v1' else 'quantification_window_coordinates' if row.analysis_mode=='indel_nuclease' else 'prime_edited_sequence'
             model_issues(exc,'target',f'targets.{index}',fallback)
+    jade = {}
+    if content.qc_mode is not None and content.analysis_profile is not None:
+        issue('mode','analysis_profile','CONFLICTING_PROFILES','Select one JADE policy or an explicit legacy profile.')
     effective_profile = content.analysis_profile or 'advanced'
     if content.targets and not errors('target'):
         try:
@@ -133,6 +136,10 @@ def compile_draft(content, revision, references, protected):
                         'INTENDED_EDIT_OUTSIDE_PREDICTED_WINDOW': 'An intended edit falls outside the predicted quantification window. The completed backend run records its effective positions.',
                         'PE_EXTENSION_LOCATION_UNSUPPORTED': 'The complete experimental extension could not be placed uniquely on the intended reference.',
                     }
+                    if content.qc_mode in ('standard','direct') and code=='PE_EXTENSION_LOCATION_UNSUPPORTED':
+                        from peanalyzer.pe_reference import native_reference
+                        if any(native_reference(t).error is None for t in target_rows):
+                            target_error=False
                     message = explanations.get(code, 'Backend reference geometry: ' + code)
                     if reason.get('copy'):
                         message = reason['copy'] + ' · ' + message
@@ -265,10 +272,18 @@ def compile_draft(content, revision, references, protected):
             issue('target','targets','BACKEND_METADATA_WARNING',warning,'WARNING')
     preview=None
     compiled=None
+    if content.qc_mode and target_rows and not errors('target'):
+        from peanalyzer.policy import Policy
+        try:
+            policy = Policy(mode=content.qc_mode, **{
+                field:getattr(content,field) for field in Policy.model_fields if field!='mode'})
+            effective_profile, jade = policy.resolve(target_rows)
+        except ValueError as exc:
+            issue('mode','analysis_profile','INVALID_POLICY',str(exc))
     if not any(i.severity=='ERROR' for i in issues):
         backend=dict(package_version=__version__,backend_base=BASE,crispresso_required='2.3.4',runtime_digest_required=RUNTIME_DIGEST,
             executable_probed=False,qualification='Declared qualified runtime only. Execution checks version and executable bytes; Docker image identity is not attested.')
-        normalized=dict(mode=content.analysis_mode,source_mode=content.input_mode,samples=[r.model_dump() for r in sample_rows],
+        normalized=dict(**({'jade':jade} if jade else {}),mode=content.analysis_mode,source_mode=content.input_mode,samples=[r.model_dump() for r in sample_rows],
             targets=[scientific_target(t) for t in target_rows],inputs=input_evidence,
             demux_config=config.model_dump(),preparation=dict(r1_analysis_trim_5p=trims[0],r2_analysis_trim_5p=trims[1]),
             routing_policy=policy_identity(RoutingPolicy()) if content.analysis_mode=='precise_edit' else ('single_copy_identity' if len(target_rows)==1 else 'conservative_flanking_markers_v1'),
@@ -292,11 +307,17 @@ def compile_draft(content, revision, references, protected):
             if n.stage_kind=='routing':
                 if content.analysis_mode=='indel_nuclease':
                     return 'Single-copy identity check' if len(target_rows)==1 else 'Copy marker assessment'
+                if jade and not jade['chromosome']:
+                    return 'Copy routing not requested'
                 if effective_profile=='standard':
                     return 'Profile gate (Standard — routing not requested)'
             return n.stage_kind
         stages=[PreviewStage(stage_id=n.stage_id,kind=n.stage_kind,label=stage_label(n),dependencies=n.dependencies,output_path=n.output_path) for n in nodes]
         config_view = ({'analysis_profile':'standard'} if effective_profile=='standard' else {}) | {k:normalized[k] for k in ('demux_config','preparation','routing_policy','statistics')}
+        if jade:
+            from peanalyzer.performance import capacity
+            workers, limits=capacity(content.workers)
+            config_view.update(jade=jade,workers=workers,resource_limits=limits,cache=content.cache)
         preview=PlanPreview(analysis_name=content.analysis_name,analysis_mode=content.analysis_mode,analysis_profile=effective_profile,source_mode=content.input_mode,
             sample_count=str(len(sample_rows)),sample_ids=[s.barcode_id for s in sample_rows],samples=fields({s.barcode_id:s.model_dump() for s in sample_rows}),
             inputs=fields(input_evidence),target_name=target_rows[0].target_name,copy_count=str(len(target_rows)),targets=target_previews,
