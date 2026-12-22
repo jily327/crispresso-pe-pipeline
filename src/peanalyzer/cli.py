@@ -137,9 +137,10 @@ def main(argv: list[str] | None = None) -> int:
                 start = time.monotonic()
                 try:
                     from peanalyzer.gui.summary_workbook import export_completed
-                    reporting = dict(status='PASS',workbook=export_completed(args.output))
+                    reporting = dict(status='PASS',workbook=export_completed(args.output,after_run=True))
                 except Exception as exc:
                     reporting = dict(status='FAILED',error=str(exc))
+                    print(f'Warning: Analysis completed. Excel summary may be outdated or unavailable. {exc}', file=sys.stderr)
                 reporting['excel_seconds'] = time.monotonic()-start
                 report['reporting'] = reporting
                 if 'policy' in options:

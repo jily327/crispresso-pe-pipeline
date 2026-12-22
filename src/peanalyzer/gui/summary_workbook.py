@@ -1,5 +1,7 @@
 """Presentation-only XLSX projection of verified target-primary observations."""
 import csv
+from datetime import datetime, timezone
+import stat
 import os
 from pathlib import Path
 import tempfile
@@ -7,7 +9,7 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 from peanalyzer import __version__
-from peanalyzer.gui.scientific_workbook import scientific_sheets, verify_table, write_table
+from peanalyzer.gui.scientific_workbook import WorkbookMismatch, scientific_sheets, verify_table, write_table
 from peanalyzer.gui.summary_tables import EXACT_LABEL, PE_HEADERS, PE_LABEL, SUPPLEMENT
 
 FILENAME = 'PEAnalyzer_Summary.xlsx'
@@ -64,23 +66,29 @@ def verify_summary(root, view, plan):
     from peanalyzer.workflow_storage import no_symlinks
     from .jade_tables import projection
     path = no_symlinks(Path(root) / filename(plan))
+    if not stat.S_ISREG(path.lstat().st_mode):
+        raise ValueError('Expected a regular workbook')
     book = load_workbook(path, read_only=True, data_only=False)
     try:
-        if 'Summary' in book.sheetnames and list(next(book['Summary'].values)) != LEGACY_HEADERS:
+        if 'Summary' in book.sheetnames and list(next(book['Summary'].values, ())) != LEGACY_HEADERS:
             # Original GUI order may differ from the canonical stored CSV. Bind every
             # row to its barcode and verify the complete inventory and all values.
-            order = [r[1] for r in list(book['Summary'].values)[1:]]
+            if 'Definitions' not in book.sheetnames:
+                raise WorkbookMismatch('Definitions sheet is missing')
+            order = [r[1] if len(r)>1 else None for r in list(book['Summary'].values)[1:]]
             gui = book['Definitions']['B8'].value == GUI_ORDER
+            if gui and (len(order)!=len(plan.samples) or set(order)!={s['barcode_id'] for s in plan.samples}):
+                raise WorkbookMismatch('Summary sample identities differ')
             samples = ordered_samples(plan, order if gui else None)
             expected = projection(view, plan, samples, definitions(view, plan, gui))
             if book.sheetnames != list(expected):
-                raise ValueError('Unexpected workbook sheets')
+                raise WorkbookMismatch('Unexpected workbook sheets')
             for name, (rows, percentages) in expected.items():
                 verify_table(book[name], rows, percentages, precise_display=True)
             return
 
         if filename(plan)==JADE:
-            raise ValueError('JADE Summary is missing or has legacy columns')
+            raise WorkbookMismatch('JADE Summary is missing or has legacy columns')
         # Historical v1.1.0 exports retain their original counts-only Summary contract.
         sheets = scientific_sheets(view)
         expected = (['Summary', 'Definitions'] if view.mode == 'precise_edit' else []) + list(sheets)
@@ -226,7 +234,73 @@ def write_summary(root, view, plan, *, sample_order=None):
         workbook.close()
 
 
-def export_completed(root):
+def _identity(path):
+    from peanalyzer.workflow_storage import no_symlinks, sha
+    info = no_symlinks(path).lstat()
+    if not stat.S_ISREG(info.st_mode):
+        raise ValueError('Expected a regular workbook')
+    return info.st_dev, info.st_ino, info.st_mtime_ns, info.st_size, sha(path)
+
+
+def _archive(path):
+    # Exclusive creation preserves existing archives even within the same second.
+    timestamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    index = 0
+    while True:
+        suffix = f'-{index}' if index else ''
+        archive = path.with_name(f'{path.stem}.superseded-{timestamp}{suffix}.xlsx')
+        try:
+            os.link(path, archive, follow_symlinks=False)
+            return archive
+        except FileExistsError:
+            index += 1
+
+
+def ensure_summary(root, view, plan, *, after_run=False, sample_order=None):
+    """Return True only for an export generated and verified on this call."""
+    from peanalyzer.workflow_storage import no_symlinks
+    path = no_symlinks(Path(root)/filename(plan))
+    previous = None
+    if path.exists():
+        previous = _identity(path)
+        try:
+            verify_summary(root, view, plan)
+        except WorkbookMismatch:
+            if not after_run or path.name != JADE:
+                raise
+        else:
+            if previous != _identity(path):
+                raise ValueError('Workbook changed while being verified')
+            return False
+
+    def check_unlocked():
+        if no_symlinks(path.with_name('~$'+path.name)).exists():
+            raise PermissionError('Close the workbook in Excel and retry')
+
+    check_unlocked()
+    # Generate and verify before touching the previous export. Both links and
+    # the final rename stay on this volume. Never unlink the original on error.
+    with tempfile.TemporaryDirectory(dir=root, prefix='.jade-export-') as tmp:
+        stage = Path(tmp)
+        write_summary(stage, view, plan, sample_order=sample_order)
+        verify_summary(stage, view, plan)
+        staged = stage/path.name
+        check_unlocked()
+        if previous is None:
+            os.link(staged, path, follow_symlinks=False)
+        else:
+            if previous != _identity(path):
+                raise ValueError('Workbook changed during export')
+            archived = _archive(path)
+            if previous != _identity(archived) or previous != _identity(path):
+                raise ValueError('Workbook changed during archival')
+            check_unlocked()
+            os.replace(staged, path)
+    verify_summary(root, view, plan)
+    return True
+
+
+def export_completed(root, *, after_run=False):
     from .workspace import WorkspaceStore
     from peanalyzer.workflow_models import Plan
     from peanalyzer.workflow_storage import load, owned
@@ -234,9 +308,7 @@ def export_completed(root):
     store = WorkspaceStore([(None,root)])
     view = store.open(store.catalog()[0].registration_id, publish=False)
     plan = load(owned(root,'workflow/plan.json'),Plan)
-    if not (root/filename(plan)).exists():
-        write_summary(root, view, plan)
-    verify_summary(root, view, plan)
+    ensure_summary(root, view, plan, after_run=after_run)
     return filename(plan)
 
 

@@ -51,9 +51,9 @@ def main():
                     stage_id=getattr(exc,'stage_id',None),message=str(exc)))
                 return 1
         if 'PEANALYZER_SUPERVISOR_PARENT' in os.environ:
-            from peanalyzer.gui.supervision import supervise
+            from peanalyzer.gui.supervision import supervise, SCIENCE_UNWIND_SECONDS
             return supervise(action,emit,int(os.environ['PEANALYZER_SUPERVISOR_PARENT']),
-                int(os.environ['PEANALYZER_SUPERVISOR_PARENT_START']))
+                int(os.environ['PEANALYZER_SUPERVISOR_PARENT_START']),unwind_grace=SCIENCE_UNWIND_SECONDS)
         return action()
     return 0
 

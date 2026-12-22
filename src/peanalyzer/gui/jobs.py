@@ -294,7 +294,7 @@ class JobStore:
                 payload=json.loads(job.payload)
                 with self.lock:
                     if job.view.state in TERMINAL:return
-                    opened=self.workspaces.register_completed(job.view.analysis_name,Path(payload['output']),finalize=True,
+                    opened=self.workspaces.register_completed(job.view.analysis_name,Path(payload['output']),finalize=True,after_run=True,
                         sample_order=[s['barcode_id'].strip() for s in payload['content']['samples']] if 'content' in payload else None)
                     job.view.workspace_id=opened.workspace_id
         except Exception as exc:
@@ -357,4 +357,6 @@ class JobStore:
             self.closing=True
             active=self.jobs.get(self.active)
             if active:self.cancel(active.view.job_id)
-        if active and active.thread:active.thread.join(self.grace_seconds+15)
+        if active and active.thread:
+            from peanalyzer.gui.supervision import SCIENCE_UNWIND_SECONDS
+            active.thread.join(SCIENCE_UNWIND_SECONDS+self.grace_seconds+15)
