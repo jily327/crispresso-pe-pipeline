@@ -137,12 +137,21 @@ def main(argv: list[str] | None = None) -> int:
                 start = time.monotonic()
                 try:
                     from peanalyzer.gui.summary_workbook import export_completed
-                    reporting = dict(status='PASS',workbook=export_completed(args.output,after_run=True))
+                    reporting = dict(status='PASS',workbook=export_completed(args.output,after_run=True,completion=report))
                 except Exception as exc:
                     reporting = dict(status='FAILED',error=str(exc))
                     print(f'Warning: Analysis completed. Excel summary may be outdated or unavailable. {exc}', file=sys.stderr)
                 reporting['excel_seconds'] = time.monotonic()-start
                 report['reporting'] = reporting
+                notice = report.get('partial_backend_failures')
+                if notice:
+                    print(f"Analysis completed with warnings. {notice['affected_samples']} of "
+                          f"{notice['total_samples']} samples affected by failed backend execution.", file=sys.stderr)
+                    for item in notice['failures']:
+                        print(f"{item['sample_name']} ({item['sample_id']}) — {item['target']} — "
+                              f"{item['run_id']} — {', '.join(item['reason_codes'])}", file=sys.stderr)
+                    print('Valid results have been preserved. Review QC and CRISPResso before interpretation.',
+                          file=sys.stderr)
                 if 'policy' in options:
                     from peanalyzer.gui.summary_workbook import record_export
                     record_export(args.output, reporting)

@@ -237,6 +237,10 @@ def project(root, manifest, read, sources, workspace_id, title, snapshot_id):
         limitations=manifest.limitations,statistics_source_sha256=manifest.statistics_result.sha256,report_manifest_sha256=manifest.report_manifest.sha256))
     if 'jade' in plan.normalized_options:
         provenance.extend(fields({'jade':plan.normalized_options['jade']}))
+        from .measurement_catalog import backend_notice
+        notice = backend_notice(plan.samples, native_runs)
+        if notice:
+            provenance.extend(fields({'partial_backend_failures':notice.model_dump()}))
         if mode=='precise_edit':
             from .jade_tables import reference_rows
             anchors = reference_rows(plan,measurement_rows,observations)

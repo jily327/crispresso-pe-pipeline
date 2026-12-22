@@ -1,4 +1,6 @@
 """Attach verified artifact handles to staged measurements and native runs."""
+import json
+from peanalyzer.gui.job_models import BackendNotice, FailedExecution
 from peanalyzer.gui.models import MeasurementRow, NativeRunView, RunFile
 from peanalyzer.gui.scientific_projection import diagnostic_fields
 from peanalyzer.workflow_storage import WorkflowError
@@ -38,3 +40,27 @@ def project_catalog(cell, result, read, sources):
             extraction=item['extraction_status'],recount=item['recount_status'],direct_parity=item['direct_parity_status'],
             evidence=diagnostic_fields({k:item[k] for k in keys if k in item}),files=files))
     return rows, runs
+
+
+def backend_notice(samples, runs):
+    """Only the verified native execution status identifies a failed invocation."""
+    names = {s['barcode_id']: s['sample_name'] for s in samples}
+    failures = []
+    for run in runs:
+        if run.execution != 'FAILED':
+            continue
+        evidence = {item.name:item.value for item in run.evidence}
+        reasons = json.loads(evidence.get('reasons') or '[]')
+        failures.append(FailedExecution(
+            sample_id=run.sample_id, sample_name=names[run.sample_id], target=run.target,
+            run_id=run.run_id, reference=evidence.get('copy'),
+            reason_codes=list(dict.fromkeys(['BACKEND_EXECUTION_FAILED', *reasons]))))
+    if failures:
+        return BackendNotice(total_samples=len(names), failures=failures,
+                             affected_samples=len({f.sample_id for f in failures}))
+
+
+def completion_notice(view):
+    for item in getattr(view, 'provenance', ()):
+        if item.name == 'partial_backend_failures':
+            return BackendNotice.model_validate_json(item.value)

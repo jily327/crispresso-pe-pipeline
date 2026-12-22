@@ -38,6 +38,21 @@ class JobEvents(Model):
     has_more: bool
 
 
+class FailedExecution(Model):
+    sample_id: str
+    sample_name: str
+    target: str
+    run_id: str
+    reference: str | None
+    reason_codes: list[str]
+
+
+class BackendNotice(Model):
+    total_samples: int
+    affected_samples: int
+    failures: list[FailedExecution]
+
+
 class JobView(Model):
     job_contract: Literal['analysis-job-v1'] = 'analysis-job-v1'
     job_id: str
@@ -64,6 +79,7 @@ class JobView(Model):
     error: ErrorDetail | None = None
     workspace_id: str | None = None
     latest_sequence: int = 0
+    partial_backend_failures: BackendNotice | None = None
 
 
 class CancelRequest(Model):

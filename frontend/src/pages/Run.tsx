@@ -1,3 +1,4 @@
+import {BackendWarning} from '../components/BackendWarning';
 import {policySummary} from '../components/PolicyDetails';
 import {ExportIntegrity} from '../components/ExportIntegrity';
 import { useEffect, useRef, useState } from 'react';
@@ -19,7 +20,7 @@ export function sampleMinutes(events: Pick<JobEvent,'stage_kind'|'stage_id'|'tim
   return Math.ceil(elapsed/60000*left/completed.length);
 }
 
-export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>Promise<void>,onRecovery?:(view:RecoveryView)=>void}) {
+export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string,focusQC?:boolean)=>Promise<void>,onRecovery?:(view:RecoveryView)=>void}) {
   const [job,setJob]=useState<JobView|null>(null),[events,setEvents]=useState<JobEvent[]>([]),[error,setError]=useState('');
   const [desktopMessage,setDesktopMessage]=useState('');
   const [confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false);
@@ -51,6 +52,8 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>
     {error&&<p role="alert" className="error-panel">{error}</p>}
     {job&&<><p>Target {job.target_name} · {job.analysis_mode==='precise_edit'?'Precise Edit':'Indel / Nuclease'}</p>
       <p role="status" aria-live="polite"><strong>{job.state}</strong> · {job.finished_stages} / {job.total_stages} stages finished · Elapsed {job.elapsed_seconds} seconds</p>
+      {job.state==='COMPLETED'&&job.workspace_id&&<BackendWarning notice={job.partial_backend_failures}
+        onQC={()=>onOpen(job.workspace_id!,true).catch(e=>setError(String(e)))}/>}
       {policy&&<p>{policySummary(JSON.parse(policy.value!),job.analysis_mode==='precise_edit')}</p>}
       <progress aria-label="Workflow progress" value={job.finished_stages} max={job.total_stages}/>
       <p>Samples complete {done} / {samples.length} · Active sample workers {active.length}</p>
@@ -65,7 +68,7 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string)=>
       {job.state==='CANCELLED'&&<p>Analysis cancelled. Partial output is retained and is not published as a verified result.</p>}
       {job.error&&<section role="alert" className="error-panel"><h2>{job.error.message}</h2><details><summary>Technical details</summary><p>State: {job.state} · Code: {job.error.code} · Stage: {job.error.stage_id||'Before scientific stages / final verification'}</p><pre>{job.error.detail}</pre></details></section>}
       {job.state==='COMPLETED'&&job.workspace_id&&<button className="primary" disabled={busy} onClick={async()=>{setBusy(true);try{await onOpen(job.workspace_id!)}catch(e){setError(String(e))}finally{setBusy(false)}}}>Open Results</button>}
-      {job.state==='COMPLETED'&&job.workspace_id&&<><OpenOutput workspaceId={job.workspace_id}/><p aria-live="polite">{desktopMessage}</p>{job.analysis_mode==='precise_edit'&&<ExportIntegrity workspaceId={job.workspace_id}/>}</>}
+      {job.state==='COMPLETED'&&job.workspace_id&&<><OpenOutput workspaceId={job.workspace_id}/><p aria-live="polite">{desktopMessage}</p><ExportIntegrity workspaceId={job.workspace_id}/></>}
       <details><summary>Ordered job events</summary><ol>{events.map(e=><li key={e.sequence}>{e.sequence} · {e.timestamp} · {e.state} · {e.stage_id} · {e.status}{e.code&&` · ${e.code}`}</li>)}</ol></details>
       <details><summary>Canonical input metadata hashes</summary><Fields values={job.input_metadata} caption="Execution inputs"/></details>
       {onRecovery&&['FAILED','CANCELLED'].includes(job.state)&&<button disabled={busy} onClick={async()=>{setBusy(true);try{onRecovery(await api<RecoveryView>(`jobs/${jobId}/recovery`,{}))}catch(e){setError(e instanceof ViewerFailure?`${e.detail.code}: ${e.detail.detail}`:String(e))}finally{setBusy(false)}}}>Inspect Recovery</button>}

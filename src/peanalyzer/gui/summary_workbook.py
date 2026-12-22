@@ -80,7 +80,14 @@ def verify_summary(root, view, plan):
             if gui and (len(order)!=len(plan.samples) or set(order)!={s['barcode_id'] for s in plan.samples}):
                 raise WorkbookMismatch('Summary sample identities differ')
             samples = ordered_samples(plan, order if gui else None)
-            expected = projection(view, plan, samples, definitions(view, plan, gui))
+            # RC2 did not include a separate failure row. Only accept its exact
+            # older projection for workspaces produced by an earlier build.
+            from .measurement_catalog import completion_notice
+            legacy = False
+            if completion_notice(view) and book['Definitions']['B2'].value == 'Native-first Summary v2':
+                from peanalyzer.workflow import software_identity
+                legacy = plan.software_identity.package_code_sha256 != software_identity().package_code_sha256
+            expected = projection(view, plan, samples, definitions(view, plan, gui), legacy_notices=legacy)
             if book.sheetnames != list(expected):
                 raise WorkbookMismatch('Unexpected workbook sheets')
             for name, (rows, percentages) in expected.items():
@@ -300,7 +307,7 @@ def ensure_summary(root, view, plan, *, after_run=False, sample_order=None):
     return True
 
 
-def export_completed(root, *, after_run=False):
+def export_completed(root, *, after_run=False, completion=None):
     from .workspace import WorkspaceStore
     from peanalyzer.workflow_models import Plan
     from peanalyzer.workflow_storage import load, owned
@@ -308,6 +315,11 @@ def export_completed(root, *, after_run=False):
     store = WorkspaceStore([(None,root)])
     view = store.open(store.catalog()[0].registration_id, publish=False)
     plan = load(owned(root,'workflow/plan.json'),Plan)
+    if completion is not None:
+        from .measurement_catalog import completion_notice
+        notice = completion_notice(view)
+        if notice:
+            completion['partial_backend_failures'] = notice.model_dump()
     ensure_summary(root, view, plan, after_run=after_run)
     return filename(plan)
 

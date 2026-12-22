@@ -12,7 +12,7 @@ beforeEach(()=>{
   calls.api.mockReset();
   HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','')};
   HTMLDialogElement.prototype.close=function(){this.removeAttribute('open')};
-  job={job_contract:'analysis-job-v1',job_id:'opaque-job',draft_id:'draft',revision:3,state:'RUNNING',analysis_name:'Accepted study',analysis_mode:'indel_nuclease',target_name:'Backend target',output_proposal:'outputs / study',plan_identity_sha256:'plan',scientific_identity_sha256:'science',execution_spec_sha256:'spec',input_metadata:[],warnings:[{severity:'WARNING',code:'SCIENTIFIC_GATE',step:'target',field:'targets',message:'Copy family remains blocked',detail:null}],stages:[{stage_id:'routing::sample::T1',kind:'routing',label:'Single-copy identity check',dependencies:[],output_path:'routing/sample/T1',status:'SKIPPED_SCIENTIFIC_GATE',reason_codes:['BACKEND_REASON']}],current_stage_id:'routing::sample::T1',finished_stages:7,total_stages:19,started_at:'backend-time',ended_at:null,elapsed_seconds:123.4,cancellable:true,error:null,workspace_id:null,latest_sequence:1};
+  job={job_contract:'analysis-job-v1',job_id:'opaque-job',draft_id:'draft',revision:3,state:'RUNNING',analysis_name:'Accepted study',analysis_mode:'indel_nuclease',target_name:'Backend target',output_proposal:'outputs / study',plan_identity_sha256:'plan',scientific_identity_sha256:'science',execution_spec_sha256:'spec',input_metadata:[],partial_backend_failures:null,warnings:[{severity:'WARNING',code:'SCIENTIFIC_GATE',step:'target',field:'targets',message:'Copy family remains blocked',detail:null}],stages:[{stage_id:'routing::sample::T1',kind:'routing',label:'Single-copy identity check',dependencies:[],output_path:'routing/sample/T1',status:'SKIPPED_SCIENTIFIC_GATE',reason_codes:['BACKEND_REASON']}],current_stage_id:'routing::sample::T1',finished_stages:7,total_stages:19,started_at:'backend-time',ended_at:null,elapsed_seconds:123.4,cancellable:true,error:null,workspace_id:null,latest_sequence:1};
   calls.api.mockImplementation(async(path:string)=>path.includes('/events?')?{items:[{sequence:1,timestamp:'backend-time',state:'RUNNING',status:'RUNNING',stage_id:null,stage_kind:null,reason_codes:[],code:null}],next_sequence:1,has_more:false}:structuredClone(job));
 });
 it('displays authoritative counts, stages, warnings and identities without percentage or science',async()=>{
@@ -85,4 +85,21 @@ it('estimates sample time only from sufficient completed work',()=>{
   expect(sampleMinutes(events.slice(0,-1),3)).toBeNull();
   expect(sampleMinutes(events,3)).toBe(4);
   expect(sampleMinutes(events,0)).toBeNull();
+});
+
+it('shows completed backend failures separately from setup warnings and opens QC',async()=>{
+  job.state='COMPLETED';
+  job.workspace_id='verified-workspace';
+  job.cancellable=false;
+  job.partial_backend_failures={affected_samples:1,total_samples:19,failures:[
+    {sample_id:'bc004',sample_name:'P04',target:'T1',reference:'chrA',run_id:'comparator/chrA',
+     reason_codes:['BACKEND_EXECUTION_FAILED']}]};
+  const open=vi.fn().mockResolvedValue(undefined);
+  render(<Run jobId="opaque-job" onOpen={open}/>);
+  const alert=await screen.findByRole('alert',{name:'Backend execution warning'});
+  expect(alert).toHaveTextContent('Completed with warnings');
+  expect(alert).toHaveTextContent('1 of 19');
+  expect(alert).toHaveTextContent(/P04.*bc004.*chrA.*BACKEND_EXECUTION_FAILED/);
+  await userEvent.setup().click(screen.getByRole('button',{name:'Review affected samples in QC'}));
+  expect(open).toHaveBeenCalledWith('verified-workspace',true);
 });

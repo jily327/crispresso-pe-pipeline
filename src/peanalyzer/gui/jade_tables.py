@@ -144,7 +144,7 @@ def difference(primary, controls, barcode, window):
     return primary.fraction-other.fraction,None
 
 
-def projection(view, plan, samples, definitions):
+def projection(view, plan, samples, definitions, *, legacy_notices=False):
     original = tables(view, samples, definitions)
     opts = getattr(plan,'normalized_options',{}).get('jade')
     if not opts:
@@ -159,6 +159,15 @@ def projection(view, plan, samples, definitions):
     if pe:
         summary[0].append('Unmodified PE reads')
     qc = [['Sample','Target','Reference','Measurement','Status','Reason code','Interpretation']]
+    from .measurement_catalog import completion_notice
+    notice = None if legacy_notices else completion_notice(view)
+    failed = defaultdict(list)
+    if notice:
+        definitions[1] = ('Workbook format', 'Native-first Summary v2 with execution notices')
+        for item in notice.failures:
+            failed[item.sample_id, item.target].append(item.run_id+' — BACKEND_EXECUTION_FAILED')
+            qc.append([item.sample_id,item.target,item.reference,item.run_id,'FAILED',
+                       ', '.join(item.reason_codes),'Backend execution failed. Review independent results in CRISPResso.'])
     control = opts.get('background_control')
     if control:
         summary[0].extend(['Control barcode','Raw minus control','Correction status'])
@@ -193,8 +202,9 @@ def projection(view, plan, samples, definitions):
             corrected,issue=difference(primary,controls,control,lambda o: effective_window(view,o))
             if sid!=control and issue:
                 warnings.append(issue)
-        row[9] = state(row[9],warnings)
-        row[10] = ', '.join(warnings) or None
+        notices = failed[sid,target]
+        row[9] = state(row[9],notices or warnings)
+        row[10] = ', '.join(notices + warnings) or None
         for i in [7,8,11,12]:
             row[i] = count_cell(row[i])
         if control:
