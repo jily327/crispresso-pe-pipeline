@@ -152,6 +152,11 @@ def create_app(registrations=(), token=None, *, setup_files=(), setup_archives=(
     def view(workspace_id:str):
         return store.get(workspace_id).view
 
+    @app.get('/api/v1/workspaces/{workspace_id}/check', status_code=204)
+    def check_workspace(workspace_id: str):
+        store.check(workspace_id)
+        return Response(status_code=204)
+
     @app.get('/api/v1/workspaces/{workspace_id}/export')
     def export_status(workspace_id:str):
         return store.export_status(workspace_id)

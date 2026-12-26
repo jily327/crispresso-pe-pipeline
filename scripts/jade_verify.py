@@ -16,8 +16,8 @@ def verify(wheel):
     import peanalyzer
     from peanalyzer.workflow import software_identity
     package=Path(peanalyzer.__file__).resolve().parent
-    if peanalyzer.__version__!='1.2.0' or not package.is_relative_to(Path(sys.prefix).resolve()):
-        raise ValueError('Activate a separate installed JADE 1.2.0 environment')
+    if peanalyzer.__version__!='1.2.1' or not package.is_relative_to(Path(sys.prefix).resolve()):
+        raise ValueError('Activate a separate installed JADE 1.2.1 environment')
     with ZipFile(wheel) as archive:
         files={name for name in archive.namelist() if name.startswith('peanalyzer/') and not name.endswith('/')}
         if 'peanalyzer/__init__.py' not in files:

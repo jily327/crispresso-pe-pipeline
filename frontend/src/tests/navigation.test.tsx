@@ -20,6 +20,7 @@ it.each(['{Enter}',' '])('keeps the active tab enabled and focused during %s loa
   await waitFor(()=>expect(screen.getByRole('heading',{name:pe.label})).toHaveFocus());
   const tab=screen.getByRole('tab',{name:'Overview'});tab.focus();
   await user.keyboard(key);
+  expect(calls.api).toHaveBeenCalledWith(`workspaces/${pe.workspace_id}/check`);
   expect(tab).toBeEnabled();expect(tab).toHaveFocus();
   expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-busy','true');
   release();await waitFor(()=>expect(screen.getByRole('tabpanel')).toHaveAttribute('aria-busy','false'));

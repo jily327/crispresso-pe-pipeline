@@ -1,6 +1,8 @@
 """Strict four-line FASTQ streaming, preserving original record bytes."""
 
+from contextlib import contextmanager
 import gzip
+import hashlib
 import zlib
 from dataclasses import dataclass
 from itertools import zip_longest
@@ -36,11 +38,40 @@ class FastqRecord:
         return FastqRecord(self.header, self.sequence_line[count:], self.plus, self.quality_line[count:])
 
 
-def read_fastq(path: Path) -> Iterator[FastqRecord]:
-    opener = gzip.open if path.suffix.lower() == ".gz" else open
+class _DigestReader:
+    """Bind a successful parse to the exact compressed bytes consumed by gzip."""
+
+    def __init__(self, stream):
+        self.stream = stream
+        self.digest = hashlib.sha256()
+
+    def read(self, size=-1):
+        data = self.stream.read(size)
+        self.digest.update(data)
+        return data
+
+
+@contextmanager
+def _open_fastq(path, expected_sha256):
+    if expected_sha256 is None:
+        opener = gzip.open if path.suffix.lower() == ".gz" else open
+        with opener(path, "rb") as handle:
+            yield handle
+        return
+    # The two completion contracts use gzip exclusively. Never cache a
+    # successful parse if the file changed between the hash and parse passes.
+    with path.open("rb") as raw:
+        reader = _DigestReader(raw)
+        with gzip.GzipFile(fileobj=reader, mode="rb") as handle:
+            yield handle
+        if reader.digest.hexdigest() != expected_sha256:
+            raise FastqError("compressed bytes changed during record verification")
+
+
+def read_fastq(path: Path, *, expected_sha256=None) -> Iterator[FastqRecord]:
     number = 0
     try:
-        with opener(path, "rb") as handle:
+        with _open_fastq(path, expected_sha256) as handle:
             while True:
                 header = handle.readline()
                 if not header:
@@ -80,8 +111,9 @@ def read_id(record: FastqRecord, mate: int) -> bytes:
     return name
 
 
-def paired_fastq(r1: Path, r2: Path) -> Iterator[tuple[FastqRecord, FastqRecord]]:
-    left, right = read_fastq(r1), read_fastq(r2)
+def paired_fastq(r1: Path, r2: Path, *, expected_hashes=(None, None)) -> Iterator[tuple[FastqRecord, FastqRecord]]:
+    left = read_fastq(r1, expected_sha256=expected_hashes[0])
+    right = read_fastq(r2, expected_sha256=expected_hashes[1])
     try:
         for index, (forward, reverse) in enumerate(zip_longest(left, right), 1):
             if forward is None or reverse is None:

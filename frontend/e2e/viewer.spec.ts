@@ -76,7 +76,7 @@ test('local API denies missing session and cross-origin access',async({request})
 
 test('a failed revalidation hides an already opened scientific view',async({page})=>{
   await open(page);
-  await page.route('**/api/v1/workspaces/*',async route=>{
+  await page.route('**/api/v1/workspaces/*/check',async route=>{
     if(route.request().method()==='GET')await route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({error:{code:'WORKSPACE_CHANGED',message:'The workspace changed. Results have been hidden; reopen to verify.',detail:'Test revalidation failure',stage_id:null}})});
     else await route.continue();
   });
@@ -95,7 +95,7 @@ for (const key of ['Enter','Space']) {
     await expect(overview).toBeFocused();
     let release!:()=>void;
     const gate=new Promise<void>(resolve=>{release=resolve});
-    await page.route('**/api/v1/workspaces/*',async route=>{await gate;await route.continue()});
+    await page.route('**/api/v1/workspaces/*/check',async route=>{await gate;await route.continue()});
     await page.keyboard.press(key);
     await expect(page.getByRole('tabpanel')).toHaveAttribute('aria-busy','true');
     await expect(overview).toBeEnabled();await expect(overview).toBeFocused();

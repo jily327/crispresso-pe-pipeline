@@ -24,6 +24,7 @@ from peanalyzer.metrics import MetricResult, run_metrics
 from peanalyzer.nuclease.backend import run_nuclease_metrics
 from peanalyzer.result_dispatch import metric_model, statistics_model, report_model
 from peanalyzer.provenance import software_provenance
+from peanalyzer.performance import fresh_record_checks, validate_workers
 from peanalyzer.reporting import generate_report
 from peanalyzer.reporting_models import DEFAULT_TITLE, ReportManifest
 from peanalyzer.routing import RoutingPolicy, policy_identity, route_analysis
@@ -654,6 +655,7 @@ def _validate_completed(plan, node, refs):
     return manifest
 
 
+@fresh_record_checks()
 def _verify_stages(plan):
     root, completed, identities = Path(plan.output), {}, {}
     verify_inputs(plan.inputs)
@@ -726,6 +728,8 @@ def execute_workflow(*, workers=1, cache=True, resume=False, force=(), argv=None
             except Exception:
                 pass
     from peanalyzer.performance import Invocation
+    # Validate before taking ownership or invalidating any prior completion.
+    validate_workers(workers)
     clock_start = time.monotonic(), time.process_time()
     invocation = None
     if force and not resume:

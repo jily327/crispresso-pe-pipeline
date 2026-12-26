@@ -1,24 +1,24 @@
-# JADE 1.2.0 · Jo's Analyzer for DNA Editing
+# JADE 1.2.1 · Jo's Analyzer for DNA Editing
 
 ## Windows and WSL installation
 
 Use Linux or WSL2 with Python 3.12 and a working Docker engine. For Docker Desktop enable WSL integration in the intended distribution, then check `docker info`. Run in the Linux filesystem. Allow the Docker engine to bind mount the analysis and temporary directories. The managed backend uses the local Unix socket. No GPU is required.
 
-Keep the v1.1.1 installation, old workspaces and any current symlink intact. Extract the delivery ZIP and run these commands from its root in WSL. The first line verifies the supplied package checksums. The installation refuses to replace an existing directory.
+Keep the v1.2.0 installation, old workspaces and any current symlink intact. Extract the delivery ZIP and run these commands from its root in WSL. The first line verifies the supplied package checksums. The installation refuses to replace an existing directory.
 
 ```bash
 set -eu
 sha256sum -c SHA256SUMS
-new="$HOME/jade-1.2.0-RC3"
+new="$HOME/jade-1.2.1"
 mkdir -m 700 "$new"
 python3.12 -m venv "$new/venv"
 source "$new/venv/bin/activate"
 python -m pip install -r requirements-dev.lock -r requirements-gui.lock
-python -m pip install --no-deps ./crispresso_pe_pipeline-1.2.0-py3-none-any.whl
+python -m pip install --no-deps ./crispresso_pe_pipeline-1.2.1-py3-none-any.whl
 python -m pip check
 docker image inspect pinellolab/crispresso2@sha256:b7e7971a87769aa584d31d21e199a9abca5f641c4f889c2e807cb6324fc8ce0c
-tar -xzf crispresso_pe_pipeline-1.2.0.tar.gz -C "$new"
-cd "$new/crispresso_pe_pipeline-1.2.0"
+tar -xzf crispresso_pe_pipeline-1.2.1.tar.gz -C "$new"
+cd "$new/crispresso_pe_pipeline-1.2.1"
 bash desktop/install-runtime.sh "$new"
 install -m 755 desktop/run-oneclick.sh "$new/run-oneclick.sh"
 bash scripts/jade_smoke.sh --docker
@@ -27,7 +27,7 @@ bash scripts/jade_smoke.sh --docker
 
 Start Docker Desktop from the Windows Start menu. Per-user installs need no fixed Program Files path. Check the pinned image is present before installation. If absent, have the operator provision the exact digest separately. Use `"$new/run-oneclick.sh" --port 8876` if 8765 is occupied. Never send or record the private URL.
 
-The JADE.bat launcher starts that separate installation through the default WSL distribution. Use the shell launcher inside the intended distribution if it is not the default. The local URL includes a private session token. Do not share it. For inspection without execution use `jade-viewer --view-only --workspace /absolute/path/to/completed`. Historical opening is read-only. To roll back, stop the new launcher, deactivate its virtual environment and open the original v1.1.1 launcher. Resume interrupted jobs with the original package, inputs and recovery credentials.
+The JADE.bat launcher starts that separate installation through the default WSL distribution. Use the shell launcher inside the intended distribution if it is not the default. The local URL includes a private session token. Do not share it. For inspection without execution use `jade-viewer --view-only --workspace /absolute/path/to/completed`. Historical opening is read-only. To roll back, stop the new launcher, deactivate its virtual environment and open the original v1.2.0 launcher. Resume interrupted jobs with the original package, inputs and recovery credentials.
 
 ## Analysis settings
 
@@ -52,6 +52,30 @@ The overview shows reconciled integer numerators, denominators, native percentag
 Reference variation compares full Prime-edited allele sequences against supplied intended references in backend orientation. It reports full-length exact concordance, ambiguous agreement, not explained by supplied references or not assessable. A mismatch does not establish an editing byproduct. Partial and compound variation interpretation remains outside this screen. It cannot attribute chromosome origin or biological causation, and partial alignments and mixed edits may be uninformative. Inspect alignment and allele evidence. No original counts are reclassified. Parameters retains zero-based positions and orientation evidence.
 
 Each metrics cell preserves native_runs.json and measurements.json and the original files. The signed stage inventory binds their hashes. Runtime qualification, execution, recount and scientific eligibility have separate meanings. Missing, blocked or failed combined results are never filled from exact estimates. performance.json gives elapsed and cumulative seconds separately. Host CPU time and process high-water RSS describe the Python process only. Null means unknown, including container resource use where telemetry is unavailable. jade-reporting.json tracks workbook publication separately. Keep edited exports elsewhere. Use `jade export-excel --output PATH` to regenerate a missing workbook. It will not overwrite a pre-existing one.
+
+## Performance records and verification
+
+Check the output directory containing `workflow_manifest.json`. The files are independent of the scientific completion record.
+
+- `performance.json` describes the latest instrumented workflow session. It is written when a JADE policy is present in `workflow/plan.json` under `normalized_options.jade` and execution reached the scheduler. A failed session can replace an earlier timing record. Check its status and session ID.
+- `jade-reporting.json` records the optional JADE workbook export attempt in the CLI or desktop app. Opening a historical result does not regenerate it. A standalone workflow API call does not perform this export.
+- Older runs, legacy profiles, early exits or write failures can leave either file absent. Stage manifests in `workflow/stages` contain `started_at` and `ended_at`. Overlapping jobs and stages reused from another session make their sum unsuitable as a wall time estimate.
+
+The `record_verification` object in new timing records reports calls to the prepared-input verifier and their cumulative seconds. This includes nested archive verification and may overlap across workers. The `demux_parsed` and `prepared_parsed` counters count sample recounts and comparisons attempted. The corresponding `_reused` counters count successful matches against earlier checks. These counts exclude unrelated parsing in other stages.
+
+Every verification still hashes the files, checks the inventory and validates the metadata. Within one execution, successful record checks can be reused for identical compressed content, pair counts and applicable trim settings. The final audit starts with an empty cache. Each independent viewer open also starts fresh. Use `--no-cache` to disable record reuse, the geometry cache and the new routing cache during workflow execution.
+
+### Routing and result display
+
+The routing cache belongs to one sample and a fixed aligner. A lookup compares the complete reference string, oriented query string and equivalent alignment limit. A hit supplies the score, path count, ordered columns and span identity. The router still evaluates every read ID, Phred score, target projection, ambiguous placement, diagnostic and edit flank. It writes the usual ledger and independently verifies the routing partition. Controls use the uncached path.
+
+At most 128 entries are retained. Each entry must fit a conservative bound of 2,048 columns across its paths. Oversized results use the streaming path. Exceeding the alignment limit still rejects that state. In `performance.json`, `routing_alignment_cache.hits` and `misses` count lookups during sample routing. The `bypasses` count is a subset of misses. A low hit rate is expected when the input contains many distinct sequences. The cache is in memory only.
+
+The viewer rechecks the scientific snapshot after the optional Excel export, including failed attempts. Its polling and tab checks request an empty response after successful revalidation. They still hash the scientific files, external archives and inputs. A changed workspace invalidates the open view.
+
+### Comparing builds
+
+Use separate installations and new output directories for each build. Preserve the exact input files and options. Check effective concurrency, available memory, and backend identity before comparing wall times. Compare production outputs and audit trails in addition to timing counters. A shorter wall time alone cannot establish equivalence. No version change guarantees a particular speedup, especially with a slow storage driver or an external backend that dominates runtime.
 
 ## Completion, warnings and recovery
 

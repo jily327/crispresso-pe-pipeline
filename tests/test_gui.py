@@ -259,3 +259,39 @@ def test_analyze_external_archive_inventory_is_part_of_cached_identity(case):
     (external/'02_demultiplexed_fastq/unexpected.fastq').write_text('unverified')
     assert c.get(base).json()['error']['code']=='WORKSPACE_CHANGED'
     assert c.get(base).json()['error']['code']=='WORKSPACE_NOT_OPEN'
+
+
+def test_lightweight_check_detects_change_without_copying_view(ready, monkeypatch):
+    c = client(ready)
+    view = open_view(c).json()
+    base = '/api/v1/workspaces/' + view['workspace_id']
+    with monkeypatch.context() as patch:
+        patch.setattr(c.app.state.store, 'get', lambda *_: pytest.fail('copied workspace'))
+        response = c.get(base + '/check')
+        assert response.status_code == 204 and response.content == b''
+        path = ready/'statistics/result.json'
+        path.write_bytes(path.read_bytes() + b' ')
+        assert c.get(base + '/check').json()['error']['code'] == 'WORKSPACE_CHANGED'
+    assert c.get(base).json()['error']['code'] == 'WORKSPACE_NOT_OPEN'
+
+
+def test_finalize_projects_once_and_isolates_export(ready, monkeypatch):
+    import peanalyzer.gui.workspace as workspace
+    original = workspace.project
+    projected = []
+
+    def count(*args):
+        projected.append(True)
+        return original(*args)
+
+    def export(root, view, plan, **kwargs):
+        view.observations.clear()
+        return False
+
+    monkeypatch.setattr(workspace, 'project', count)
+    monkeypatch.setattr('peanalyzer.gui.summary_workbook.ensure_summary', export)
+    store = WorkspaceStore([])
+    view = store.register_completed('New', ready, finalize=True)
+    assert len(projected) == 1 and view.observations
+    view.observations.clear()
+    assert store.get(view.workspace_id).view.observations

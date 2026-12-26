@@ -1,8 +1,14 @@
-# JADE 1.2.0 · Jo's Analyzer for DNA Editing
+# JADE 1.2.1 · Jo's Analyzer for DNA Editing
 
 [Install, upgrade and roll back](docs/jade-1.2.md) · [Implementation matrix](docs/jade-matrix.md)
 
 New CLI and desktop runs default to Standard with two requested sample workers. Open JADE_Summary.xlsx in the output directory for the native result, denominator, warnings and separate reference observations. The peanalyzer command and Python imports remain available.
+
+## Changes in 1.2.1
+
+The router reuses alignment coordinates within each sample while evaluating every read's quality, identity and routing evidence independently. Repeated input verification still hashes every file. The final audit starts fresh. Result registration builds the viewer projection once and rechecks the scientific snapshot after workbook export.
+
+See [performance counters and validation boundaries](docs/jade-1.2.md#performance-records-and-verification). Keep older installations for interrupted analyses. Use a new output directory for this build.
 
 ## Previous versions
 
