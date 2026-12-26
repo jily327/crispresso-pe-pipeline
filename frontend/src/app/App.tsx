@@ -35,7 +35,7 @@ export default function App() {
     try{const v=await api<WorkspaceView>(`workspaces/${id}`);if(g!==generation.current)return;focusOpened.current=true;setView(v);setSample(v.observations[0]?.sample_id||'');setSeries(v.observations.find(o=>!o.routing_conditioned&&o.copy_name===null&&o.metric_name===defaultMetric(v))?.series_id||'');setTab(focusQC?'QC':'Overview');setFlow('existing');setCatalog(await api<Registration[]>('workspaces'))}
     catch(e){if(g===generation.current){fail(e);throw e}}finally{if(g===generation.current)setBusy(false)}}
   useEffect(()=>{if(!view||busy)return;const id=view.workspace_id;let active=true;let timer:ReturnType<typeof setTimeout>;
-    const check=async()=>{try{await api<WorkspaceView>(`workspaces/${id}`);if(active)timer=setTimeout(check,15000)}catch(e){if(active)fail(e)}};
+    const check=async()=>{try{await api<void>(`workspaces/${id}/check`);if(active)timer=setTimeout(check,15000)}catch(e){if(active)fail(e)}};
     timer=setTimeout(check,15000);return()=>{active=false;clearTimeout(timer)}},[view?.workspace_id,busy,fail]);
   useEffect(()=>{if(!busy&&view&&focusOpened.current){openedHeading.current?.focus();focusOpened.current=false}},[view,busy]);
   async function open() {
@@ -46,7 +46,7 @@ export default function App() {
   }
   async function changeTab(next:Tab) {
     if(!view)return;const id=view.workspace_id;const g=++generation.current;setBusy(true);
-    try {await api<WorkspaceView>(`workspaces/${id}`);if(g===generation.current)setTab(next)}catch(e){if(g===generation.current)fail(e)}finally{if(g===generation.current)setBusy(false)}
+    try {await api<void>(`workspaces/${id}/check`);if(g===generation.current)setTab(next)}catch(e){if(g===generation.current)fail(e)}finally{if(g===generation.current)setBusy(false)}
   }
   async function artifact(source:Source) {
     if(!view)return;try{await download(view.workspace_id,source.artifact_id,source.name)}catch(e){fail(e)}

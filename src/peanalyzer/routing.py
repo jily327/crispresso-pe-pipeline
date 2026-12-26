@@ -4,7 +4,7 @@ import gzip
 import json
 import shutil
 import tempfile
-from collections import Counter
+from collections import Counter, OrderedDict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -106,12 +106,67 @@ def reference_span_identity(reference, sequence, alignment):
     deletions each contribute a nonmatching column; none are clipped away.
     Boundaries come from this alignment, never a motif or fixed read length.
     """
-    span = reference_bearing_columns(reference, columns(alignment))
+    return _span_identity(reference, sequence, columns(alignment))
+
+
+def _span_identity(reference, sequence, cols):
+    span = reference_bearing_columns(reference, cols)
     if not span:
         return 0.0
     matches = sum(a is not None and b is not None and reference[a] == sequence[b]
                   for a,b in span)
     return matches / len(span)
+
+
+def _alignment_paths(engine, reference, sequence, limit):
+    """Keep every equivalent path in engine order, or reject the whole set."""
+    alignments = engine.align(reference, sequence)
+    try:
+        number = len(alignments)
+    except OverflowError:
+        number = limit + 1
+
+    def paths():
+        for alignment in alignments:
+            cols = tuple(columns(alignment))
+            yield cols, _span_identity(reference, sequence, cols)
+
+    return alignments.score, number, paths() if number <= limit else ()
+
+
+class _SampleAlignments:
+    """Bounded reuse of immutable alignment coordinates within one sample.
+
+    The aligner and its scoring parameters are fixed for this instance. Keys
+    compare both complete strings and the path cap. Never store read IDs,
+    qualities, target projections, ambiguity decisions or assignments.
+    """
+    MAX_ENTRIES = 128
+    MAX_COLUMNS_PER_ENTRY = 2048
+
+    def __init__(self):
+        self.engine = aligner(reads=True)
+        self.entries = OrderedDict()
+        self.hits = self.misses = self.bypasses = 0
+
+    def lookup(self, reference, sequence, limit):
+        key = (reference, sequence, limit)
+        if key in self.entries:
+            self.hits += 1
+            self.entries.move_to_end(key)
+            return self.entries[key]
+        self.misses += 1
+        score, count, paths = _alignment_paths(self.engine, reference, sequence, limit)
+        # Each path has at most len(reference) + len(sequence) columns.
+        # Stream unusually large results without retaining them or their keys.
+        if count > limit or max(1, count) * (len(reference) + len(sequence)) > self.MAX_COLUMNS_PER_ENTRY:
+            self.bypasses += 1
+            return score, count, paths
+        result = score, count, tuple(paths)
+        if len(self.entries) >= self.MAX_ENTRIES:
+            self.entries.popitem(last=False)
+        self.entries[key] = result
+        return result
 
 
 def copy_placements(sequence, qualities, target, mate, report, policy, engine, ambiguity=None):
@@ -125,12 +180,11 @@ def copy_placements(sequence, qualities, target, mate, report, policy, engine, a
     """
     surviving, audit = [], []
     for state, reference in (('WT', target.wt_sequence), ('PE', target.prime_edited_sequence)):
-        alignments = engine.align(reference, sequence)
-        try:
-            number = len(alignments)
-        except OverflowError:
-            number = policy.max_equivalent_alignments + 1
-        entry = dict(mate=mate, copy=target.copy_name, state=state, score=alignments.score,
+        if isinstance(engine, _SampleAlignments):
+            score, number, paths = engine.lookup(reference, sequence, policy.max_equivalent_alignments)
+        else:
+            score, number, paths = _alignment_paths(engine, reference, sequence, policy.max_equivalent_alignments)
+        entry = dict(mate=mate, copy=target.copy_name, state=state, score=score,
                      equivalent_alignments=number, MAPQ=None, XS=None, viable_placements=0,
                      covered_edit_regions=[])
         audit.append(entry)
@@ -140,9 +194,7 @@ def copy_placements(sequence, qualities, target, mate, report, policy, engine, a
         projection = {b:a for a,b in report['haplotype_maps'][f'{target.copy_name}:{state}']
                       if a is not None and b is not None}
         footprints=edit_footprints(target,state,report)
-        for alignment in alignments:
-            cols = columns(alignment)
-            identity = reference_span_identity(reference, sequence, alignment)
+        for cols, identity in paths:
             placement = {projection[a]:(sequence[b], qualities[b], b)
                          for a,b in cols if a in projection and b is not None}
             if identity < policy.min_alignment_identity:
@@ -244,12 +296,12 @@ def enforce_edit_flanking(decision, flanking):
     return decision
 
 
-def route_pair(pair, targets: list[Target], report: dict, policy: RoutingPolicy, *, legacy=False) -> dict:
+def route_pair(pair, targets: list[Target], report: dict, policy: RoutingPolicy, *, legacy=False, _alignments=None) -> dict:
     identifier=read_id(pair[0],1).decode()
     copies=sorted(t.copy_name for t in targets)
     evidence=[]; scores=[]; placements={}; ambiguity={}
     forward = 1 if legacy else physical_forward_mate(pair, targets)
-    engine=aligner(reads=True)
+    engine = _alignments if _alignments is not None else aligner(reads=True)
     for mate,record in enumerate(pair,1):
         sequence=record.sequence.decode().upper()
         qualities=[q-33 for q in record.quality_line.rstrip(b'\r\n')]
@@ -322,6 +374,7 @@ def routing_gate(*, cross_assignments: int, unsafe_assigned: int, input_pairs: i
 
 def route_analysis(analysis_root: Path, sample_id: str, targets: list[Target], output: Path,
                    policy: RoutingPolicy=RoutingPolicy()) -> dict:
+    from peanalyzer.performance import routing_cache_enabled, record_routing_cache
     verified=verify_analysis_output(analysis_root)
     report=geometry(targets,min_distinguishing_sites=policy.min_distinguishing_sites)
     if any(t.copy_name.casefold()=='quarantine' for t in targets): raise ValueError('quarantine is a reserved cohort name')
@@ -334,14 +387,16 @@ def route_analysis(analysis_root: Path, sample_id: str, targets: list[Target], o
     output.parent.mkdir(parents=True,exist_ok=True)
     stage=Path(tempfile.mkdtemp(prefix=f'.{output.name}.incomplete-',dir=output.parent))
     handles={}; counts=Counter(); observed=Counter(); quality_profiles=Counter(); seen=set()
+    alignments = None
     try:
+        alignments = _SampleAlignments() if routing_cache_enabled() else None
         for cohort in [*(t.copy_name for t in targets),'quarantine']:
             for mate in (1,2): handles[cohort,mate]=gzip.open(stage/f'{cohort}_R{mate}.fastq.gz','wb')
         with (stage/'routing_ledger.jsonl').open('w') as ledger:
             for pair in paired_fastq(*paths):
                 observed[observed_pair_geometry(pair, targets)] += 1
                 quality_profiles[observed_pair_quality_profile(pair, targets, policy.diagnostic_min_quality)] += 1
-                row=route_pair(pair,targets,report,policy)
+                row=route_pair(pair,targets,report,policy,_alignments=alignments)
                 if row['read_id'] in seen: raise ValueError('duplicate input ID')
                 seen.add(row['read_id'])
                 cohort=row['assigned_copy'] or 'quarantine'
@@ -370,5 +425,7 @@ def route_analysis(analysis_root: Path, sample_id: str, targets: list[Target], o
         stage.rename(output)
         return manifest
     finally:
+        if alignments is not None:
+            record_routing_cache(alignments)
         for handle in handles.values(): handle.close()
         if stage.exists(): shutil.rmtree(stage)

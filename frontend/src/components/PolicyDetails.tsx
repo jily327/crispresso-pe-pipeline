@@ -34,7 +34,7 @@ export function Advanced({c,edit}:{c:DraftContent,edit:(c:DraftContent)=>void}) 
     ['exact','Independent Exact PE','Compute eligible exact products separately from native counts.'],
     ['auto_orientation','Automatic strand orientation','When off, a required strand conversion stops validation.'],
     ['depth_warning','Minimum depth warning','Affects the summary advisory only. Underlying QC is retained.'],
-    ['cache','Cache reference geometry','Reuse bounded geometry within this analysis only.']
+    ['cache','Reuse verified calculations','Reuse geometry, verified record checks and sample-local alignment coordinates. File hashes and per-read quality checks always run.']
   ] as const;
   return <details className="advanced"><summary>Advanced settings</summary>
     <button type="button" onClick={()=>edit({...c,...recommended,qc_mode:'standard',workers:2})}>Restore recommended defaults</button>

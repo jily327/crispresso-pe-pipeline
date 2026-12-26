@@ -144,11 +144,11 @@ class WorkspaceStore:
             key=uuid.uuid4().hex
             self.registrations[key]=(label,safe_registration(path))
             try:
+                item, plan = self._prepare(key)
+                path = item.root
                 if finalize:
                     from peanalyzer import __version__
                     from peanalyzer.gui.summary_workbook import filename, ensure_summary, record_export, JADE
-                    view=self.open(key,publish=False)
-                    plan=Plan.model_validate(read_json(owned(path,'workflow/plan.json')))
                     # Historical opens and already-published snapshots are read-only.
                     if (plan.software_identity.pipeline_version==__version__
                             and (after_run or not any(item.root==path for item in self.opened.values()))):
@@ -158,7 +158,8 @@ class WorkspaceStore:
                             if after_run:
                                 self.exports.records.pop(path,None)
                                 self.exports.warnings.pop(path,None)
-                            if ensure_summary(path,view,plan,sample_order=sample_order,after_run=after_run):
+                            if ensure_summary(path, item.view.model_copy(deep=True), plan.model_copy(deep=True),
+                                              sample_order=sample_order, after_run=after_run):
                                 self.exports.generated(path)
                             if filename(plan)==JADE:
                                 record_export(path,dict(status='PASS',workbook=JADE,excel_seconds=time.monotonic()-start))
@@ -166,14 +167,26 @@ class WorkspaceStore:
                             self.exports.warn(path,exc)
                             if filename(plan)==JADE:
                                 record_export(path,dict(status='FAILED',error=type(exc).__name__,excel_seconds=time.monotonic()-start))
-                # Reverify science even when the optional export failed.
-
-                return self.open(key)
+                        # Rehash every scientific file and external input even on export
+                        # failure. Only the presentation files may have changed.
+                        self._assert_unchanged(item)
+                return self._publish(item, plan)
             except BaseException:
                 self.registrations.pop(key,None)
                 raise
 
     def open(self, registration_id, *, publish=True):
+        with self.lock:
+            item, plan = self._prepare(registration_id)
+            return self._publish(item, plan) if publish else item.view
+
+    def _publish(self, item, plan):
+        self.exports.capture(item.root, item.view, plan)
+        view = item.view.model_copy(deep=True)
+        self.opened[view.workspace_id] = item
+        return view
+
+    def _prepare(self, registration_id):
         with self.lock:
             if registration_id not in self.registrations:
                 raise ViewerError('UNKNOWN_REGISTRATION', 'Select a workspace registered by the local launcher')
@@ -211,30 +224,40 @@ class WorkspaceStore:
             view,alleles=project(root,manifest,read,inventory,workspace_id,label,digest(identity))
             if identity != snapshot(root,inputs,external_roots,scientific=True):
                 raise ViewerError('WORKSPACE_CHANGED', 'Source changed during projection')
-            if publish:
-                self.exports.capture(root,view,plan)
-                self.opened[workspace_id]=Opened(root,MappingProxyType(identity),inputs,external_roots,
-                    MappingProxyType(records),view.model_copy(deep=True),alleles)
-            return view
+            return Opened(root, MappingProxyType(identity), inputs, external_roots,
+                          MappingProxyType(records), view, alleles), plan
+
+    @staticmethod
+    def _assert_unchanged(item):
+        if item.identity != snapshot(item.root, item.inputs, item.external_roots, scientific=True):
+            raise ViewerError('WORKSPACE_CHANGED', 'Verified files changed; reopen and verify before viewing')
+
+    def _checked(self, workspace_id):
+        """Caller holds the store lock. Keep the cached projection private."""
+        item = self.opened.get(workspace_id)
+        if item is None:
+            raise ViewerError('WORKSPACE_NOT_OPEN', 'Open and verify the registered workspace again')
+        try:
+            self._assert_unchanged(item)
+        except (OSError, ValueError):
+            self.opened.pop(workspace_id, None)
+            raise
+        return item
+
+    def check(self, workspace_id):
+        with self.lock:
+            self._checked(workspace_id)
 
     def get(self, workspace_id):
         with self.lock:
-            item=self.opened.get(workspace_id)
-            if item is None:
-                raise ViewerError('WORKSPACE_NOT_OPEN', 'Open and verify the registered workspace again')
-            try:
-                if item.identity != snapshot(item.root,item.inputs,item.external_roots,scientific=True):
-                    raise ViewerError('WORKSPACE_CHANGED', 'Verified files changed; reopen and verify before viewing')
-            except (OSError,ValueError):
-                self.opened.pop(workspace_id,None)
-                raise
+            item = self._checked(workspace_id)
             # Callers cannot mutate the cached typed projection through a response.
             return Opened(item.root,item.identity,item.inputs,item.external_roots,item.records,
                 item.view.model_copy(deep=True),deepcopy(item.alleles))
 
     def export_status(self,workspace_id):
         with self.lock:
-            item=self.get(workspace_id)
+            item=self._checked(workspace_id)
             if item.view.mode=='indel_nuclease' and not item.view.scientific_panels and not any(
                     g.descriptive_statistics_version for g in item.view.groups):
                 return dict(state='NOT_APPLICABLE',message='This historical nuclease run has no workbook export.',warning=None)
@@ -248,7 +271,7 @@ class WorkspaceStore:
                 raise ViewerError('UNVERIFIED_ARTIFACT', 'Artifact is not an approved download')
             try:
                 data=read_bound(item.root,item.records[source.name])
-                self.get(workspace_id)
+                self._checked(workspace_id)
             except (OSError,ValueError):
                 self.opened.pop(workspace_id,None)
                 raise

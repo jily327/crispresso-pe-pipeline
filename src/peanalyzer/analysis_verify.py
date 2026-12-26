@@ -7,6 +7,7 @@ from pathlib import Path
 from peanalyzer.analysis_fastq import PreparationConfig, trim_boundary_qc
 from peanalyzer.demux_verify import read_json, sha256_file, verify_demux_output
 from peanalyzer.fastq import paired_fastq
+from peanalyzer.performance import analysis_verification_time, record_check
 
 
 class AnalysisVerificationError(ValueError):
@@ -20,6 +21,7 @@ class VerifiedAnalysisRun:
     manifest: dict
 
 
+@analysis_verification_time()
 def verify_analysis_output(path: Path) -> VerifiedAnalysisRun:
     try:
         supplied = Path(path)
@@ -58,15 +60,23 @@ def verify_analysis_output(path: Path) -> VerifiedAnalysisRun:
                     raise ValueError('prepared size/hash mismatch')
                 paths.append(file)
                 expected.add(file.name)
-            count = 0
-            for original, prepared in zip_longest(paired_fastq(sample.r1, sample.r2), paired_fastq(*paths)):
-                if original is None or prepared is None:
-                    raise ValueError('prepared/source record count mismatch')
-                if any(a.trimmed(n).to_bytes() != b.to_bytes() for a, b, n in zip(original, prepared, trims)):
-                    raise ValueError('prepared record differs from configured source trimming')
-                count += 1
-            if count != sample.pairs:
-                raise ValueError('independent prepared recount mismatch')
+            source_hashes = (sample.r1_sha256, sample.r2_sha256)
+            prepared_hashes = tuple(row['files'][mate]['sha256'] for mate in ('r1', 'r2'))
+            key = (source_hashes, prepared_hashes, trims, sample.pairs)
+            with record_check('prepared', key) as parse:
+                if not parse:
+                    continue
+                count = 0
+                originals = paired_fastq(sample.r1, sample.r2, expected_hashes=source_hashes)
+                prepared_pairs = paired_fastq(*paths, expected_hashes=prepared_hashes)
+                for original, prepared in zip_longest(originals, prepared_pairs):
+                    if original is None or prepared is None:
+                        raise ValueError('prepared/source record count mismatch')
+                    if any(a.trimmed(n).to_bytes() != b.to_bytes() for a, b, n in zip(original, prepared, trims)):
+                        raise ValueError('prepared record differs from configured source trimming')
+                    count += 1
+                if count != sample.pairs:
+                    raise ValueError('independent prepared recount mismatch')
         if {p.name for p in (root/'03_analysis_fastq').iterdir()} != expected:
             raise ValueError('extra/missing prepared file')
         if sha256_file(manifest_path) != before:

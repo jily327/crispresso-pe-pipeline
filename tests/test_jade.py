@@ -115,6 +115,10 @@ def test_offline_parallel_equivalence_and_workbook(case,tmp_path):
         perf=json.loads((root/'performance.json').read_text())
         assert perf['requested_workers']==workers
         assert perf['geometry_cache']['enabled']==cache
+        routing_cache = perf['routing_alignment_cache']
+        assert routing_cache['enabled'] == cache
+        assert (routing_cache['misses'] > 0) == cache
+        assert (perf['record_verification']['prepared_reused'] > 0) == cache
         assert not root.with_name('.'+root.name+'.m7-lock').exists()
     assert export_completed(root)==JADE
     book=load_workbook(root/JADE)

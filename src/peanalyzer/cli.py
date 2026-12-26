@@ -88,7 +88,8 @@ def main(argv: list[str] | None = None) -> int:
                                    "advanced (legacy): standard plus raw-pair verification, copy routing and multi-copy reconciliation")
         workflow.add_argument("--qc-mode", choices=["direct","standard","strict"], help="JADE policy. Standard (default) uses native measurements, supplementary analyses and QC warnings. Direct starts with native measurements. Strict applies legacy qualification.")
         workflow.add_argument("--workers", choices=[1,2,4,8], type=int, default=2)
-        workflow.add_argument("--cache", action=argparse.BooleanOptionalAction, default=True)
+        workflow.add_argument("--cache", action=argparse.BooleanOptionalAction, default=True,
+                              help="Reuse verified record checks, geometry and sample-local alignment coordinates")
         for flag in ("exact","chromosome","depth-warning","auto-orientation"):
             workflow.add_argument("--"+flag, action=argparse.BooleanOptionalAction)
         workflow.add_argument("--background-control", metavar="BARCODE", help="Separate descriptive difference against one matched biological negative control")

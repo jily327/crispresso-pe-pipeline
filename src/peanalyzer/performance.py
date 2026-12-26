@@ -17,9 +17,13 @@ _current = ContextVar('jade_invocation', default=None)
 _deferred = ContextVar('jade_publication', default=None)
 
 
-def capacity(requested, *, inventory=None):
+def validate_workers(requested):
     if type(requested) is not int or requested not in (1, 2, 4, 8):
         raise ValueError('Workers must be 1, 2, 4 or 8')
+
+
+def capacity(requested, *, inventory=None):
+    validate_workers(requested)
     cpu = len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count() or 1
     mem = os.sysconf('SC_AVPHYS_PAGES') * os.sysconf('SC_PAGE_SIZE')
     # Available accounts for reclaimable filesystem cache on Linux / WSL.
@@ -48,6 +52,82 @@ def capacity(requested, *, inventory=None):
     slots = max(1, (mem - 512*1024**2)//(2*1024**3))
     limits = [name for name, bound in [('CPU quota', cpu), ('memory budget', slots)] if bound < requested]
     return min(requested, cpu, slots), limits
+
+
+# A final audit (including a standalone viewer open) must start with no
+# conclusions from execution. Workers share only their own Invocation's set.
+_audit_checks = ContextVar('jade_audit_checks', default=None)
+
+
+@contextmanager
+def fresh_record_checks():
+    token = _audit_checks.set(set())
+    try:
+        yield
+    finally:
+        _audit_checks.reset(token)
+
+
+@contextmanager
+def record_check(kind, key):
+    """Reuse only successful record checks, after fresh compressed-byte hashes.
+
+    No path, timestamp, parsed object or read data is trusted as a cache hit.
+    Concurrent cold misses can both verify, without holding a lock across I/O.
+    """
+    run = _current.get()
+    checks = _audit_checks.get()
+    if run is not None:
+        if checks is None:
+            checks = run.record_checks
+        if not run.cache:
+            checks = None
+    identity = (kind, key)
+    if run is None:
+        hit = checks is not None and identity in checks
+    else:
+        with run.lock:
+            hit = checks is not None and identity in checks
+            run.record_stats[kind + ('_reused' if hit else '_parsed')] += 1
+    if hit:
+        yield False
+        return
+    yield True
+    # Reached only after exhaustive parsing and successful count/comparison.
+    if checks is not None:
+        if run is None:
+            checks.add(identity)
+        else:
+            with run.lock:
+                checks.add(identity)
+
+
+@contextmanager
+def analysis_verification_time():
+    run = _current.get()
+    if run is None:
+        yield
+        return
+    start = time.monotonic()
+    try:
+        yield
+    finally:
+        with run.lock:
+            run.record_stats['analysis_calls'] += 1
+            run.record_stats['analysis_cumulative_seconds'] += time.monotonic() - start
+
+
+def routing_cache_enabled():
+    run = _current.get()
+    return run is not None and run.cache
+
+
+def record_routing_cache(cache):
+    run = _current.get()
+    if run is not None:
+        with run.lock:
+            for name in ('hits', 'misses', 'bypasses'):
+                run.routing_stats[name] += getattr(cache, name)
 
 
 def cached_geometry(targets, options, compute):
@@ -152,6 +232,10 @@ class Invocation:
         self.start, self.cpu = clock_start or (time.monotonic(), time.process_time())
         self.setup_seconds = time.monotonic() - self.start
         self.entries, self.times, self.pending = {}, {}, {}
+        self.routing_stats = dict(enabled=cache, hits=0, misses=0, bypasses=0)
+        self.record_checks = set()
+        self.record_stats = dict(enabled=cache, analysis_calls=0, analysis_cumulative_seconds=0.,
+                                 demux_parsed=0, demux_reused=0, prepared_parsed=0, prepared_reused=0)
         self.hits = self.misses = self.backend_failed = 0
         self.backend = self.supplement = 0.
         self.lock, self.stop = Lock(), Event()
@@ -230,6 +314,7 @@ class Invocation:
             **summary(self.telemetry), requested_workers=self.requested,
             effective_workers=self.peak, worker_limit=self.workers, limits=self.limits, failed_jobs=self.failed,
             backend_failures=self.backend_failed, retries=0,
+            routing_alignment_cache=self.routing_stats, record_verification=self.record_stats,
             geometry_cache=dict(enabled=self.cache,hits=self.hits,misses=self.misses))
 
 

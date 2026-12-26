@@ -79,7 +79,7 @@ def trial(path):
     if spec['inputs']!=inventory(source):
         raise ValueError('Benchmark inputs changed')
     legacy=spec['legacy']
-    if __version__!=('1.1.1' if legacy else '1.2.0'):
+    if __version__!=('1.1.1' if legacy else '1.2.1'):
         raise ValueError('Select the correct installed environment')
     from peanalyzer.docker_runtime import IMAGE
     output=path/'workflow'

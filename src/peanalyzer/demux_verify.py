@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from peanalyzer.fastq import FastqError, paired_fastq
+from peanalyzer.performance import record_check
 from peanalyzer.schemas import BarcodeSample, Sample
 from peanalyzer.validation import sample_output_names
 
@@ -69,7 +70,7 @@ class VerifiedDemuxRun:
 
 
 def verify_demux_output(path: Path) -> VerifiedDemuxRun:
-    """Never repair a result. Checksums and one independent FASTQ parse per mate.
+    """Never repair a result. Rehash every file and require an independent recount.
 
     Hashing compressed bytes is a separate streaming pass from decompression;
     no reads are retained in memory and no writer counters are trusted.
@@ -149,9 +150,11 @@ def _verify(path: Path) -> VerifiedDemuxRun:
                      "filename/sample mapping mismatch")
             _require(_count(metadata["records"]) == counts[sample], "manifest mate count mismatch")
             hashes.append(metadata["sha256"])
-        observed = sum(1 for _ in paired_fastq(*paths))
-        _require(observed == counts[sample], f"on-disk record count mismatch: {sample}")
-        verified.append(VerifiedSample(sample, observed, *paths, *hashes))
+        with record_check("demux", (*hashes, counts[sample])) as parse:
+            if parse:
+                observed = sum(1 for _ in paired_fastq(*paths, expected_hashes=hashes))
+                _require(observed == counts[sample], f"on-disk record count mismatch: {sample}")
+        verified.append(VerifiedSample(sample, counts[sample], *paths, *hashes))
     catalog = summary["barcode_catalog"]["resolved"]
     with (root / "01_demux_QC/barcode_pair_matrix.csv").open(newline="") as handle:
         matrix_rows = list(csv.reader(handle))
