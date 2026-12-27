@@ -110,7 +110,7 @@ def summarize(directory):
         for k in ("wall", "cpu", "including_excel", "total_cpu", "with_index")
     }
     return dict(
-        scope="Synthetic offline workflow, four samples, 150 pairs per sample, one requested worker. "
+        scope="Synthetic offline workflow, four samples, 150 pairs per sample per reference, two references, one requested worker. "
         "Includes completion, workbook and new project index. Excludes uploads and queue preparation.",
         versions=versions,
         percent_change=delta,

@@ -51,3 +51,13 @@ Completed queued jobs are indexed automatically. Link an earlier completed run u
 Project metadata and queued drafts are stored in projects-v1.sqlite3 under the private upload root (normally ~/.local/share/peanalyzer/uploads). The directory must be account-owned with mode 0700. It contains sensitive sample and target metadata, is shared by local sessions using that root and is outside scientific workspaces. Use distinct private roots for independent users. Protect the database, source files and backups. Never expose the loopback viewer to a network. Use a separate upload root for test sessions.
 
 This build has no native Windows tray integration, remote self-updater, automated cloud hydration, automatic cleanup or unattended reference selection. Source checksums, explicit version choice and existing validation gates remain mandatory for the applicable operations.
+
+## Reproduce the offline timing check
+
+Use the source distribution with the two versions installed separately. Both Python environments need the locked developer and viewer dependencies. The comparison creates a unique directory and uses only repository fixtures. Keep the machine idle during timing.
+
+```bash
+python scripts/jade_project_benchmark.py "$HOME/jade-1.2.1/venv/bin/python" "$HOME/jade-1.3.0/venv/bin/python" "$HOME"
+```
+
+The test uses four samples and two references, each with 150 synthetic pairs per sample (1,200 pairs total). It alternates the releases for eight runs with one worker, checks input and read-level result identities, and flags a median slowdown above 10% both before and after completion and Excel generation. The new release also writes a project index entry. The test uses a backend double. Measure Docker and the intended workstation separately.
