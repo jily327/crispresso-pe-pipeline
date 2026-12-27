@@ -46,3 +46,11 @@ export async function workbook(workspace:string){
   link.download=response.headers.get('Content-Disposition')?.includes('JADE_')?'JADE_Summary.xlsx':'PEAnalyzer_Summary.xlsx';
   link.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
+export async function projectFile(path:string, body:unknown, name:string) {
+  const response=await checked('projects/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const url=URL.createObjectURL(await response.blob());
+  const link=document.createElement('a');
+  link.href=url;link.download=name;link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}

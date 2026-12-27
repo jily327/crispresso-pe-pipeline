@@ -45,3 +45,5 @@ recursive-include frontend/e2e-practical *.ts
 include frontend/public/jade.svg
 include desktop/JADE.bat scripts/jade_smoke.sh scripts/jade_benchmark.py
 include scripts/jade_verify.py
+include desktop/install-release.sh
+include scripts/jade_project_benchmark.py

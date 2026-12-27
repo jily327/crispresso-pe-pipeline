@@ -1,8 +1,12 @@
-# JADE 1.2.1 · Jo's Analyzer for DNA Editing
+# JADE 1.3.0 · Jo's Analyzer for DNA Editing
 
-[Install, upgrade and roll back](docs/jade-1.2.md) · [Implementation matrix](docs/jade-matrix.md)
+[Install, upgrade and roll back](docs/jade-1.3.md) · [Implementation matrix](docs/jade-matrix.md)
 
 New CLI and desktop runs default to Standard with two requested sample workers. Open JADE_Summary.xlsx in the output directory for the native result, denominator, warnings and separate reference observations. The peanalyzer command and Python imports remain available.
+
+## Changes in 1.3.0
+
+[Project guide](docs/jade-1.3.md) · Map plain Excel sheets to paired FASTQ pools, save versioned reference settings, queue reviewed analyses and export verified project workbooks. The local dashboard supports comparison, QC navigation, storage inspection, performance details and figure downloads. Scientific execution retains the existing supervisor and integrity gates.
 
 ## Changes in 1.2.1
 
