@@ -153,7 +153,9 @@ def preflight_resume(old, new, force=()):
         manifest=owned(root,w.stage_manifest_path(node));output=owned(root,node.output_path)
         state='RERUN' if node.stage_id in selected else 'RUN'
         reasons=[]
-        if node.stage_id in selected:
+        if node.stage_kind == 'metrics' and node.stage_id in force:
+            reasons=['FORCED_STAGE:'+node.stage_id]
+        elif node.stage_id in selected:
             reasons=['FORCED_FAMILY:'+('all' if 'all' in force else node.stage_kind)] if node.stage_kind in force or 'all' in force else ['DEPENDS_ON:'+key for key in node.dependencies if key in selected] or ['SOURCE_FOR:demux']
         elif manifest.exists():
             if any(k not in refs for k in node.dependencies):

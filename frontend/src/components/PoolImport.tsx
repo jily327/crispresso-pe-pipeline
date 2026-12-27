@@ -48,6 +48,8 @@ export function PoolImport({
   registered: SetupFile[];
   defaults: Record<string, string>;
 }) {
+  const [headerRow, setHeaderRow] = useState('1'),
+    [worksheet, setWorksheet] = useState('');
   const [book, setBook] = useState<File | null>(null),
     [sheet, setSheet] = useState<Sheet | null>(null),
     [mapping, setMapping] = useState(defaults);
@@ -74,9 +76,15 @@ export function PoolImport({
   async function read(file: File, name = '', columns?: Record<string, string>) {
     setReviews([]);
     setSheet(null);
+    setWorksheet(name);
     const path =
       'projects/sheet?' +
-      new URLSearchParams({ name, profile: content.library_profile, mapping: JSON.stringify(columns || {}) });
+      new URLSearchParams({
+        name,
+        header_row: headerRow,
+        profile: content.library_profile,
+        mapping: JSON.stringify(columns || {}),
+      });
     const data = await upload<Sheet>(
       path,
       file,
@@ -85,6 +93,7 @@ export function PoolImport({
     if (columns && sheet?.sha256 !== data.sha256)
       throw Error('The selected workbook changed. Choose it again.');
     setSheet(data);
+    setWorksheet(data.sheet);
     setProfile(content.library_profile);
     if (!columns) {
       const selected: Record<string, string> = {};
@@ -166,6 +175,29 @@ export function PoolImport({
             }}
           />
         </label>
+        <label>
+          Header row
+          <input
+            type="number"
+            min={1}
+            max={50}
+            value={headerRow}
+            onChange={(e) => {
+              setHeaderRow(e.target.value);
+              setSheet(null);
+              setReviews([]);
+            }}
+          />
+        </label>
+        {!sheet && book && (
+          <>
+            <label>
+              Worksheet name (blank for active sheet)
+              <input value={worksheet} onChange={(e) => setWorksheet(e.target.value)} />
+            </label>
+            <button onClick={() => work(() => read(book, worksheet))}>Read headers</button>
+          </>
+        )}
         {sheet && book && (
           <>
             <label>

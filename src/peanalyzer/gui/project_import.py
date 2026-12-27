@@ -16,8 +16,10 @@ from peanalyzer.gui.sample_workbook import (
 )
 
 
-def inspect_sheet(data, sheet_name, mapping=None, profile="qi_hitom_v1"):
-    inspect_zip(data)
+def inspect_sheet(data, sheet_name, mapping=None, profile="qi_hitom_v1", header_row=1):
+    if not 1 <= header_row <= 50:
+        raise ValueError("Select a header row from 1 to 50.")
+    inspect_zip(data, project=True)
     book = load_workbook(io.BytesIO(data), data_only=False, keep_links=False)
     errors = []
     try:
@@ -27,14 +29,14 @@ def inspect_sheet(data, sheet_name, mapping=None, profile="qi_hitom_v1"):
         if sheet_name and sheet_name != sheet.title:
             raise ValueError("Select a worksheet in this file.")
         if (
-            sheet.max_row > MAX_ROWS + 1
+            sheet.max_row > MAX_ROWS + header_row
             or sheet.max_column > 100
             or sheet.merged_cells
             or sheet.tables
             or any(d.hidden for d in (*sheet.row_dimensions.values(), *sheet.column_dimensions.values()))
         ):
             raise ValueError("Use at most 1000 rows, 100 columns and plain visible cells.")
-        headers = [value(c, 1, "header", errors) for c in sheet[1]]
+        headers = [value(c, header_row, "header", errors) for c in sheet[header_row]]
         if errors or not all(headers) or len(set(headers)) != len(headers):
             raise ValueError("Headers must be plain, unique and nonempty.")
         result = dict(
@@ -57,7 +59,7 @@ def inspect_sheet(data, sheet_name, mapping=None, profile="qi_hitom_v1"):
         ):
             raise ValueError("Map each required field to a separate worksheet column.")
         groups = defaultdict(list)
-        for number, cells in enumerate(sheet.iter_rows(min_row=2), 2):
+        for number, cells in enumerate(sheet.iter_rows(min_row=header_row + 1), header_row + 1):
             row = {}
             for field, title in mapping.items():
                 cell = cells[headers.index(title)]

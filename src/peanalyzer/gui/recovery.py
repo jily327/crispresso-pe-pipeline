@@ -111,7 +111,8 @@ class RecoveryStore:
             item=self._session(key,revision)
             if item['accepted']:raise WorkflowError('RECOVERY_LOCKED','This preview belongs to an accepted job; inspect again')
             force=sorted(set(force))
-            if set(force)-set(w.FORCE_FAMILIES):raise WorkflowError('INVALID_FORCE','Unknown backend force family')
+            choices = item['view'].force_families if 'view' in item else w.FORCE_FAMILIES
+            if set(force)-set(choices):raise WorkflowError('INVALID_FORCE','Unknown backend force family')
             item['force']=force;item['revision']+=1
             view=self._view(key,item)
             item['view']=view
@@ -134,6 +135,7 @@ class RecoveryStore:
             view.workflow_identity_sha256=digest(old)
             view.software=fields(old.software_identity.model_dump());view.backend=fields(old.backend_identity.model_dump())
             if old.mode=='analyze':view.force_families.remove('demux')
+            view.force_families.extend(n.stage_id for n in old.nodes if n.stage_kind == 'metrics')
             view.stages=[RecoveryStage(stage_id=n.stage_id,stage_kind=n.stage_kind,action='BLOCKED',output_path=n.output_path,reason_codes=[]) for n in old.nodes]
             plan,pf,state=inspect(root,self.jobs.runtime,force)
             view.classification=state

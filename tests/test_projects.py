@@ -232,3 +232,25 @@ def test_project_reports_require_matching_project_and_snapshot(ready, tmp_path):
         API + "plot/" + view["workspace_id"],
         json=dict(series="unknown", format="svg", style="dot", color="#000000", reverse=False),
     ).status_code == 409
+
+
+def test_project_header_offset_and_extra_tabs_keep_original_coordinates():
+    from peanalyzer.gui.sample_workbook import inspect_zip
+
+    book = workbook()
+    book.create_sheet("History", 0)
+    book.create_sheet("Notes", 0)
+    sheet = book["AmpSeq"]
+    sheet.insert_rows(1, 3)
+    sheet["A1"] = "Run notes"
+    data = contents(book)
+    with pytest.raises(ValueError, match="Unsupported workbook part"):
+        inspect_zip(data)
+    result = inspect_sheet(data, "AmpSeq", MAPPING, header_row=4)
+    assert [p["rows"] for p in result["pools"]] == [[5], [6]]
+    sheet["G6"] = "=1+1"
+    bad = inspect_sheet(contents(book), "AmpSeq", MAPPING, header_row=4)
+    assert bad["errors"][0]["row"] == 6 and not bad["pools"]
+    for offset in (0, 51):
+        with pytest.raises(ValueError, match="header row"):
+            inspect_sheet(data, "AmpSeq", MAPPING, header_row=offset)

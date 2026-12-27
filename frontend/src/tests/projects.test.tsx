@@ -70,3 +70,35 @@ it('jumps to the requested failed sample', () => {
   fireEvent.click(screen.getByText('QC · P04'));
   expect(onQC).toHaveBeenCalledWith('P04');
 });
+
+import { renderHook } from '@testing-library/react';
+import { useReferenceWatch } from '../components/ReferenceWatch';
+
+it('detects a replaced watched reference and stops checking on exit', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('crypto', {
+    subtle: {
+      digest: vi
+        .fn()
+        .mockResolvedValueOnce(new Uint8Array([1]))
+        .mockResolvedValue(new Uint8Array([2])),
+    },
+  });
+  try {
+    const getFile = vi
+      .fn()
+      .mockResolvedValue({ name: 'source', size: 1, arrayBuffer: async () => new ArrayBuffer(1) });
+    const source = { source: 'source', source_hash: '01', handle: { getFile } };
+    const { result, unmount } = renderHook(() => useReferenceWatch(source));
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(result.current).toBe(false);
+    fireEvent.focus(window);
+    await act(() => vi.advanceTimersByTimeAsync(1));
+    expect(result.current).toBe(true);
+    unmount();
+    await act(() => vi.advanceTimersByTimeAsync(60000));
+    expect(getFile).toHaveBeenCalledTimes(2);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

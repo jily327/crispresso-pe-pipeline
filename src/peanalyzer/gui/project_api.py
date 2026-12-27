@@ -93,6 +93,7 @@ def diagnose(jobs, content):
         package=__version__,
         worker_supported=jobs.available,
         worker_busy=lease_busy(),
+        job_limit_minutes=jobs.limit_seconds // 60 or "Disabled",
         requested_workers=content.workers,
         effective_workers=effective,
         limits=limits,
@@ -215,6 +216,7 @@ def install(app, jobs, uploads):
         request: Request,
         name: str = "",
         mapping: str = "{}",
+        header_row: int = 1,
         profile: Literal["qi_hitom_v1", "custom"] = "qi_hitom_v1",
     ):
         data = await receive_workbook(request)
@@ -222,7 +224,7 @@ def install(app, jobs, uploads):
         if not isinstance(columns, dict) or not all(isinstance(v, str) for v in columns.values()):
             raise ValueError("Invalid worksheet mapping.")
         try:
-            return await asyncio.to_thread(inspect_sheet, data, name, columns, profile)
+            return await asyncio.to_thread(inspect_sheet, data, name, columns, profile, header_row)
         except Exception as exc:
             raise ValueError("Unsupported worksheet: " + str(exc)) from exc
 

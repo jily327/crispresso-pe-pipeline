@@ -68,6 +68,7 @@ class Job:
     process: object = None
     finishing: bool = False
     lease_fd: int | None = None
+    timed_out: bool = False
 
 
 class JobStore:
@@ -75,6 +76,10 @@ class JobStore:
         self.drafts=drafts;self.workspaces=workspaces;self.runtime=runtime
         self.jobs={};self.active=None;self.lock=threading.RLock();self.closing=False
         self.grace_seconds=5.0
+        minutes = os.environ.get('JADE_JOB_LIMIT_MINUTES', '0')
+        if not minutes.isascii() or not minutes.isdecimal() or int(minutes) > 10080:
+            raise ValueError('JADE_JOB_LIMIT_MINUTES must be an integer from 0 to 10080.')
+        self.limit_seconds = 60 * int(minutes)
         self.desktop_results={}
         self.desktop_attempted=set()
 
@@ -204,6 +209,15 @@ class JobStore:
                 self._event(job,'CANCEL_REQUESTED')
             return self.get(key)
 
+    def _check_deadline(self, job):
+        if not self.limit_seconds or time.monotonic() - job.started < self.limit_seconds:
+            return
+        with self.lock:
+            if job.cancel.is_set() or job.finishing or job.view.state in TERMINAL:
+                return
+            job.timed_out = True
+            self.cancel(job.view.job_id)
+
     def _observe(self,job,event):
         with self.lock:
             status=event.get('status');stage_id=event.get('stage_id')
@@ -259,6 +273,7 @@ class JobStore:
             except BrokenPipeError:pass
             deadline=None
             while process.poll() is None:
+                if not job.cancel.is_set():self._check_deadline(job)
                 if job.cancel.is_set() and hardened():
                     if deadline is None:process.send_signal(signal.SIGTERM);deadline=time.monotonic()+self.grace_seconds
                 job.cancel.wait(.05) if not job.cancel.is_set() else time.sleep(.05)
@@ -330,7 +345,10 @@ class JobStore:
                     self._finish(job,'FAILED',ErrorDetail(code='CANCELLATION_INCOMPLETE',message='Scientific process containment could not be confirmed.',
                         detail='The host worker lease remains held; supervisor exit is not proof of cleanup.'))
                 elif job.cancel.is_set():
-                    self._finish(job,'CANCELLED')
+                    reason = ErrorDetail(code='JOB_TIME_LIMIT',
+                        message='Cancelled at the configured job time limit.',
+                        detail='Review recovery and adjust JADE_JOB_LIMIT_MINUTES before retrying.') if job.timed_out else None
+                    self._finish(job,'CANCELLED',reason)
                     for stage in job.view.stages:
                         if stage.stage_id==job.view.current_stage_id and stage.status in {'RUNNING','FAILED'}:stage.status='CANCELLED'
                 elif failure is not None or not job.view.workspace_id:
@@ -338,6 +356,9 @@ class JobStore:
                 else:self._finish(job,'COMPLETED')
                 if contained:self.active=None
 
+        if os.environ.get('JADE_TRAY') == '1':
+            status = 'WARNING' if job.view.state == 'COMPLETED' and job.view.partial_backend_failures else job.view.state
+            print('JADE_JOB', status, file=sys.stderr, flush=True)
         self.reveal_completed(job.view.job_id)
 
     def reveal_completed(self,key):

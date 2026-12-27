@@ -328,3 +328,21 @@ def test_external_archive_change_fails_closed(case,held,phase):
         held.set();job=wait_for(c,response.json()['job_id'])
         assert job['state']=='FAILED' and job['error']['code']=='INPUT_CHANGED'
     assert list(out.iterdir())==[]
+
+
+def test_opt_in_time_limit_uses_normal_cancellation_and_blocks_publication(case, monkeypatch, tmp_path):
+    app, client, *_ = case
+    fixture_worker(monkeypatch, tmp_path)
+    jobs = app.state.jobs
+    assert jobs.limit_seconds == 0
+    jobs.grace_seconds = .15
+    _, job = submit(case)
+    key = job['job_id']
+    wait_for(client, key, lambda j: j['current_stage_id'] == 'demux')
+    jobs.limit_seconds = .01
+    final = wait_for(client, key)
+    assert final['state'] == 'CANCELLED'
+    assert final['error']['code'] == 'JOB_TIME_LIMIT'
+    assert not final['workspace_id'] and not app.state.store.opened
+    assert not jobs.active
+    assert sum(e.status == 'CANCEL_REQUESTED' for e in jobs.jobs[key].events) == 1

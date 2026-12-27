@@ -47,3 +47,4 @@ include desktop/JADE.bat scripts/jade_smoke.sh scripts/jade_benchmark.py
 include scripts/jade_verify.py
 include desktop/install-release.sh
 include scripts/jade_project_benchmark.py
+include desktop/JADE-Windows.ps1 desktop/jade_update.py

@@ -7,7 +7,7 @@ cd "$bundle"
 wheel="crispresso_pe_pipeline-$version-py3-none-any.whl"
 dest="$HOME/jade-$version"
 sha256sum --check --strict SHA256SUMS
-for file in "$wheel" requirements-dev.lock requirements-gui.lock install-runtime.sh run-oneclick.sh; do
+for file in "$wheel" requirements-dev.lock requirements-gui.lock install-runtime.sh run-oneclick.sh JADE-Windows.ps1 jade_update.py; do
   grep -Fxq "$(sha256sum "$file")" SHA256SUMS || { echo "Unlisted component: $file" >&2; exit 1; }
 done
 if [[ "${1:-}" == --check ]]; then
@@ -27,5 +27,6 @@ python_bin="$dest/venv/bin/python"
 "$python_bin" -c 'import peanalyzer,sys; sys.exit(peanalyzer.__version__ != sys.argv[1])' "$version"
 bash install-runtime.sh "$dest"
 install -m 755 run-oneclick.sh "$dest/run-oneclick.sh"
+install -m 644 jade_update.py JADE-Windows.ps1 "$dest/"
 echo "Installed JADE $version. Existing installations remain available."
 echo "Start with $dest/run-oneclick.sh"
