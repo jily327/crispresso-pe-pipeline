@@ -129,7 +129,7 @@ function QueuePanel({
             checked={keep}
             onChange={(e) => setKeep(e.target.checked)}
           />{' '}
-          Continue independent jobs on failure or warning
+          Continue independent jobs on failure, warning or timeout. Manual cancellation always stops the queue.
         </label>
         {'Notification' in window && (
           <button

@@ -55,7 +55,7 @@ class Template(Project):
 
 
 class Mapping(Project):
-    mapping: dict[str, str] = Field(max_length=14)
+    mapping: dict[str, str] = Field(max_length=15)
 
 
 class Tag(Project):
@@ -217,6 +217,7 @@ def install(app, jobs, uploads):
         name: str = "",
         mapping: str = "{}",
         header_row: int = 1,
+        target: str = "",
         profile: Literal["qi_hitom_v1", "custom"] = "qi_hitom_v1",
     ):
         data = await receive_workbook(request)
@@ -224,7 +225,7 @@ def install(app, jobs, uploads):
         if not isinstance(columns, dict) or not all(isinstance(v, str) for v in columns.values()):
             raise ValueError("Invalid worksheet mapping.")
         try:
-            return await asyncio.to_thread(inspect_sheet, data, name, columns, profile, header_row)
+            return await asyncio.to_thread(inspect_sheet, data, name, columns, profile, header_row, target)
         except Exception as exc:
             raise ValueError("Unsupported worksheet: " + str(exc)) from exc
 

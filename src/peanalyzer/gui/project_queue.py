@@ -304,9 +304,19 @@ class Projects:
                                     reference=row["reference"],
                                 ),
                             )
-                    if row["state"] == "CANCELLED" or (
-                        not keep_going and (row["state"] != "COMPLETED" or row.get("warning"))
-                    ):
+                        remaining = len(state["queue"])
+                    manual = row["state"] == "CANCELLED" and row.get("reason") != "JOB_TIME_LIMIT"
+                    if manual or (not keep_going and (row["state"] != "COMPLETED" or row.get("warning"))):
+                        if remaining:
+                            if manual:
+                                reason = "Manual cancellation"
+                            elif row.get("reason") == "JOB_TIME_LIMIT":
+                                reason = "the job time limit (JOB_TIME_LIMIT)"
+                            elif row.get("warning"):
+                                reason = "Backend warning"
+                            else:
+                                reason = row.get("reason") or row["state"]
+                            self.error = f"Queue paused after {reason}. Jobs remaining: {remaining}."
                         return
         except Exception as exc:
             self.error = str(exc)

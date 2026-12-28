@@ -1,11 +1,17 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { api, upload } from '../api/client';
 import { message, submission } from '../api/projects';
 import type { DraftContent, DraftView, DraftValidation, PlanPreview, SetupFile } from '../models/setup';
 import { Table } from './Common';
 
 type Pool = { id: string; rows: number[]; samples: DraftContent['samples'] };
+type Excluded = { pool: string; target: string; row: number };
+type Shared = { pool: string; barcodes: string[]; targets: string[]; rows: number[] };
 type Sheet = {
+  unmapped: string[];
+  targets: string[];
+  excluded: Excluded[];
+  shared_barcodes: Shared[];
   sha256: string;
   headers: string[];
   sheets: string[];
@@ -19,14 +25,17 @@ type Review = { draft: DraftView; plan: PlanPreview; warnings: string[] };
 type Candidate = { name: string; source: File | SetupFile };
 type Pair = { pool: Pool; r1: Candidate[]; r2: Candidate[] };
 const suffix = /\.(fastq|fq)(\.gz)?$/i;
-export function matchPools(pools: Pool[], files: Candidate[]) {
+export function matchPools(pools: Pool[], files: Candidate[], excluded: Excluded[] = []) {
+  const excludedPools = new Set(excluded.map((r) => r.pool));
+  const ignored: string[] = [];
   const pairs: Pair[] = pools.map((pool) => ({ pool, r1: [], r2: [] }));
   const errors: string[] = [];
   for (const file of files) {
     if (!suffix.test(file.name)) continue;
     const parsed = /^(.+)[_.-]R([12])(?:_\d{3})?$/.exec(file.name.replace(suffix, ''));
     const match = pairs.find((p) => p.pool.id === parsed?.[1]);
-    if (!parsed || !match) errors.push('Unmatched FASTQ · ' + file.name);
+    if (parsed && !match && excludedPools.has(parsed[1])) ignored.push(file.name);
+    else if (!parsed || !match) errors.push('Unmatched FASTQ · ' + file.name);
     else match[parsed[2] === '1' ? 'r1' : 'r2'].push(file);
   }
   for (const p of pairs) {
@@ -34,7 +43,7 @@ export function matchPools(pools: Pool[], files: Candidate[]) {
     else if (p.r1[0].name.replace(/R1(?=(?:_\d{3})?\.(?:fastq|fq)(?:\.gz)?$)/i, 'R2') !== p.r2[0].name)
       errors.push(p.pool.id + ' · inconsistent pair suffixes');
   }
-  return { pairs, errors };
+  return { pairs, errors, ignored };
 }
 
 export function PoolImport({
@@ -59,9 +68,54 @@ export function PoolImport({
     [status, setStatus] = useState('');
   const [reviewKey, setReviewKey] = useState(''),
     [profile, setProfile] = useState('');
-  const key = JSON.stringify([content, project]);
-  const { pairs, errors } = matchPools(sheet?.pools || [], files);
-  const valid = !!sheet?.pools.length && !errors.length && content.library_profile === profile;
+  const [target, setTarget] = useState('');
+  const [checks, setChecks] = useState<Record<string, boolean>>({});
+  const configured = content.targets[0]?.target_name || '';
+  const mismatch = !!target && target !== configured;
+  const confirmations = [
+    ...(!mapping.target
+      ? [['target', 'I confirm all rows in this sheet belong to ' + configured + '.']]
+      : []),
+    ...(!mapping.sample_role ? [['role', 'Treat all samples as experimental.']] : []),
+    ...(mismatch
+      ? [['alias', 'I confirm the worksheet and configured names refer to the same target.']]
+      : []),
+    ...(sheet?.shared_barcodes.length
+      ? [['shared', 'I have independently checked that these amplicons are not similar.']]
+      : []),
+  ];
+  const targetSettings = JSON.stringify(content.targets);
+  useEffect(() => {
+    setChecks({});
+    setReviews([]);
+  }, [targetSettings, content.library_profile]);
+  const key = JSON.stringify([
+    content,
+    project,
+    sheet?.sha256,
+    sheet?.sheet,
+    headerRow,
+    mapping,
+    target,
+    checks,
+  ]);
+  const unmapped = sheet?.headers.filter((h) => !Object.values(mapping).includes(h)) || [];
+  // Escape punctuation and non-ASCII labels without changing the selected target.
+  function destination(pool: string) {
+    const suffix = (target || configured).replace(
+      /[^a-zA-Z0-9.-]/gu,
+      (c) => '_' + c.codePointAt(0)!.toString(16) + '_',
+    );
+    return content.workspace_name + '_' + pool + '_' + suffix;
+  }
+  const { pairs, errors, ignored } = matchPools(sheet?.pools || [], files, sheet?.excluded);
+  const valid =
+    !!sheet?.pools.length &&
+    !errors.length &&
+    content.library_profile === profile &&
+    !!configured &&
+    (!mapping.target || !!target) &&
+    confirmations.every(([id]) => checks[id]);
   async function work(fn: () => Promise<void>) {
     setBusy(true);
     setStatus('');
@@ -73,7 +127,9 @@ export function PoolImport({
       setBusy(false);
     }
   }
-  async function read(file: File, name = '', columns?: Record<string, string>) {
+  async function read(file: File, name = '', columns?: Record<string, string>, selection = '') {
+    setTarget('');
+    setChecks({});
     setReviews([]);
     setSheet(null);
     setWorksheet(name);
@@ -82,6 +138,7 @@ export function PoolImport({
       new URLSearchParams({
         name,
         header_row: headerRow,
+        target: selection,
         profile: content.library_profile,
         mapping: JSON.stringify(columns || {}),
       });
@@ -93,12 +150,13 @@ export function PoolImport({
     if (columns && sheet?.sha256 !== data.sha256)
       throw Error('The selected workbook changed. Choose it again.');
     setSheet(data);
+    if (columns) setTarget(selection || (data.targets.length === 1 ? data.targets[0] : ''));
     setWorksheet(data.sheet);
     setProfile(content.library_profile);
     if (!columns) {
       const selected: Record<string, string> = {};
       for (const k of data.fields) {
-        const value = defaults[k] || k;
+        const value = defaults[k] || (k === 'target' ? '' : k);
         if (data.headers.includes(value)) selected[k] = value;
       }
       setMapping(selected);
@@ -127,8 +185,8 @@ export function PoolImport({
         ...content,
         input_mode: 'run',
         demux: null,
-        analysis_name: content.analysis_name + ' ' + id,
-        workspace_name: content.workspace_name + '_' + id,
+        analysis_name: content.analysis_name + ' ' + id + ' ' + (target || configured),
+        workspace_name: destination(id),
         samples: pair.pool.samples,
         r1,
         r2,
@@ -155,8 +213,8 @@ export function PoolImport({
       <summary>Match an Excel worksheet to FASTQ pools</summary>
       <p>
         Use one target configuration per batch. Set the mode, target, library profile, analysis name and
-        output prefix in this draft first. Match exact text pool IDs to ID_R1.fastq.gz and ID_R2.fastq.gz.
-        Multiple sample rows can belong to one pool.
+        output prefix in this draft first. Match exact text pool IDs to ID_R1.fastq.gz and ID_R2.fastq.gz. One
+        pool can contain several targets. Map the target column explicitly and review one target per batch.
       </p>
       {!project && <p>Enter a project name first.</p>}
       <fieldset disabled={busy || !project}>
@@ -221,7 +279,16 @@ export function PoolImport({
                       else delete m[k];
                       setMapping(m);
                       setReviews([]);
-                      setSheet({ ...sheet, pools: [] });
+                      setTarget('');
+                      setChecks({});
+                      setSheet({
+                        ...sheet,
+                        pools: [],
+                        targets: [],
+                        excluded: [],
+                        shared_barcodes: [],
+                        errors: [],
+                      });
                     }}
                   >
                     <option value="">Unmapped</option>
@@ -232,6 +299,7 @@ export function PoolImport({
                 </label>
               ))}
             </div>
+            <p>Unmapped columns · {unmapped.length ? unmapped.join(' · ') : 'None'}</p>
             <p>Workbook SHA-256 · {sheet.sha256}</p>
             <button
               disabled={sheet.required.some((k) => !mapping[k])}
@@ -239,6 +307,20 @@ export function PoolImport({
             >
               Validate &amp; save mapping
             </button>
+            {sheet.targets.length > 1 && (
+              <label>
+                Batch target
+                <select
+                  value={target}
+                  onChange={(e) => work(() => read(book, sheet.sheet, mapping, e.target.value))}
+                >
+                  <option value="">Choose an exact worksheet target</option>
+                  {sheet.targets.map((t) => (
+                    <option key={t}>{t}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             {sheet.errors.map((r, i) => (
               <p key={i} role="alert">
                 Row {r.row} · {r.field} · {r.message}
@@ -249,7 +331,57 @@ export function PoolImport({
       </fieldset>
       {!!sheet?.pools.length && (
         <fieldset disabled={busy}>
-          <legend>Choose a folder or launcher inputs</legend>
+          <legend>Review this batch</legend>
+          <p>
+            Worksheet target · <strong>{target || 'Unmapped'}</strong> / Configured target ·{' '}
+            <strong>{configured || 'Missing'}</strong>
+          </p>
+          {!!sheet.excluded.length && (
+            <Table caption="Excluded worksheet rows" headers={['Pool', 'Target', 'Excel row']}>
+              {sheet.excluded.map((r) => (
+                <tr key={r.row}>
+                  <td>{r.pool}</td>
+                  <td>{r.target}</td>
+                  <td>{r.row}</td>
+                </tr>
+              ))}
+            </Table>
+          )}
+          {!!sheet.shared_barcodes.length && (
+            <>
+              <p role="alert" className="field-issues">
+                Shared barcode risk. Reads from similar amplicons can be counted together even with a passing
+                QC result. Confirmation does not guarantee accuracy. Do not proceed if similarity is unknown.
+              </p>
+              <Table
+                caption="Shared barcodes across targets"
+                headers={['Pool', 'Barcode IDs', 'Targets', 'Excel rows']}
+              >
+                {sheet.shared_barcodes.map((r) => (
+                  <tr key={r.rows.join(',')}>
+                    <td>{r.pool}</td>
+                    <td>{r.barcodes.join(', ')}</td>
+                    <td>{r.targets.join(', ')}</td>
+                    <td>{r.rows.join(', ')}</td>
+                  </tr>
+                ))}
+              </Table>
+            </>
+          )}
+          {confirmations.map(([id, label]) => (
+            <label key={id}>
+              <input
+                type="checkbox"
+                checked={!!checks[id]}
+                onChange={(e) => {
+                  setReviews([]);
+                  setStatus('');
+                  setChecks({ ...checks, [id]: e.target.checked });
+                }}
+              />
+              {label}
+            </label>
+          ))}
           <label>
             FASTQ folder
             <input
@@ -274,7 +406,11 @@ export function PoolImport({
           >
             Use launcher files
           </button>
-          <Table caption="Exact matches" headers={['Pool', 'Excel rows', 'Sample IDs', 'R1', 'R2', 'Target']}>
+          {ignored.length > 0 && <p>Ignored FASTQ files from excluded pools · {ignored.join(', ')}</p>}
+          <Table
+            caption="Exact matches"
+            headers={['Pool', 'Excel rows', 'Sample IDs', 'R1', 'R2', 'Configured target', 'Output name']}
+          >
             {pairs.map((p) => (
               <tr key={p.pool.id}>
                 <td>{p.pool.id}</td>
@@ -282,7 +418,8 @@ export function PoolImport({
                 <td>{p.pool.samples.map((s) => s.barcode_id).join(', ')}</td>
                 <td>{p.r1.map((f) => f.name).join(', ') || 'Missing'}</td>
                 <td>{p.r2.map((f) => f.name).join(', ') || 'Missing'}</td>
-                <td>{content.targets[0]?.target_name || 'Missing'}</td>
+                <td>{configured || 'Missing'}</td>
+                <td>{destination(p.pool.id)}</td>
               </tr>
             ))}
           </Table>

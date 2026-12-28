@@ -283,6 +283,8 @@ def workbook(items, runs):
         "Denominator",
         "Percent",
         "Reasons",
+        "Role",
+        "Biologically eligible",
     ]
     tables = {
         k: sheet(k, headers)
@@ -356,7 +358,12 @@ def workbook(items, runs):
         for row, o in zip(observations(item), v.observations):
             row["numerator"] = count_cell(row["numerator"])
             row["denominator"] = count_cell(row["denominator"])
-            values = prefix + list(row.values())
+            # Historical archives can expose a default role without recorded eligibility.
+            role, eligibility = "Not recorded", "Not recorded"
+            if o.biological_eligible is not None:
+                role = o.sample_role or "Not recorded"
+                eligibility = "Yes" if o.biological_eligible else "No · QC only"
+            values = prefix + list(row.values()) + [role, eligibility]
             append(tables["All Results"], values)
             append(tables["Prime Editing" if v.mode == "precise_edit" else "Nuclease"], values)
             if o.copy_name:
