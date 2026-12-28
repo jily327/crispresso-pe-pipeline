@@ -48,7 +48,7 @@ def issue(row,field,message,code='WORKBOOK_VALIDATION'):
     return dict(row=row,field=field,code=code,severity='ERROR',message=message)
 
 
-def inspect_zip(data):
+def inspect_zip(data, *, project=False):
     if len(data)>MAX_BYTES:raise ValueError('Workbook exceeds 2 MiB.')
     with ZipFile(io.BytesIO(data)) as archive:
         entries=archive.infolist();names=[e.filename for e in entries]
@@ -59,7 +59,8 @@ def inspect_zip(data):
                  'xl/styles.xml','xl/sharedStrings.xml','xl/theme/theme1.xml','xl/workbook.xml',
                  'xl/_rels/workbook.xml.rels'}
         for name in names:
-            if name not in allowed and not re.fullmatch(r'xl/worksheets/(?:sheet[12]\.xml|_rels/sheet[12]\.xml\.rels)',name):
+            sheet = r'sheet(?:[1-9]|10)' if project else r'sheet[12]'
+            if name not in allowed and not re.fullmatch(rf'xl/worksheets/(?:{sheet}\.xml|_rels/{sheet}\.xml\.rels)',name):
                 raise ValueError('Unsupported workbook part: '+name)
             if name.startswith('/') or '\\' in name or '..' in name.split('/'):
                 raise ValueError('Unsafe workbook archive path.')

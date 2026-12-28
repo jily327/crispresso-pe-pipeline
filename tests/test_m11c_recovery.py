@@ -189,3 +189,26 @@ def test_generated_recovery_contract_matches_python():
     from peanalyzer.gui import recovery_models, job_models
     assert Path('frontend/src/models/recovery.ts').read_text()=="import type { FieldValue, ErrorDetail } from './api';\n"+generate(recovery_models)
     assert Path('frontend/src/models/jobs.ts').read_text()=="import type { FieldValue, ErrorDetail } from './api';\nimport type { SetupIssue } from './setup';\n"+generate(job_models)
+
+
+def test_recover_one_measurement_preserves_sibling_and_rebuilds_dependents(case):
+    options, counts = partial(case)
+    _, client = client_for(options)
+    initial = open_preview(client)
+    selected = 'metrics::bc001::T1'
+    assert selected in initial['force_families']
+    before = workspace_identity(options['output'])
+    url = '/api/v1/recovery/' + initial['recovery_id'] + '/preview'
+    request = dict(revision=initial['revision'], force=[selected])
+    assert client.post(url, json=dict(request, force=['metrics::unknown::T1'])).status_code >= 400
+    preview = client.post(url, json=request).json()
+    assert set(preview['closure']) == {selected, 'metrics_manifest', 'statistics', 'report'}
+    assert preview['executable']
+    assert workspace_identity(options['output']) == before
+    other = options['output'] / 'metrics/bc002/T1/result.json'
+    original = other.read_bytes(), other.stat().st_mtime_ns
+    counts.clear()
+    w.resume_workflow(**options, force=[selected])
+    assert dict(counts) == {'run_metrics': 1, 'summarize': 1, 'generate_report': 1}
+    assert (other.read_bytes(), other.stat().st_mtime_ns) == original
+    assert open_preview(client)['classification'] == 'COMPLETED'

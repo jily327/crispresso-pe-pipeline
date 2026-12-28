@@ -570,9 +570,14 @@ def _snapshots(plan):
 
 def force_closure(plan, families):
     families = set(families)
-    if families - set(FORCE_FAMILIES) or plan.mode == 'analyze' and 'demux' in families:
+    # A specific retry must name an exact metrics node in both recovery plans.
+    individual = families - set(FORCE_FAMILIES)
+    if individual and not individual.issubset(n.stage_id for n in plan.nodes if n.stage_kind == 'metrics'):
+        raise WorkflowError('INVALID_FORCE', 'unknown measurement stage')
+    if plan.mode == 'analyze' and 'demux' in families:
         raise WorkflowError('INVALID_FORCE', 'unknown family or immutable external demux')
     selected = {n.stage_id for n in plan.nodes if 'all' in families or n.stage_kind in families}
+    selected.update(individual)
     # Source records are owned bookkeeping, never the external inputs themselves.
     if plan.mode == 'run' and 'demux' in selected:
         selected.add('raw_inputs')

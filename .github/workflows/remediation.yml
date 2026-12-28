@@ -34,3 +34,11 @@ jobs:
           path: |
             unit-results.xml
             dist/
+
+  windows-desktop-check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Windows cloud-file flag handling
+        shell: powershell
+        run: .\desktop\JADE-Windows.ps1 -SelfTest

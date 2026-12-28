@@ -47,6 +47,13 @@ def test_installed_launcher_cancel_recover(tmp_path):
     env = dict(os.environ, HOME=str(home))
     for key in ('PEANALYZER_CRISPRESSO', 'PEANALYZER_LIBRARY_ROOT', 'PYTHONPATH'):
         env.pop(key, None)
+    # A redirected console must never expose a session token. Capture only the
+    # launcher-to-browser handoff in a private directory on this Linux fixture.
+    browser = tmp_path/'powershell.exe'
+    browser.write_text('#!/bin/sh\numask 077\nprintf "%s" "$4" > "$HOME/browser-command"\n')
+    browser.chmod(0o700)
+    env['PATH'] = str(tmp_path) + os.pathsep + env['PATH']
+    env['JADE_TRAY'] = '1'
     console = tmp_path/'private-console.log'
     records = []; preserved = []; observations = []
     with console.open('w') as log:
@@ -57,8 +64,12 @@ def test_installed_launcher_cancel_recover(tmp_path):
         try:
             def url():
                 assert proc.poll() is None, 'Launcher exited; see private console'
-                return re.search(r'http://127\.0\.0\.1:\d+/#([A-Za-z0-9_-]+)', console.read_text())
+                command = home/'browser-command'
+                if command.exists():
+                    return re.fullmatch(rf"Start-Process -FilePath 'http://127\.0\.0\.1:{port}/#([A-Za-z0-9_-]+)'", command.read_text())
             token = until(url, timeout=120)[1]
+            (home/'browser-command').unlink()
+            assert token not in console.read_text()
             with httpx.Client(base_url=f'http://127.0.0.1:{port}', headers={'X-Viewer-Token':token}, timeout=30) as client:
                 caps = client.get('/api/v1/setup/capabilities').json()
                 files = caps['files']
@@ -71,7 +82,7 @@ def test_installed_launcher_cancel_recover(tmp_path):
                 response = client.post('/api/v1/jobs', json=reviewed(client, content))
                 assert response.status_code==200, response.text
                 key = response.json()['job_id']
-                workspace = home/'PEAnalyzer-analyses/v1.2.1/analysis'
+                workspace = home/'PEAnalyzer-analyses/v1.3.0/analysis'
                 for attempt in range(2):
                     record = until(lambda: active_record(ancestor=proc.pid), timeout=240); records.append(record)
                     pause_after_nonempty(record)
@@ -97,6 +108,9 @@ def test_installed_launcher_cancel_recover(tmp_path):
                 subprocess.run([str(python), '-c', 'from peanalyzer.workflow import verify_workflow_output;import sys;assert verify_workflow_output(sys.argv[1]).status=="COMPLETED"', str(workspace)], check=True, env=env)
                 metric = json.loads((workspace/'metrics/bc001/T1/result.json').read_text())['target_metrics']['total_precise_pe']
                 assert (metric['numerator'], metric['denominator'])==(2,400)
+                until(lambda: 'JADE_JOB COMPLETED' in console.read_text() or 'JADE_JOB WARNING' in console.read_text())
+                assert console.read_text().count('JADE_JOB CANCELLED') == 2
+                assert token not in console.read_text()
                 assert all(p.read_text()=='preserve' for p in preserved)
                 save_evidence('installed-recovery', dict(attempts=observations, installer_alias=True,
                     completed=True, verified=True, exact_counts=[2,400], preserved_foreign_files=len(preserved)))

@@ -20,7 +20,7 @@ export function sampleMinutes(events: Pick<JobEvent,'stage_kind'|'stage_id'|'tim
   return Math.ceil(elapsed/60000*left/completed.length);
 }
 
-export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string,focusQC?:boolean)=>Promise<void>,onRecovery?:(view:RecoveryView)=>void}) {
+export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string,focusQC?:boolean,failedSample?:string)=>Promise<void>,onRecovery?:(view:RecoveryView)=>void}) {
   const [job,setJob]=useState<JobView|null>(null),[events,setEvents]=useState<JobEvent[]>([]),[error,setError]=useState('');
   const [desktopMessage,setDesktopMessage]=useState('');
   const [confirm,setConfirm]=useState(false),[busy,setBusy]=useState(false);
@@ -53,7 +53,7 @@ export function Run({jobId,onOpen,onRecovery}:{jobId:string,onOpen:(id:string,fo
     {job&&<><p>Target {job.target_name} · {job.analysis_mode==='precise_edit'?'Precise Edit':'Indel / Nuclease'}</p>
       <p role="status" aria-live="polite"><strong>{job.state}</strong> · {job.finished_stages} / {job.total_stages} stages finished · Elapsed {job.elapsed_seconds} seconds</p>
       {job.state==='COMPLETED'&&job.workspace_id&&<BackendWarning notice={job.partial_backend_failures}
-        onQC={()=>onOpen(job.workspace_id!,true).catch(e=>setError(String(e)))}/>}
+        onQC={id=>(id?onOpen(job.workspace_id!,true,id):onOpen(job.workspace_id!,true)).catch(e=>setError(String(e)))}/>}
       {policy&&<p>{policySummary(JSON.parse(policy.value!),job.analysis_mode==='precise_edit')}</p>}
       <progress aria-label="Workflow progress" value={job.finished_stages} max={job.total_stages}/>
       <p>Samples complete {done} / {samples.length} · Active sample workers {active.length}</p>

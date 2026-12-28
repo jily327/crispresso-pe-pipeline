@@ -94,5 +94,10 @@ else
   echo 'Browser auto-open skipped: no local URL appeared. Check the startup output.' >&2
 fi
 
+# Forward only fixed, non-sensitive job states to the optional tray monitor.
+if [[ "${JADE_TRAY:-}" == 1 ]]; then
+  tail --pid="$server_pid" -n +1 -f "$launch_log" | grep --line-buffered -Ex 'JADE_JOB (COMPLETED|FAILED|CANCELLED|WARNING)' &
+fi
+
 # Keep WSL running as long as the PEAnalyzer GUI server is running.
 wait "$server_pid"

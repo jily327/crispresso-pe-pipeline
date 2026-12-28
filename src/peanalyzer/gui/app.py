@@ -41,6 +41,7 @@ def create_app(registrations=(), token=None, *, setup_files=(), setup_archives=(
     async def lifespan(app):
         yield
         import asyncio
+        app.state.projects.pause.set()
         await asyncio.to_thread(jobs.close)
     app=FastAPI(lifespan=lifespan,title='JADE verified result viewer',docs_url=None,redoc_url=None,openapi_url=None)
     app.state.store=store
@@ -285,6 +286,8 @@ def create_app(registrations=(), token=None, *, setup_files=(), setup_archives=(
     @app.post('/api/v1/recovery/{recovery_id}/open',response_model=WorkspaceView)
     def recovery_results(recovery_id:str,body:CancelRequest=CancelRequest()):return recovery.open_results(recovery_id)
 
+    from peanalyzer.gui.project_api import install
+    install(app,jobs,uploads)
     static=Path(__file__).parent/'static'
     if static.is_dir():
         app.mount('/',StaticFiles(directory=static,html=True),name='viewer')
