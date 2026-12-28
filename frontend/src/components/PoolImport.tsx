@@ -25,6 +25,11 @@ type Review = { draft: DraftView; plan: PlanPreview; warnings: string[] };
 type Candidate = { name: string; source: File | SetupFile };
 type Pair = { pool: Pool; r1: Candidate[]; r2: Candidate[] };
 const suffix = /\.(fastq|fq)(\.gz)?$/i;
+// Preserve repeated spaces visually. Always submit the original worksheet value.
+function displayLabel(label: string) {
+  return label.replace(/ {2,}/g, (spaces) => '\u00a0'.repeat(spaces.length));
+}
+
 export function matchPools(pools: Pool[], files: Candidate[], excluded: Excluded[] = []) {
   const excludedPools = new Set(excluded.map((r) => r.pool));
   const ignored: string[] = [];
@@ -74,7 +79,7 @@ export function PoolImport({
   const mismatch = !!target && target !== configured;
   const confirmations = [
     ...(!mapping.target
-      ? [['target', 'I confirm all rows in this sheet belong to ' + configured + '.']]
+      ? [['target', 'I confirm all rows in this sheet belong to ' + displayLabel(configured) + '.']]
       : []),
     ...(!mapping.sample_role ? [['role', 'Treat all samples as experimental.']] : []),
     ...(mismatch
@@ -262,7 +267,9 @@ export function PoolImport({
               Worksheet
               <select value={sheet.sheet} onChange={(e) => work(() => read(book, e.target.value))}>
                 {sheet.sheets.map((s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}>
+                    {displayLabel(s)}
+                  </option>
                 ))}
               </select>
             </label>
@@ -293,13 +300,15 @@ export function PoolImport({
                   >
                     <option value="">Unmapped</option>
                     {sheet.headers.map((h) => (
-                      <option key={h}>{h}</option>
+                      <option key={h} value={h}>
+                        {displayLabel(h)}
+                      </option>
                     ))}
                   </select>
                 </label>
               ))}
             </div>
-            <p>Unmapped columns · {unmapped.length ? unmapped.join(' · ') : 'None'}</p>
+            <p>Unmapped columns · {unmapped.length ? unmapped.map(displayLabel).join(' · ') : 'None'}</p>
             <p>Workbook SHA-256 · {sheet.sha256}</p>
             <button
               disabled={sheet.required.some((k) => !mapping[k])}
@@ -316,7 +325,9 @@ export function PoolImport({
                 >
                   <option value="">Choose an exact worksheet target</option>
                   {sheet.targets.map((t) => (
-                    <option key={t}>{t}</option>
+                    <option key={t} value={t}>
+                      {displayLabel(t)}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -333,15 +344,15 @@ export function PoolImport({
         <fieldset disabled={busy}>
           <legend>Review this batch</legend>
           <p>
-            Worksheet target · <strong>{target || 'Unmapped'}</strong> / Configured target ·{' '}
-            <strong>{configured || 'Missing'}</strong>
+            Worksheet target · <strong>{displayLabel(target) || 'Unmapped'}</strong> / Configured target ·{' '}
+            <strong>{displayLabel(configured) || 'Missing'}</strong>
           </p>
           {!!sheet.excluded.length && (
             <Table caption="Excluded worksheet rows" headers={['Pool', 'Target', 'Excel row']}>
               {sheet.excluded.map((r) => (
                 <tr key={r.row}>
                   <td>{r.pool}</td>
-                  <td>{r.target}</td>
+                  <td>{displayLabel(r.target)}</td>
                   <td>{r.row}</td>
                 </tr>
               ))}
@@ -361,7 +372,7 @@ export function PoolImport({
                   <tr key={r.rows.join(',')}>
                     <td>{r.pool}</td>
                     <td>{r.barcodes.join(', ')}</td>
-                    <td>{r.targets.join(', ')}</td>
+                    <td>{r.targets.map(displayLabel).join(', ')}</td>
                     <td>{r.rows.join(', ')}</td>
                   </tr>
                 ))}
@@ -418,7 +429,7 @@ export function PoolImport({
                 <td>{p.pool.samples.map((s) => s.barcode_id).join(', ')}</td>
                 <td>{p.r1.map((f) => f.name).join(', ') || 'Missing'}</td>
                 <td>{p.r2.map((f) => f.name).join(', ') || 'Missing'}</td>
-                <td>{configured || 'Missing'}</td>
+                <td>{displayLabel(configured) || 'Missing'}</td>
                 <td>{destination(p.pool.id)}</td>
               </tr>
             ))}

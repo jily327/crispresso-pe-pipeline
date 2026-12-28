@@ -22,7 +22,9 @@ def shared_barcodes(rows, selected, profile):
     for number, pool, label, row in rows:
         barcode = row["barcode_id"]
         entry = (number, label, barcode)
-        by_key[pool, ("id", barcode)].append(entry)
+        # Compare catalog IDs conservatively for warnings only. Keep the original for strict validation.
+        risk_id = barcode.upper() if profile == "qi_hitom_v1" else barcode
+        by_key[pool, ("id", risk_id)].append(entry)
         # The bundled catalog uniquely binds each shorthand ID to its sequence pair.
         pair = (row.get("forward_barcode", ""), row.get("reverse_barcode", ""))
         if profile == "custom" and not all(pair):

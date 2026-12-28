@@ -33,7 +33,7 @@ it('ignores only excluded-only pools and still checks the two mates for the sele
   ).toEqual(['Unmatched FASTQ · Unknown_R1.fastq.gz']);
 });
 
-async function setup(mapped: boolean) {
+async function setup(mapped: boolean, targets = ['GeneA', 'GeneB']) {
   const content = {
     library_profile: 'custom',
     output_root: 'root',
@@ -53,7 +53,7 @@ async function setup(mapped: boolean) {
       sheets: ['Lab'],
       errors: [],
       pools: !mapped || selected ? pools : [],
-      targets: mapped ? ['GeneA', 'GeneB'] : [],
+      targets: mapped ? targets : [],
       excluded: mapped ? excluded : [],
       shared_barcodes:
         mapped && selected
@@ -138,4 +138,20 @@ it('invalidates a reviewed selection, rechecks shared barcodes and requires exac
   fireEvent.click(screen.getByLabelText(/amplicons.*not similar/i));
   expect(screen.queryByText(queue)).toBeNull();
   expect(client.api.mock.calls.some((c) => c[0] === 'projects/queue')).toBe(false);
+});
+
+it('keeps targets distinct when their internal spaces differ', async () => {
+  const names = ['Gene A', 'Gene  A'];
+  await setup(true, names);
+  const picker = (await screen.findByLabelText('Batch target')) as HTMLSelectElement;
+  const choices = Array.from(picker.options).slice(1);
+  expect(choices.map((o) => o.value)).toEqual(names);
+  expect(choices[0].text).not.toBe(choices[1].text);
+  for (const name of [...names].reverse()) {
+    fireEvent.change(screen.getByLabelText('Batch target'), { target: { value: name } });
+    await screen.findByText('Use launcher files');
+    const query = new URL(client.upload.mock.calls.at(-1)![0], 'http://localhost').searchParams;
+    expect(query.get('target')).toBe(name);
+    expect(screen.getByLabelText('Batch target')).toHaveValue(name);
+  }
 });

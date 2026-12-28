@@ -211,3 +211,18 @@ def test_queue_stop_reason_and_remaining_count(tmp_path, monkeypatch, continued,
     else:
         assert len(result["queue"]) == 2 and len(result["history"]) == 1
         assert reason.lower() in result["error"].lower() and "2" in result["error"]
+
+
+def test_excluded_catalog_id_case_typo_warns_without_correcting_input():
+    book = mixed()
+    book.active["B3"] = "4a"
+    book.active["B4"] = "4a"  # Separate pool, so this row must not join the warning.
+    data = contents(book)
+    result = inspect_sheet(data, "", MIXED, target="GeneA")
+    assert result["shared_barcodes"] == [
+        dict(pool="T-01", targets=["GeneA", "GeneB"], rows=[2, 3], barcodes=["4A", "4a"])
+    ]
+    assert result["pools"][0]["samples"][0]["barcode_id"] == "4A"
+    invalid = inspect_sheet(data, "", MIXED, target="GeneB")
+    assert invalid["pools"] == []
+    assert any(e["row"] == 3 and e["field"] == "barcode_id" and "4a" in e["message"] for e in invalid["errors"])
